@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badge · eva-ui</title>
+<meta name="description" content="Status labels: one class on a span, in six variants.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Status labels. One class on a <code>&lt;span&gt;</code>, in six variants. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-wrap-row">
+        <span class="eva-badge" data-variant="amber">PRIORITY: AAA</span>
+        <span class="eva-badge" data-variant="blue">PATTERN: BLUE</span>
+        <span class="eva-badge" data-variant="mint">SYNC 74.2% · NOMINAL</span>
+        <span class="eva-badge" data-variant="emergency">APPROACHING LIMITS</span>
+        <span class="eva-badge" data-variant="red-plate">REFUSED</span>
+        <span class="eva-badge" data-variant="monolith">SOUND ONLY</span>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Add <code>eva-badge</code> to an inline element inside an <code>.eva-shell</code> and pick a <code>data-variant</code>. Without one the badge is amber.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <span class="eva-badge" data-variant="mint">NOMINAL</span>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Status variants">
+      <p class="eva-example-desc">Five <code>data-variant</code> values cover priority, pattern, nominal, critical and refused states. The first has no attribute and takes the default.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <span class="eva-badge">PRIORITY: AAA</span>
+          <span class="eva-badge" data-variant="blue">PATTERN: BLUE</span>
+          <span class="eva-badge" data-variant="mint">NOMINAL</span>
+          <span class="eva-badge" data-variant="emergency">CRITICAL</span>
+          <span class="eva-badge" data-variant="red-plate">REFUSED</span>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Badge is a class, not an element. These are the attributes its stylesheet reads on the element that carries <code>eva-badge</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-badge"</td><td>—</td><td>Required. On a <code>&lt;span&gt;</code> or any inline element.</td></tr>
+          <tr><td>data-variant</td><td>"amber" | "blue" | "mint" | "emergency" | "red-plate" | "monolith"</td><td>"amber"</td><td>Visual status variant. In the original themes <code>emergency</code> glows and <code>red-plate</code> and <code>monolith</code> are filled plates; Modern and Mono draw every variant as coloured text.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A badge is a label; it takes no focus and no presses.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>A badge is read as its text, so the text has to carry the status; the colour differs from theme to theme. A badge that changes while the page is open is not announced by itself. Put it in an element with <code>role="status"</code> when the change matters.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

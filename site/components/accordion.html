@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accordion · eva-ui</title>
+<meta name="description" content="Stacked sections that expand and collapse, built on native details elements. No script.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Expandable stacked sections. Each section is a native <code>&lt;details&gt;</code>; give them one <code>name</code> and only one stays open. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-accordion">
+        <details class="eva-acc-item" name="acc-demo" open>
+          <summary class="eva-acc-trigger">
+            <span class="eva-acc-num">01</span>
+            <span class="eva-acc-title">A.T. Field Neutralization</span>
+            <span class="eva-acc-jp">絶対恐怖領域</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Deploy opposing phase barrier to erode hostile Pattern Blue field. Maintain harmonics within ±12 trim to prevent phase backlash.</div>
+        </details>
+        <details class="eva-acc-item" name="acc-demo">
+          <summary class="eva-acc-trigger">
+            <span class="eva-acc-num">02</span>
+            <span class="eva-acc-title">Entry Plug Depth &amp; LCL Purity</span>
+            <span class="eva-acc-jp">プラグ深度</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Nominal insertion holds at +14.0. Negative depth below −20.0 risks ego-boundary dissolution and requires immediate neural dampening.</div>
+        </details>
+        <details class="eva-acc-item" name="acc-demo">
+          <summary class="eva-acc-trigger">
+            <span class="eva-acc-num">03</span>
+            <span class="eva-acc-title">Internal Reserve Countdown</span>
+            <span class="eva-acc-jp">活動限界</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Once the external umbilical cable severs, battery reserve yields 05:00 at standard output or 01:00 at maximum combat draw.</div>
+        </details>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Wrap a run of <code>&lt;details class="eva-acc-item"&gt;</code> in an <code>eva-accordion</code>. The <code>&lt;summary&gt;</code> is the trigger: a number, a title, an optional Japanese label and a chevron, in that order. Opening, closing and the keyboard are the browser's. Items that share a <code>name</code> are exclusive; <code>open</code> marks the one that starts expanded.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-accordion">
+          <details class="eva-acc-item" name="dossier" open>
+            <summary class="eva-acc-trigger">
+              <span class="eva-acc-num">01</span>
+              <span class="eva-acc-title">A.T. Field Neutralization</span>
+              <span class="eva-acc-jp">絶対恐怖領域</span>
+              <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+            </summary>
+            <div class="eva-acc-panel">Deploy opposing phase barrier.</div>
+          </details>
+          <details class="eva-acc-item" name="dossier">
+            ...
+          </details>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Multiple">
+      <p class="eva-example-desc">Leave <code>name</code> off and the items are independent: any number can be open at once.</p>
+      <template>
+        <div class="eva-accordion">
+          <details class="eva-acc-item" open>
+            <summary class="eva-acc-trigger">
+              <span class="eva-acc-num">01</span>
+              <span class="eva-acc-title">A.T. Field Neutralization</span>
+              <span class="eva-acc-jp">絶対恐怖領域</span>
+              <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+            </summary>
+            <div class="eva-acc-panel">Deploy opposing phase barrier to erode hostile Pattern Blue field.</div>
+          </details>
+          <details class="eva-acc-item" open>
+            <summary class="eva-acc-trigger">
+              <span class="eva-acc-num">02</span>
+              <span class="eva-acc-title">Entry Plug Depth &amp; LCL Purity</span>
+              <span class="eva-acc-jp">プラグ深度</span>
+              <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+            </summary>
+            <div class="eva-acc-panel">Nominal insertion holds at +14.0.</div>
+          </details>
+          <details class="eva-acc-item">
+            <summary class="eva-acc-trigger">
+              <span class="eva-acc-num">03</span>
+              <span class="eva-acc-title">Internal Reserve Countdown</span>
+              <span class="eva-acc-jp">活動限界</span>
+              <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+            </summary>
+            <div class="eva-acc-panel">Battery reserve yields 05:00 at standard output.</div>
+          </details>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Listening for changes">
+      <p class="eva-example-desc">Each <code>&lt;details&gt;</code> fires <code>toggle</code> when it opens or closes. The event does not bubble, so one listener for the whole accordion has to capture.</p>
+      <template>
+        <div class="eva-stack-md eva-center" style="width: 100%">
+          <div class="eva-accordion" id="acc-watch">
+            <details class="eva-acc-item" name="acc-watch" data-section="01" open>
+              <summary class="eva-acc-trigger">
+                <span class="eva-acc-num">01</span>
+                <span class="eva-acc-title">Launch Sequence</span>
+                <span class="eva-acc-jp">発進</span>
+                <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+              </summary>
+              <div class="eva-acc-panel">Release primary and secondary restraint bolts.</div>
+            </details>
+            <details class="eva-acc-item" name="acc-watch" data-section="02">
+              <summary class="eva-acc-trigger">
+                <span class="eva-acc-num">02</span>
+                <span class="eva-acc-title">Recovery Sequence</span>
+                <span class="eva-acc-jp">回収</span>
+                <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+              </summary>
+              <div class="eva-acc-panel">Route the unit to cage 7 and flood coolant.</div>
+            </details>
+          </div>
+          <div class="eva-inline-meta">OPEN SECTION: <strong id="acc-watch-out">01</strong></div>
+        </div>
+
+        <script type="module">
+          const accordion = document.getElementById("acc-watch");
+          const out = document.getElementById("acc-watch-out");
+          accordion.addEventListener("toggle", () => {
+            out.textContent = accordion.querySelector("details[open]")?.dataset.section ?? "NONE";
+          }, true);
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Accordion is a set of classes on native elements. The state lives in the <code>open</code> attribute of each <code>&lt;details&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-accordion</td><td>div</td><td>The frame around the items. Full width, up to 540 px.</td></tr>
+          <tr><td>eva-acc-item</td><td>details</td><td>One section.</td></tr>
+          <tr><td>eva-acc-trigger</td><td>summary</td><td>The row that opens and closes the section: a four-column grid of number, title, Japanese label and chevron.</td></tr>
+          <tr><td>eva-acc-num</td><td>span</td><td>The catalogue number, first column.</td></tr>
+          <tr><td>eva-acc-title</td><td>span</td><td>The title. Shown in capitals.</td></tr>
+          <tr><td>eva-acc-jp</td><td>span</td><td>The Japanese label. Leave the span in, empty, when there is none: it holds the third column.</td></tr>
+          <tr><td>eva-acc-chevron</td><td>span</td><td>The <code>▸</code> mark, turned a quarter while the section is open. Decorative: give it <code>aria-hidden="true"</code>.</td></tr>
+          <tr><td>eva-acc-panel</td><td>div</td><td>The content, indented to the title.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>open</td><td>boolean</td><td>false</td><td>On an item: the section is expanded. The browser adds and removes it; set it, or the <code>open</code> property, to do the same from script.</td></tr>
+          <tr><td>name</td><td>string</td><td>—</td><td>On an item: items with the same name form an exclusive group, where opening one closes the others. Without it several can be open.</td></tr>
+          <tr><td>--eva-disclosure-duration</td><td>time</td><td>0s</td><td>Custom property, on an item or any ancestor. The panel cuts open and shut by default; give a time (<code>160ms</code>) to slide instead. The slide needs a browser that can animate to <code>height: auto</code>; elsewhere the panel cuts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on each <code>&lt;details&gt;</code>. It does not bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>toggle</td><td>ToggleEvent: oldState, newState</td><td>After the item opened or closed, however that happened. In an exclusive group the item that was closed fires it too.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab / Shift+Tab</td><td>Move between triggers, and through anything focusable in an open panel.</td></tr>
+          <tr><td>Enter / Space</td><td>Open or close the focused section.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>A <code>&lt;summary&gt;</code> is announced as a disclosure control with its expanded or collapsed state, and a closed panel is out of the accessibility tree and the tab order. Everything in the summary is its name, the number and the Japanese label included. Sections are not headings: where the page outline needs them, put a heading element inside the summary around the title.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

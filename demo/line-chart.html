@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Chart · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/line-chart.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Line Chart</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="eva-ac-gallery">
+        <eva-line-chart id="link" class="eva-ac-wide" heading="Link monitor" heading-jp="波形表示"
+          description="Phase 4 · link A" x-key="t" curve="linear" max="12" ticks="12" limit="10.5" height="340"
+          series='[{"key":"link","label":"LINK A","tone":"amber"}]'
+          status='[{"label":"UNIT","value":"KESTREL-04"},{"label":"READ BY","value":"NODE 3"}]'></eva-line-chart>
+        <eva-line-chart id="months" heading="Sync ratio" heading-jp="同調率" description="January to June" x-key="month"
+          series='[{"key":"sync","label":"SYNC","tone":"amber"},{"key":"field","label":"FIELD","tone":"mint"}]'
+          dots legend ticks="4" footer="Up 5.2% this month" footer-note="Pilot trials, unit KESTREL-04"></eva-line-chart>
+        <eva-line-chart id="drift" heading="Reference drift" heading-jp="基準" description="Step: the reference moves in steps" x-key="t"
+          series='[{"key":"ref","label":"REF","tone":"blue"}]' curve="step" ticks="5"></eva-line-chart>
+      </div>
+    </section>
+    <section>
+      <h2>Limit and alarm</h2>
+      <eva-line-chart id="limit" x-key="t" curve="linear" max="12" ticks="12" limit="10.5"
+        series='[{"key":"link","label":"LINK A","tone":"amber"}]'
+        alarm='["NEAR LIMIT","DANGER"]'></eva-line-chart>
+    </section>
+    <section>
+      <h2>Two series with dots</h2>
+      <eva-line-chart id="pair" x-key="t" dots legend height="220"
+        series='[{"key":"link","label":"LINK A","tone":"amber"},{"key":"ref","label":"REFERENCE","tone":"blue"}]'></eva-line-chart>
+    </section>
+    <section>
+      <h2>Step curve with status</h2>
+      <eva-line-chart id="step" x-key="t" curve="step" height="200"
+        series='[{"key":"link","label":"LINK A","tone":"mint"}]'
+        status='[{"label":"UNIT","value":"KESTREL-04"}]'></eva-line-chart>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { LINE_MONTHS, lineTrace } from "../js/lib/charts.js";
+
+const $ = (id) => document.querySelector(id);
+const trace = lineTrace(64);
+$("#link").data = trace;
+// the monitor's ruler reads +00 to +12
+$("#link").formatY = (value) => `+${String(Math.round(value)).padStart(2, "0")}`;
+$("#months").data = LINE_MONTHS;
+$("#drift").data = trace.filter((_, i) => i % 4 === 0);
+$("#limit").data = lineTrace(48);
+$("#pair").data = lineTrace(12);
+$("#step").data = lineTrace(24);
+// For static screenshots: ?hover=<chart index>:<0..1 across the plot> moves a
+// synthetic pointer over that chart; ?plot=<px> sizes every plot to that width.
+const params = new URLSearchParams(location.search);
+const charts = [...document.querySelectorAll("eva-line-chart")];
+const frames = (n) => new Promise((done) => { const step = () => (n-- > 0 ? requestAnimationFrame(step) : done()); step(); });
+await frames(2);
+if (params.has("plot")) {
+  for (const chart of charts) {
+    const plot = chart.querySelector(".eva-ac-plot");
+    chart.style.width = `${chart.getBoundingClientRect().width - plot.getBoundingClientRect().width + Number(params.get("plot"))}px`;
+    chart.style.boxSizing = "border-box";
+  }
+  await frames(2);
+}
+for (const spec of params.getAll("hover")) {
+  const [index, at] = spec.split(":").map(Number);
+  const svg = charts[index]?.querySelector("svg");
+  if (!svg) continue;
+  const r = svg.getBoundingClientRect();
+  svg.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * at, clientY: r.top + r.height / 2, bubbles: true }));
+}
+</script>
+</body>
+</html>

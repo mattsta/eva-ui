@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown · eva-ui</title>
+<meta name="description" content="eva-countdown: a seven-segment timer with power and tempo controls, and eva-countdown-digits, the numerals alone.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">7-segment timer with power and tempo controls. <code>&lt;eva-countdown&gt;</code> is the panel, which owns the clock; <code>&lt;eva-countdown-digits&gt;</code> is the M:SS:CC numerals alone, for a time you compute yourself.</p>
+
+  <eva-site-example>
+    <template>
+      <eva-countdown duration="300" remaining="294.08" charge-max="340" tempo="racing" loop running></eva-countdown>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/countdown.css" js="components/countdown.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with a <code>duration</code> in seconds and add <code>running</code> to start it. On internal power the clock drains at the speed of its <code>tempo</code>; on external power it recharges. The panel's tempo lamps and power boxes change those two settings, and the user's choices come back as <code>eva-change</code>. <code>bare</code> leaves only the chassis and the digits.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-countdown duration="300" running></eva-countdown>
+
+        <!-- the numerals alone -->
+        <eva-countdown-digits mins="4" secs="54" centis="08"></eva-countdown-digits>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const clock = document.querySelector("eva-countdown");
+
+        clock.pause();
+        clock.start();
+        clock.reset();              // back to the starting time
+        clock.tempo = "danger";     // 2.8 seconds per second
+        clock.timeLeft;             // seconds on the clock right now
+
+        clock.addEventListener("eva-complete", () => console.log("zero"));
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Internal reserve">
+      <p class="eva-example-desc">The digits alone. Pass <code>mins</code>, <code>secs</code> and <code>centis</code> as strings; the <code>eva-countdown-chassis</code> class adds the frame, and the internal chassis is crimson.</p>
+      <template>
+        <eva-countdown-digits class="eva-countdown-chassis" data-power="internal" style="width: 100%; max-width: 420px" mins="4" secs="54" centis="08"></eva-countdown-digits>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="External power">
+      <p class="eva-example-desc"><code>data-power="external"</code> shifts the chassis to acid yellow and green.</p>
+      <template>
+        <eva-countdown-digits class="eva-countdown-chassis" data-power="external" style="width: 100%; max-width: 420px" mins="4" secs="54" centis="08"></eva-countdown-digits>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Final seconds">
+      <p class="eva-example-desc">Any M:SS:CC value renders. Here the clock is in its last ten seconds.</p>
+      <template>
+        <eva-countdown-digits class="eva-countdown-chassis" data-power="internal" style="width: 100%; max-width: 420px" mins="0" secs="09" centis="87"></eva-countdown-digits>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Start, pause, reset" height="420">
+      <p class="eva-example-desc">The panel is driven from script with <code>start()</code>, <code>pause()</code> and <code>reset()</code>. The tempo lamps and the power boxes report the user's choices as <code>eva-change</code>.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%">
+          <eva-countdown id="cd-demo" duration="300" remaining="294.08" charge-max="340" tempo="racing" loop></eva-countdown>
+
+          <div class="eva-wrap-row">
+            <button type="button" class="eva-btn" data-variant="primary" data-cd-do="start">START</button>
+            <button type="button" class="eva-btn" data-cd-do="pause">PAUSE</button>
+            <button type="button" class="eva-btn" data-cd-do="reset">RESET</button>
+            <span class="eva-inline-meta">STATE: <strong id="cd-demo-state">PAUSED</strong> · <span id="cd-demo-log">INTERNAL / RACING</span></span>
+          </div>
+        </div>
+
+        <script type="module">
+          const clock = document.getElementById("cd-demo");
+          const state = document.getElementById("cd-demo-state");
+          const log = document.getElementById("cd-demo-log");
+
+          for (const button of document.querySelectorAll("[data-cd-do]")) {
+            button.addEventListener("click", () => {
+              clock[button.dataset.cdDo]();   // start(), pause() or reset()
+              state.textContent = clock.state.toUpperCase();
+            });
+          }
+          // the tempo lamps and the power boxes on the panel report here
+          clock.addEventListener("eva-change", (event) => {
+            log.textContent = `${event.detail.power.toUpperCase()} / ${event.detail.tempo.toUpperCase()}`;
+          });
+          clock.addEventListener("eva-complete", () => {
+            log.textContent = "COMPLETE (LOOPING)";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Running out">
+      <p class="eva-example-desc">A <code>bare</code> clock (only the chassis and the digits) running out its last ten seconds. Without <code>loop</code> it stops at zero, emits <code>eva-complete</code> and its <code>state</code> becomes <code>"complete"</code>; <code>start()</code> then runs it again from the top.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 420px">
+          <eva-countdown id="cd-final" bare duration="9.87" running></eva-countdown>
+          <div class="eva-wrap-row">
+            <button type="button" class="eva-btn" id="cd-final-again">RUN AGAIN</button>
+            <span class="eva-inline-meta">STATE: <strong id="cd-final-state">RUNNING</strong></span>
+          </div>
+        </div>
+
+        <script type="module">
+          const clock = document.getElementById("cd-final");
+          const state = document.getElementById("cd-final-state");
+
+          clock.addEventListener("eva-complete", () => {
+            state.textContent = clock.state.toUpperCase();
+          });
+          document.getElementById("cd-final-again").addEventListener("click", () => {
+            clock.reset();
+            clock.start();
+            state.textContent = clock.state.toUpperCase();
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Following the clock">
+      <p class="eva-example-desc"><code>eva-tick</code> carries the reading each time the display changes, as seconds and as the strings shown. Here it drives a progress bar and a text readout.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 420px">
+          <eva-countdown id="cd-tick" bare duration="20" tempo="slow" loop running></eva-countdown>
+          <eva-progress id="cd-tick-bar" label="RESERVE" value="20" max="20" show-value tone="red"></eva-progress>
+        </div>
+
+        <script type="module">
+          const bar = document.getElementById("cd-tick-bar");
+          bar.formatValue = (value) => `${value.toFixed(1)} S`;
+
+          document.getElementById("cd-tick").addEventListener("eva-tick", (event) => {
+            bar.value = event.detail.remaining;
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Attributes of <code>&lt;eva-countdown&gt;</code>. Times are in seconds, and fractions are allowed. Each attribute has a property of the same name in camelCase; where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>duration</td><td>number</td><td>300</td><td>Full length of the countdown.</td></tr>
+          <tr><td>remaining</td><td>number | null</td><td>duration</td><td>Time on the clock at the start and after <code>reset()</code>. Changing it moves the clock there.</td></tr>
+          <tr><td>running</td><td>boolean</td><td>false</td><td>Present while the clock runs. Add or remove it to start or pause. Removed by the element when the clock stops at zero.</td></tr>
+          <tr><td>tempo</td><td>"stop" | "slow" | "normal" | "racing" | "danger"</td><td>"normal"</td><td>Drain speed on internal power: 0, 0.45, 1, 1.4 or 2.8 display seconds per second.</td></tr>
+          <tr><td>power</td><td>"internal" | "external"</td><td>"internal"</td><td>Internal drains. External recharges, at 7 seconds per second, up to <code>charge-max</code>, and never completes. Mirrored in <code>data-power</code>, which recolours the chassis.</td></tr>
+          <tr><td>charge-max<small>chargeMax</small></td><td>number | null</td><td>duration</td><td>Ceiling of the external recharge.</td></tr>
+          <tr><td>loop</td><td>boolean</td><td>false</td><td>Restart from the top at zero instead of stopping.</td></tr>
+          <tr><td>bare</td><td>boolean</td><td>false</td><td>Only the chassis and the digits: no heading, tempo lamps or power boxes.</td></tr>
+          <tr><td>label</td><td>string</td><td>"ACTIVE TIME REMAINING"</td><td>The heading text.</td></tr>
+          <tr><td>label-jp<small>labelJp</small></td><td>string</td><td>"活動限界まで"</td><td>The Japanese heading text.</td></tr>
+          <tr><td><small>timeLeft</small></td><td>number</td><td>—</td><td>Read-only property. Seconds on the clock right now.</td></tr>
+          <tr><td><small>state</small></td><td>"running" | "paused" | "complete"</td><td>—</td><td>Read-only property, mirrored in <code>data-state</code>. <code>"complete"</code> once the clock has stopped at zero.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">eva-countdown-digits</h3>
+      <p>The seven-segment numerals: one minutes digit, two seconds digits and two smaller centisecond digits. It only draws what it is given.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>mins</td><td>string</td><td>"0"</td><td>Single-digit minutes string. Only the first character is drawn.</td></tr>
+            <tr><td>secs</td><td>string</td><td>"00"</td><td>Two-digit zero-padded seconds.</td></tr>
+            <tr><td>centis</td><td>string</td><td>"00"</td><td>Two-digit zero-padded centiseconds.</td></tr>
+            <tr><td>class</td><td>"eva-countdown-chassis"</td><td>—</td><td>Optional. Draws the chassis frame around the digits.</td></tr>
+            <tr><td>data-power</td><td>"internal" | "external"</td><td>"internal"</td><td>With the chassis class: colour shift, crimson or acid yellow and green.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A digit can be <code>0</code> to <code>9</code>, <code>-</code> or a space; anything else is blank.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <p>On <code>&lt;eva-countdown&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>start()</td><td>void</td><td>Run the clock. A clock that stopped at zero starts again from the top.</td></tr>
+          <tr><td>pause()</td><td>void</td><td>Hold the clock where it is.</td></tr>
+          <tr><td>reset()</td><td>void</td><td>Put the clock back to its starting time. It keeps running if it was running.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>On <code>&lt;eva-countdown&gt;</code>. All three bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-tick</td><td>{ remaining, mins, secs, centis, text }</td><td>The display changed: up to 20 times a second while running. <code>remaining</code> is seconds; the rest are the strings shown, and <code>text</code> is <code>"4:54.08"</code>.</td></tr>
+          <tr><td>eva-complete</td><td>{ loop: boolean }</td><td>The clock reached zero. With <code>loop</code> it has already restarted.</td></tr>
+          <tr><td>eva-change</td><td>{ power, tempo }</td><td>The user changed the tempo or the power on the panel. Not fired when the attributes are set from script.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <p>The tempo lamps are a radio group with one tab stop; the two power boxes are buttons.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ArrowRight, ArrowDown</td><td>Select the next tempo, wrapping.</td></tr>
+          <tr><td>ArrowLeft, ArrowUp</td><td>Select the previous tempo, wrapping.</td></tr>
+          <tr><td>Home, End</td><td>Select STOP, select DANGER.</td></tr>
+          <tr><td>Enter, Space</td><td>On a power box: switch to that supply.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The digits are an SVG with <code>role="img"</code> whose label is the time shown, such as "4:54.08". It is not a live region: a clock that announced itself twenty times a second would be unusable. Announce milestones yourself from <code>eva-tick</code> or <code>eva-complete</code>.</li>
+      <li>The tempo lamps are a <code>radiogroup</code> named "Countdown drain tempo", each lamp a <code>radio</code> with <code>aria-checked</code>. The power boxes are buttons with <code>aria-pressed</code>.</li>
+      <li>The reading is worked out from the time elapsed, not counted in ticks, so it does not drift in a background tab. Removing the element from the page holds the clock.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/countdown.js</code> registers both elements and exports their classes. The clock itself is pure functions in <code>js/lib/countdown.js</code>, usable without a DOM.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaCountdown</td><td>class</td><td>The panel's element class.</td></tr>
+          <tr><td>EvaCountdownDigits</td><td>class</td><td>The digits' element class.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">js/lib/countdown.js</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>formatCountdown</td><td>(seconds) =&gt; { mins, secs, centis, text }</td><td>Split a time into the display strings. Negative and non-finite times read as zero; centiseconds are truncated.</td></tr>
+            <tr><td>advanceCountdown</td><td>(remaining, elapsed, { power, tempo, duration, chargeMax, loop }) =&gt; { remaining, completed }</td><td>Where the clock stands <code>elapsed</code> real seconds after it read <code>remaining</code>. <code>completed</code> counts the zero crossings.</td></tr>
+            <tr><td>clockRate</td><td>(power, tempo) =&gt; number</td><td>Signed speed in display seconds per real second: negative while draining, positive while recharging.</td></tr>
+            <tr><td>TEMPO_RATES</td><td>{ stop, slow, normal, racing, danger }</td><td>Drain speed of each tempo: 0, 0.45, 1, 1.4, 2.8.</td></tr>
+            <tr><td>TEMPOS</td><td>string[]</td><td>Tempo names in display order.</td></tr>
+            <tr><td>EXTERNAL_RATE</td><td>number</td><td>Recharge speed on external power: 7.</td></tr>
+            <tr><td>LOOP_GAP</td><td>number</td><td>A looping countdown restarts this far below its duration: 0.01 s.</td></tr>
+            <tr><td>TICK_MS</td><td>number</td><td>Interval between display updates: 50 ms.</td></tr>
+            <tr><td>DIGIT_MAP</td><td>{ [char]: number }</td><td>Lit segments per character, one bit per segment.</td></tr>
+            <tr><td>SEG_POLYS</td><td>string[]</td><td>The seven bevelled segment outlines in a 56 × 100 cell, as SVG <code>points</code>.</td></tr>
+            <tr><td>segmentMask</td><td>(char) =&gt; number</td><td>The segment mask of a character; unknown characters are blank.</td></tr>
+            <tr><td>segmentsOf</td><td>(char) =&gt; boolean[]</td><td>Which of the seven segments are lit, in <code>SEG_POLYS</code> order.</td></tr>
+            <tr><td>digitLayout</td><td>(mins, secs, centis) =&gt; { ch, x, scale, yOff }[]</td><td>The seven glyph slots of the display inside its 338 × 104 viewBox.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

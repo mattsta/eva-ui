@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level bars · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/level-bars.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Level bars</h1><span data-demo-themes></span></header>
+    <section style="max-width: 480px">
+      <eva-level-bars label="FREE SPACE" threshold="55" threshold-label="MIN 55%" box
+        columns='[{"key":"d1","label":"DISK 1","value":86},{"key":"d2","label":"DISK 2","value":34},{"key":"d3","label":"DISK 3","value":72}]'></eva-level-bars>
+    </section>
+    <section style="max-width: 240px">
+      <h2>Bare</h2>
+      <eva-level-bars aria-label="Queue depth"
+        columns='[{"key":"q1","value":70},{"key":"q2","value":45},{"key":"q3","value":90},{"key":"q4","value":20}]'></eva-level-bars>
+    </section>
+    <section style="max-width: 320px">
+      <h2>Threshold without the line, custom tones</h2>
+      <eva-level-bars segments="6" threshold="40" threshold-line="false">
+        <script type="application/json" data-prop="columns">
+          [
+            { "key": "n", "label": "NORTH", "value": 80 },
+            { "key": "e", "label": "EAST", "value": 52, "tone": "amber" },
+            { "key": "s", "label": "SOUTH", "value": 30 },
+            { "key": "w", "label": "WEST", "value": 64, "tone": "grey" }
+          ]
+        </script>
+      </eva-level-bars>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Fully dressed</h2>
+      <eva-level-bars id="disks" box label="KESTREL-04 // FREE SPACE" threshold="55" threshold-label="MIN 55%"></eva-level-bars>
+    </section>
+  </main>
+</div>
+<script type="module">
+  document.getElementById("disks").columns = [
+    { key: "d1", label: "DISK 1", value: 86 },
+    { key: "d2", label: "DISK 2", value: 34 },
+    { key: "d3", label: "DISK 3", value: 44 },
+    { key: "d4", label: "DISK 4", value: 72 },
+    { key: "d5", label: "DISK 5", value: 92 },
+  ];
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkbox · eva-ui</title>
+<meta name="description" content="Checklist rows on native checkboxes: checked, indeterminate and disabled states, with or without a row.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Multi-select checklist switches. A native <code>&lt;input type="checkbox"&gt;</code> with a class, alone or in a labelled row. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-sm" style="width: 100%; max-width: 440px">
+        <div class="eva-check-group" role="group" aria-label="Launch sequence pre-flight checks" id="cb-stages">
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="lcl" checked>
+            <span class="eva-check-label">LCL Pressurization (99.998%)</span><span class="eva-check-jp">LCL注水</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="a10" checked>
+            <span class="eva-check-label">A10 Nerve Synapse Bridge</span><span class="eva-check-jp">神経接続</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="umbilical">
+            <span class="eva-check-label">External Umbilical Cable Lock</span><span class="eva-check-jp">外部電源</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="bolts">
+            <span class="eva-check-label">Release Shoulder Restraint Bolts</span><span class="eva-check-jp">拘束具</span>
+          </label>
+        </div>
+        <div class="eva-inline-meta">VERIFIED STAGES: <strong id="cb-verified">2 / 4</strong></div>
+      </div>
+
+      <script type="module">
+        const stages = document.getElementById("cb-stages");
+        const verified = document.getElementById("cb-verified");
+        stages.addEventListener("change", () => {
+          const boxes = stages.querySelectorAll("input");
+          verified.textContent = `${stages.querySelectorAll("input:checked").length} / ${boxes.length}`;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put <code>eva-check-box</code> on a checkbox. For a checklist, wrap each one in a <code>&lt;label class="eva-check-row"&gt;</code> with its text, and the rows in an <code>eva-check-group</code>. The whole row is the hit area. Checked state, form submission and the <code>change</code> event are the browser's.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-check-group" role="group" aria-label="Pre-flight checks">
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="lcl" checked>
+            <span class="eva-check-label">LCL Pressurization</span>
+            <span class="eva-check-jp">LCL注水</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="stage" value="a10">
+            <span class="eva-check-label">A10 Nerve Synapse Bridge</span>
+            <span class="eva-check-jp">神経接続</span>
+          </label>
+        </div>
+      </script>
+    </eva-site-code>
+    <p>The checked values of a group are the checked inputs, or the form's data:</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const group = document.querySelector(".eva-check-group");
+        group.addEventListener("change", () => {
+          const values = [...group.querySelectorAll("input:checked")].map((box) => box.value);
+          // in a form: new FormData(form).getAll("stage")
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Disabled and indeterminate">
+      <p class="eva-example-desc"><code>disabled</code> dims the whole row. Indeterminate, a bar in place of the mark, has no attribute: set the <code>indeterminate</code> property from script. The next press clears it.</p>
+      <template>
+        <div class="eva-check-group" role="group" aria-label="Sealed checks" style="width: 100%; max-width: 440px">
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="sealed" value="on" checked disabled>
+            <span class="eva-check-label">Entry Plug Inserted</span><span class="eva-check-jp">挿入</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="sealed" value="off" disabled>
+            <span class="eva-check-label">Auxiliary Power Coupling</span><span class="eva-check-jp">補助電源</span>
+          </label>
+          <label class="eva-check-row">
+            <input type="checkbox" class="eva-check-box" name="sealed" value="partial" id="cb-partial">
+            <span class="eva-check-label">Restraint Bolts (partial)</span><span class="eva-check-jp">一部解除</span>
+          </label>
+        </div>
+
+        <script type="module">
+          document.getElementById("cb-partial").indeterminate = true;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Without a row">
+      <p class="eva-example-desc">The box works alone, with an <code>aria-label</code>, or inline in any label.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <input type="checkbox" class="eva-check-box" aria-label="Unchecked">
+          <input type="checkbox" class="eva-check-box" aria-label="Checked" checked>
+          <input type="checkbox" class="eva-check-box" aria-label="Disabled" checked disabled>
+          <label class="eva-check-label" style="display: inline-flex; align-items: center; gap: 8px"><input type="checkbox" class="eva-check-box" checked> Inline label</label>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Checkbox is a set of classes on native elements.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-check-group</td><td>div</td><td>A column of rows. Give it <code>role="group"</code> and a name.</td></tr>
+          <tr><td>eva-check-row</td><td>label</td><td>One row: the box, the label and an optional Japanese label at the right edge.</td></tr>
+          <tr><td>eva-check-box</td><td>input type="checkbox"</td><td>The box. Required; the others are optional.</td></tr>
+          <tr><td>eva-check-label</td><td>span</td><td>The row's text.</td></tr>
+          <tr><td>eva-check-jp</td><td>span</td><td>The Japanese label.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The native attributes of the input that matter:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>checked</td><td>boolean</td><td>false</td><td>The initial state. The live state is the <code>checked</code> property.</td></tr>
+          <tr><td>name</td><td>string</td><td>—</td><td>The form field name. Boxes of one group share it; each checked one submits its <code>value</code>.</td></tr>
+          <tr><td>value</td><td>string</td><td>"on"</td><td>What a checked box submits.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed, not focusable, not submitted. In a row, the row dims with it. A <code>&lt;fieldset disabled&gt;</code> around a group disables all of it.</td></tr>
+          <tr><td>required</td><td>boolean</td><td>false</td><td>The form will not submit until the box is checked.</td></tr>
+          <tr><td><small>indeterminate</small></td><td>boolean</td><td>false</td><td>Property only. Draws a bar for "some, not all". It does not change <code>checked</code>, and a press clears it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on the input. Both bubble, so one listener on the group hears every box.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>change</td><td>—</td><td>The user checked or unchecked the box. Read <code>event.target.checked</code>. Not fired when script sets the property.</td></tr>
+          <tr><td>input</td><td>—</td><td>Fired with <code>change</code>, just before it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab / Shift+Tab</td><td>Move to the next or previous box. Each box is its own tab stop.</td></tr>
+          <tr><td>Space</td><td>Check or uncheck the focused box.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The row is a <code>&lt;label&gt;</code>, so its text, the Japanese label included, names the box. A box without a row needs an <code>aria-label</code>. Name the group with <code>aria-label</code> or <code>aria-labelledby</code>, or use a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>. An indeterminate box is announced as mixed.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

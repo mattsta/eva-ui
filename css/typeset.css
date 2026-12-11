@@ -1,0 +1,359 @@
+/* eva-ui typeset: prose typography for ordinary HTML. Opt-in: it is not part of
+   eva.css, link it after eva.css.
+
+     <link rel="stylesheet" href="css/eva.css">
+     <link rel="stylesheet" href="css/typeset.css">
+
+     <div class="eva-shell">
+       <article class="eva-typeset">
+         <p class="eva-ts-kicker">Unit 04 / Bay 2</p>
+         <h1>Title</h1>
+         <p class="eva-ts-lead">A standfirst.</p>
+         <h2>Section</h2>
+         <p>Body copy with <code>inline code</code>, <a href="#">links</a> and <kbd>Esc</kbd>.</p>
+       </article>
+     </div>
+
+   Styled inside .eva-typeset: h1 to h4, p, a, strong, small, mark, ul, ol, dl,
+   blockquote, code, pre, kbd, table, hr, figure, figcaption and img. Blocks
+   are spaced by one rule, a top margin of --ts-flow on every block that
+   follows another (in the block's own em, so headings take more room).
+
+   Helper classes:
+     .eva-ts-kicker    the small label above a title
+     .eva-ts-kanji     a Japanese subtitle, condensed Mincho
+     .eva-ts-lead      a standfirst paragraph
+     .eva-ts-labels    a ruled row of small labels (one <span> each)
+     .eva-ts-readout   a large figure: <span class="eva-ts-big">41.8</span>
+                       <span class="eva-ts-unit">SYNC RATIO %</span>
+
+   Custom properties. Set them on the container or on any ancestor; an unset
+   property takes the default of the theme family.
+
+     property              original family               modern, mono
+     --ts-heading          var(--eva-font-telop)         var(--eva-font-geist)
+     --ts-heading-weight   700                           600
+     --ts-heading-track    0.04em                        -0.01em
+     --ts-heading-case     uppercase                     none
+     --ts-heading-x        1                             1
+     --ts-body             var(--eva-font-serif)         var(--eva-font-geist)
+     --ts-body-weight      400                           400
+     --ts-body-track       0                             0
+     --ts-mono             var(--eva-font-mono)          var(--eva-font-geist-mono)
+     --ts-numeral          var(--eva-font-display)       var(--eva-font-geist-mono)
+     --ts-numeral-weight   400                           600
+     --ts-label            var(--eva-font-telop)         var(--eva-font-geist)
+     --ts-label-weight     700                           500
+     --ts-label-track      0.1em                         0.05em
+     --ts-size             15px                          14px
+     --ts-leading          1.65                          1.65
+     --ts-flow             1.25em                        1.25em
+     --ts-measure          70ch                          70ch
+
+   The original family is original, red, episode-bw and sound-only.
+   --ts-heading-x is a horizontal scale for the headings (0.76 suits Shippori
+   Mincho, 0.84 Newsreader). --ts-measure is the maximum line length; the
+   container is not centred, add margin-inline: auto for that. Colours come
+   from the theme tokens (--eva-ink, --eva-muted, --eva-accent,
+   --eva-border-soft, --eva-surface-2).
+
+   Modern and Mono point --eva-font-serif, -telop, -display, -wide, -mono and
+   -type at Geist, so to set one of the original faces there, name the family:
+   --ts-body: "Newsreader", Georgia, serif. */
+@layer eva {
+  .eva-typeset {
+    --ts-h: var(--ts-heading, var(--eva-font-telop), sans-serif);
+    --ts-h-weight: var(--ts-heading-weight, 700);
+    --ts-h-track: var(--ts-heading-track, 0.04em);
+    --ts-h-case: var(--ts-heading-case, uppercase);
+    --ts-h-x: var(--ts-heading-x, 1);
+    --ts-b: var(--ts-body, var(--eva-font-serif), Georgia, serif);
+    --ts-b-weight: var(--ts-body-weight, 400);
+    --ts-b-track: var(--ts-body-track, 0);
+    --ts-m: var(--ts-mono, var(--eva-font-mono), monospace);
+    --ts-n: var(--ts-numeral, var(--eva-font-display), sans-serif);
+    --ts-n-weight: var(--ts-numeral-weight, 400);
+    --ts-l: var(--ts-label, var(--eva-font-telop), sans-serif);
+    --ts-l-weight: var(--ts-label-weight, 700);
+    --ts-l-track: var(--ts-label-track, 0.1em);
+    --ts-l-color: var(--eva-accent);
+    --ts-th-case: uppercase;
+    --ts-th-track: var(--ts-l-track);
+    --ts-gap: var(--ts-flow, 1.25em);
+    --ts-rule: var(--eva-border-soft);
+    --ts-radius: 0px;
+    --ts-radius-sm: 0px;
+
+    max-width: var(--ts-measure, 70ch);
+    font-family: var(--ts-b);
+    font-size: var(--ts-size, 15px);
+    font-weight: var(--ts-b-weight);
+    font-style: normal;
+    line-height: var(--ts-leading, 1.65);
+    letter-spacing: var(--ts-b-track);
+    text-transform: none;
+    color: var(--eva-ink);
+    overflow-wrap: break-word;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-typeset {
+    --ts-h: var(--ts-heading, var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif);
+    --ts-h-weight: var(--ts-heading-weight, 600);
+    --ts-h-track: var(--ts-heading-track, -0.01em);
+    --ts-h-case: var(--ts-heading-case, none);
+    --ts-b: var(--ts-body, var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif);
+    --ts-m: var(--ts-mono, var(--eva-font-geist-mono), ui-monospace, monospace);
+    --ts-n: var(--ts-numeral, var(--eva-font-geist-mono), ui-monospace, monospace);
+    --ts-n-weight: var(--ts-numeral-weight, 600);
+    --ts-l: var(--ts-label, var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif);
+    --ts-l-weight: var(--ts-label-weight, 500);
+    --ts-l-track: var(--ts-label-track, 0.05em);
+    --ts-l-color: var(--eva-muted);
+    --ts-th-case: none;
+    --ts-th-track: 0.04em;
+    --ts-radius: 6px;
+    --ts-radius-sm: 4px;
+
+    font-size: var(--ts-size, 14px);
+  }
+
+  /* ---- flow -------------------------------------------------------------- */
+  .eva-typeset :where(h1, h2, h3, h4, p, ul, ol, dl, dd, blockquote, pre, table, figure, hr) {
+    margin: 0;
+  }
+  .eva-typeset > * + *,
+  .eva-typeset :where(blockquote, li, dd, figure, td) > * + * {
+    margin-top: var(--ts-gap);
+  }
+  .eva-typeset > * + h2 {
+    margin-top: calc(var(--ts-gap) * 2);
+  }
+  .eva-typeset > * + :is(h3, h4) {
+    margin-top: calc(var(--ts-gap) * 1.5);
+  }
+
+  /* ---- headings ---------------------------------------------------------- */
+  .eva-typeset :where(h1, h2, h3, h4) {
+    width: calc(100% / var(--ts-h-x));
+    font-family: var(--ts-h);
+    font-weight: var(--ts-h-weight);
+    line-height: 1.1;
+    letter-spacing: var(--ts-h-track);
+    text-transform: var(--ts-h-case);
+    color: var(--eva-ink);
+    transform: scaleX(var(--ts-h-x));
+    transform-origin: left center;
+  }
+  .eva-typeset h1 {
+    font-size: 2.6em;
+  }
+  .eva-typeset h2 {
+    padding-top: 0.6em;
+    border-top: 1px solid var(--ts-rule);
+    font-size: 1.7em;
+  }
+  .eva-typeset h3 {
+    font-size: 1.2em;
+  }
+  .eva-typeset h4 {
+    font-size: 1em;
+    color: var(--eva-muted);
+  }
+
+  /* ---- labels: kicker, label row, table headings, definition terms -------- */
+  .eva-typeset :where(.eva-ts-kicker, .eva-ts-labels, .eva-ts-unit, th, dt, figcaption) {
+    font-family: var(--ts-l);
+    font-size: 0.8em;
+    font-weight: var(--ts-l-weight);
+    line-height: 1;
+    letter-spacing: var(--ts-l-track);
+    text-transform: uppercase;
+    color: var(--ts-l-color);
+  }
+  .eva-typeset .eva-ts-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 8px 0;
+    border-block: 1px solid var(--ts-rule);
+  }
+  .eva-typeset .eva-ts-kanji {
+    width: calc(100% / 0.76);
+    font-family: var(--eva-font-mincho), serif;
+    font-size: 1.6em;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--eva-muted);
+    transform: scaleX(0.76);
+    transform-origin: left center;
+  }
+  .eva-typeset .eva-ts-lead {
+    font-size: 1.15em;
+  }
+
+  /* ---- inline ------------------------------------------------------------ */
+  .eva-typeset a {
+    color: var(--eva-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  }
+  .eva-typeset a:hover {
+    text-decoration-color: currentColor;
+  }
+  .eva-typeset :where(strong, b) {
+    font-weight: 700;
+  }
+  .eva-typeset small {
+    font-size: 0.85em;
+    color: var(--eva-muted);
+  }
+  .eva-typeset mark {
+    padding: 0 0.2em;
+    background: var(--eva-accent);
+    color: var(--eva-accent-ink);
+  }
+  .eva-typeset :where(code, kbd, samp) {
+    font-family: var(--ts-m);
+    font-size: 0.9em;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .eva-typeset :where(:not(pre)) > code {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--ts-rule);
+    border-radius: var(--ts-radius-sm);
+    background: var(--eva-surface-2);
+    color: var(--eva-ink);
+  }
+  .eva-typeset kbd {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--eva-border);
+    border-bottom-width: 2px;
+    border-radius: var(--ts-radius-sm);
+    background: var(--eva-surface-2);
+    font-size: 0.8em;
+    white-space: nowrap;
+    color: var(--eva-ink);
+  }
+
+  /* ---- blocks ------------------------------------------------------------ */
+  .eva-typeset pre {
+    padding: 0.8em 1em;
+    overflow-x: auto;
+    border: 1px solid var(--ts-rule);
+    border-radius: var(--ts-radius);
+    background: var(--eva-surface-2);
+    font-family: var(--ts-m);
+    font-size: 0.88em;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0;
+    white-space: pre;
+    tab-size: 2;
+    color: var(--eva-ink);
+  }
+  .eva-typeset pre code {
+    font: inherit;
+  }
+  .eva-typeset :where(ul, ol) {
+    padding-left: 1.4em;
+  }
+  .eva-typeset ul {
+    list-style: square;
+  }
+  .eva-typeset ol {
+    list-style: decimal;
+  }
+  .eva-typeset li + li,
+  .eva-typeset li > :is(ul, ol) {
+    margin-top: 0.3em;
+  }
+  .eva-typeset li::marker {
+    color: var(--eva-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .eva-typeset dt:not(:first-child) {
+    margin-top: var(--ts-gap);
+  }
+  .eva-typeset dd {
+    margin-top: 0.5em;
+  }
+  .eva-typeset blockquote {
+    padding-left: 1em;
+    border-left: 2px solid var(--eva-accent);
+    font-style: italic;
+    color: var(--eva-muted);
+  }
+  .eva-typeset hr {
+    height: 0;
+    border: 0;
+    border-top: 1px solid var(--ts-rule);
+  }
+  .eva-typeset > * + hr,
+  .eva-typeset > hr + * {
+    margin-top: calc(var(--ts-gap) * 2);
+  }
+  .eva-typeset img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .eva-typeset figcaption {
+    margin-top: 0.8em;
+    line-height: 1.4;
+    color: var(--eva-muted);
+  }
+
+  .eva-typeset .eva-ts-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 0.6em 0;
+    border-block: 1px solid var(--ts-rule);
+  }
+  .eva-typeset .eva-ts-big {
+    font-family: var(--ts-n);
+    font-size: 4.2em;
+    font-weight: var(--ts-n-weight);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--eva-accent);
+  }
+  .eva-typeset .eva-ts-unit {
+    color: var(--eva-muted);
+  }
+
+  /* ---- table ------------------------------------------------------------- */
+  .eva-typeset table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .eva-typeset caption {
+    padding-bottom: 0.6em;
+    font-size: 0.85em;
+    text-align: left;
+    color: var(--eva-muted);
+  }
+  .eva-typeset :where(th, td) {
+    border-bottom: 1px solid var(--ts-rule);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .eva-typeset th {
+    padding: 0.5em 0.6em 0.5em 0;
+    letter-spacing: var(--ts-th-track);
+    text-transform: var(--ts-th-case);
+  }
+  .eva-typeset td {
+    padding: 0.5em 0.6em 0.5em 0;
+    font-family: var(--ts-m);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}

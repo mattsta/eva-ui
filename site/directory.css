@@ -1,0 +1,100 @@
+/* The component and block directories (components/index.html,
+   blocks/index.html): a grid of cards, each a small preview over the entry's
+   number, name and Japanese label. */
+@layer eva {
+  .eva-dir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .eva-dir-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 14px 16px;
+    border-right: 1px solid var(--eva-border-soft);
+    border-bottom: 1px solid var(--eva-border-soft);
+    color: var(--eva-accent);
+    cursor: pointer;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dir-card {
+    color: var(--eva-ink);
+  }
+  .eva-dir-card:hover,
+  .eva-dir-card:focus-within {
+    border-color: var(--eva-border);
+    background: var(--eva-surface-2);
+  }
+  .eva-dir-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font: 400 11px/1 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+  .eva-dir-cat {
+    color: var(--eva-accent);
+    text-transform: uppercase;
+  }
+  .eva-dir-name {
+    font: 700 20px/1.1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--eva-ink);
+    text-decoration: none;
+  }
+  /* the name is the link; it covers the whole card */
+  .eva-dir-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .eva-dir-name:focus-visible {
+    outline: none;
+  }
+  .eva-dir-card:has(.eva-dir-name:focus-visible) {
+    outline: 2px solid var(--eva-accent);
+    outline-offset: -2px;
+  }
+  .eva-dir-jp {
+    font: 800 14px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-accent);
+    transform: scaleX(0.8);
+    transform-origin: left;
+  }
+
+  /* the preview: a fixed window on a live component, never interactive */
+  .eva-site-dir-preview {
+    display: grid;
+    place-items: center;
+    height: 112px;
+    margin: -4px -6px 9px;
+    padding: 8px;
+    overflow: hidden;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-bg);
+    pointer-events: none;
+    user-select: none;
+  }
+  .eva-site-dir-preview > * {
+    min-width: 0;
+    max-width: none;
+  }
+  .eva-site-dir-preview :is(dialog, .eva-popover, .eva-tooltip) {
+    position: static;
+    display: block;
+    margin: 0;
+    opacity: 1;
+    transform: none;
+  }
+  .eva-site-dir-preview .eva-atf-stage {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: 270px;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-site-dir-preview {
+    margin: -8px -12px 12px;
+    border-color: var(--fx-line);
+    background: transparent;
+  }
+}

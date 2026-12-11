@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert · eva-ui</title>
+<meta name="description" content="Status and emergency banners: static markup in three variants, nominal, warning and emergency.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Status and emergency banners. Static markup in three variants: a rail in mint or amber, or a hazard stripe. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 560px">
+        <div class="eva-alert" data-variant="nominal" role="status">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">通常待機</span><span class="eva-alert-title">EXTERNAL UMBILICAL NOMINAL</span></div>
+            <p class="eva-alert-desc">Main energy supply grid synchronized at 99.998% LCL purity. All restraint pylons locked.</p>
+          </div>
+        </div>
+        <div class="eva-alert" data-variant="warning" role="alert">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">警戒態勢</span><span class="eva-alert-title">BLOOD TYPE: PATTERN BLUE DETECTED</span></div>
+            <p class="eva-alert-desc">Unidentified airborne entity approaching Sector 07. Elevate A.T. Field phase scanners.</p>
+          </div>
+        </div>
+        <div class="eva-alert" data-variant="emergency" role="alert">
+          <div class="eva-alert-hazard" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">非常事態</span><span class="eva-alert-title">EMERGENCY · INTERNAL BATTERY ONLY</span></div>
+            <p class="eva-alert-desc">Umbilical conduit severed. Active operational limit 04:58 remaining.</p>
+          </div>
+        </div>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>An alert is a two-column grid: a rail (or, for an emergency, a hazard stripe) and a body. The body holds a head line, with an optional Japanese label before the title, and a description. Pick the <code>role</code> to match how urgent the message is.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-alert" data-variant="warning" role="alert">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head">
+              <span class="eva-alert-jp">警戒態勢</span>
+              <span class="eva-alert-title">PATTERN BLUE DETECTED</span>
+            </div>
+            <p class="eva-alert-desc">Unidentified airborne entity approaching Sector 07.</p>
+          </div>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Nominal">
+      <p class="eva-example-desc">The nominal variant with <code>role="status"</code> reports a healthy condition without interrupting.</p>
+      <template>
+        <div class="eva-alert" data-variant="nominal" role="status" style="width: 100%; max-width: 460px">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">通常</span><span class="eva-alert-title">UMBILICAL NOMINAL</span></div>
+            <p class="eva-alert-desc">External power grid synchronized.</p>
+          </div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Emergency">
+      <p class="eva-example-desc">The emergency variant swaps the rail for a hazard stripe, <code>eva-alert-hazard</code>, and announces itself as an alert.</p>
+      <template>
+        <div class="eva-alert" data-variant="emergency" role="alert" style="width: 100%; max-width: 460px">
+          <div class="eva-alert-hazard" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">非常事態</span><span class="eva-alert-title">INTERNAL BATTERY ONLY</span></div>
+            <p class="eva-alert-desc">Active limit 04:58 remaining.</p>
+          </div>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Alert is a class, not an element. These are the attributes on the element that carries <code>eva-alert</code>, then the classes of its parts.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data-variant</td><td>"nominal" | "warning" | "emergency"</td><td>"warning"</td><td>Colour and rail treatment. Emergency widens the first column for the hazard stripe and adds the alert glow.</td></tr>
+          <tr><td>role</td><td>"status" | "alert"</td><td>—</td><td>The live-region role. Not set for you: write <code>status</code> for a polite report, <code>alert</code> for one that should interrupt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-alert</td><td>div</td><td>The banner. As wide as its container.</td></tr>
+          <tr><td>eva-alert-rail</td><td>div</td><td>First column: the solid rail of the nominal and warning variants.</td></tr>
+          <tr><td>eva-alert-hazard</td><td>div</td><td>First column of the emergency variant, in place of the rail: the striped hazard band.</td></tr>
+          <tr><td>eva-alert-body</td><td>div</td><td>Second column: the head and the description.</td></tr>
+          <tr><td>eva-alert-head</td><td>div</td><td>The line holding the Japanese label and the title.</td></tr>
+          <tr><td>eva-alert-jp</td><td>span</td><td>Optional Japanese label, before the title.</td></tr>
+          <tr><td>eva-alert-title</td><td>span</td><td>The title.</td></tr>
+          <tr><td>eva-alert-desc</td><td>p</td><td>The description.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. An alert is static: show or remove it yourself. For a message that dismisses itself, use a <a href="toast.html">toast</a>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>A live region is announced when its content appears or changes, not when the page loads with it. Insert the alert, or fill an empty one, at the moment the condition arises. <code>role="alert"</code> interrupts what a screen reader is saying; <code>role="status"</code> waits its turn. The rail and the hazard stripe are decoration and carry <code>aria-hidden="true"</code>; the colour is never the only signal as long as the title says what happened.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

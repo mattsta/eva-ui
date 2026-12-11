@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toggle Group · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/toggle-group.js"></script>
+<script type="module" src="demo.js"></script>
+<script type="module">
+const active = document.getElementById("active");
+document.getElementById("channels").addEventListener("eva-change", (event) => {
+  active.textContent = event.detail.value.join(" · ") || "NONE";
+});
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Toggle Group</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Multiple</h2>
+      <eva-toggle-group multiple aria-label="Active cortical nerve channels" id="channels" style="justify-content: flex-start">
+        <button class="eva-toggle" value="01" aria-pressed="true">01 AMYGDALA</button>
+        <button class="eva-toggle" value="02" aria-pressed="true">02 HIPPOCAMPUS</button>
+        <button class="eva-toggle" value="03">03 PARIETAL</button>
+        <button class="eva-toggle" value="04">04 MOTOR</button>
+        <button class="eva-toggle" value="05" aria-pressed="true">05 A10 SYNAPSE</button>
+      </eva-toggle-group>
+      <div class="eva-inline-meta">ACTIVE CHANNELS: <strong id="active">01 · 02 · 05</strong></div>
+    </section>
+    <section>
+      <h2>Single, one always pressed</h2>
+      <eva-toggle-group deselectable="false" value="lock" aria-label="Restraint mode" style="justify-content: flex-start">
+        <button class="eva-toggle" value="lock">LOCK</button>
+        <button class="eva-toggle" value="release">RELEASE</button>
+        <button class="eva-toggle" value="purge">PURGE</button>
+      </eva-toggle-group>
+    </section>
+    <section>
+      <h2>Disabled toggle and disabled group</h2>
+      <eva-toggle-group multiple aria-label="Partly sealed" style="justify-content: flex-start">
+        <button class="eva-toggle" value="a" aria-pressed="true">OPEN</button>
+        <button class="eva-toggle" value="b" aria-disabled="true">SEALED (ARIA-DISABLED)</button>
+        <button class="eva-toggle" value="c" disabled>SEALED (DISABLED)</button>
+      </eva-toggle-group>
+      <eva-toggle-group multiple disabled value="a" aria-label="Sealed" style="justify-content: flex-start">
+        <button class="eva-toggle" value="a">PRESSED</button>
+        <button class="eva-toggle" value="b">UNPRESSED</button>
+      </eva-toggle-group>
+    </section>
+    <section style="max-width: 200px">
+      <h2>Vertical</h2>
+      <eva-toggle-group orientation="vertical" value="pen" aria-label="Tool">
+        <button class="eva-toggle" value="pen">PEN</button>
+        <button class="eva-toggle" value="probe">PROBE</button>
+        <button class="eva-toggle" value="knife">PROG. KNIFE</button>
+      </eva-toggle-group>
+    </section>
+    <section>
+      <h2>Without script: checkboxes</h2>
+      <div class="eva-toggle-group" role="group" aria-label="Channels (checkboxes)" style="justify-content: flex-start">
+        <label class="eva-toggle"><input type="checkbox" name="ch" value="01" checked>01 AMYGDALA</label>
+        <label class="eva-toggle"><input type="checkbox" name="ch" value="02">02 HIPPOCAMPUS</label>
+        <label class="eva-toggle"><input type="checkbox" name="ch" value="03" disabled>03 PARIETAL</label>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooltip · eva-ui</title>
+<meta name="description" content="Tooltip: a hover and focus label on any control, as a popover in the top layer.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Hover and focus label. A short description that appears beside a control after a moment's hover, or at once on keyboard focus, and goes on leave, blur, press or Escape.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-wrap-row">
+        <button type="button" class="eva-btn" data-variant="secondary" aria-describedby="tip-a10">A10 NERVE</button>
+        <div id="tip-a10" class="eva-tooltip" role="tooltip" popover="hint">Mesolimbic neural pathway linking pilot psyche to biomechanical core.</div>
+
+        <button type="button" class="eva-btn" data-variant="nominal" aria-describedby="tip-at">A.T. FIELD</button>
+        <div id="tip-at" class="eva-tooltip" role="tooltip" popover="hint">Absolute Terror Field — octagonal phase barrier neutralizing hostile force.</div>
+
+        <button type="button" class="eva-btn" data-variant="emergency" aria-describedby="tip-s2">S² ENGINE</button>
+        <div id="tip-s2" class="eva-tooltip" role="tooltip" popover="hint">Super Solenoid perpetual organ removing the 05:00 internal battery limit.</div>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/tooltip.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the tooltip as a <code>.eva-tooltip</code> popover and point the control at it with <code>aria-describedby</code>. The module watches the whole document, so there is nothing to initialise: any element whose <code>aria-describedby</code> names a <code>.eva-tooltip</code> is a trigger. The tooltip must be inside the <code>.eva-shell</code> to take the theme.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" aria-describedby="tip-at">A.T. FIELD</button>
+        <div id="tip-at" class="eva-tooltip" role="tooltip" popover="hint">
+          Octagonal phase barrier.
+        </div>
+      </script>
+    </eva-site-code>
+    <p>For plain text, put it in <code>data-eva-tooltip</code> and the module builds the tooltip element, appends it to the shell and adds it to the trigger's <code>aria-describedby</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" data-eva-tooltip="Octagonal phase barrier.">A.T. FIELD</button>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="From an attribute">
+      <p class="eva-example-desc"><code>data-eva-tooltip</code> holds the text. With it, <code>data-side</code> goes on the trigger; here the tooltips open below and to the right. <code>data-eva-delay="0"</code> removes the hover delay.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-eva-tooltip="Built by the module from data-eva-tooltip." data-side="bottom">TEXT ONLY</button>
+          <button type="button" class="eva-btn" data-eva-tooltip="No hover delay." data-eva-delay="0" data-side="right">NO DELAY</button>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Side, alignment and offset">
+      <p class="eva-example-desc">On your own tooltip element, <code>data-side</code> and <code>data-align</code> go on the tooltip, and <code>--eva-side-offset</code> sets the gap. A tooltip that would leave the viewport flips to the other side.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" aria-describedby="tip-side-left">LEFT</button>
+          <div id="tip-side-left" class="eva-tooltip" role="tooltip" popover="hint" data-side="left">data-side="left"</div>
+
+          <button type="button" class="eva-btn" aria-describedby="tip-side-start">TOP, START</button>
+          <div id="tip-side-start" class="eva-tooltip" role="tooltip" popover="hint" data-align="start">data-align="start": the left edges line up.</div>
+
+          <button type="button" class="eva-btn" aria-describedby="tip-side-far">BOTTOM, 20 PX</button>
+          <div id="tip-side-far" class="eva-tooltip" role="tooltip" popover="hint" data-side="bottom" style="--eva-side-offset: 20px">--eva-side-offset: 20px</div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Shown from script">
+      <p class="eva-example-desc"><code>showTooltip(trigger)</code> opens a trigger's tooltip at once, and <code>hideTooltip()</code> closes whichever is open. One tooltip is open at a time.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <span class="eva-badge" data-variant="amber" id="tip-script-target" data-eva-tooltip="Shown by showTooltip().">TARGET</span>
+          <button type="button" class="eva-btn" id="tip-script-show">SHOW FOR 2 S</button>
+        </div>
+
+        <script type="module">
+          import { showTooltip, hideTooltip } from "../../js/components/tooltip.js";
+
+          const target = document.getElementById("tip-script-target");
+          document.getElementById("tip-script-show").addEventListener("click", () => {
+            showTooltip(target);
+            setTimeout(hideTooltip, 2000);
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Tooltip is markup plus a behaviour module. These attributes go on the trigger.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>aria-describedby</td><td>id</td><td>—</td><td>The id of a <code>.eva-tooltip</code> element. This is what makes the element a trigger.</td></tr>
+          <tr><td>data-eva-tooltip</td><td>string</td><td>—</td><td>Tooltip text, instead of an element of your own. Changing it changes the text the next time the tooltip opens.</td></tr>
+          <tr><td>data-eva-delay</td><td>number</td><td>600</td><td>Hover open delay in ms. Keyboard focus always opens at once.</td></tr>
+          <tr><td>data-side, data-align</td><td>see below</td><td>—</td><td>With <code>data-eva-tooltip</code> only: copied to the generated tooltip.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Tooltip element</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>class</td><td>"eva-tooltip"</td><td>—</td><td>Required.</td></tr>
+            <tr><td>id</td><td>string</td><td>—</td><td>Required. What the trigger's <code>aria-describedby</code> refers to.</td></tr>
+            <tr><td>role</td><td>"tooltip"</td><td>—</td><td>Marks it as a description for assistive technology.</td></tr>
+            <tr><td>popover</td><td>"hint"</td><td>"hint"</td><td>Keeps it hidden until shown, and renders it in the top layer. A hint does not close other open popovers. Added if missing.</td></tr>
+            <tr><td>data-side</td><td>"top" | "bottom" | "left" | "right"</td><td>"top"</td><td>Which side of the trigger it opens on.</td></tr>
+            <tr><td>data-align</td><td>"start" | "center" | "end"</td><td>"center"</td><td>Alignment along that side.</td></tr>
+            <tr><td>--eva-side-offset</td><td>length</td><td>8px</td><td>Custom property. Distance from the trigger.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Placement uses CSS anchor positioning. In browsers without it the module places the tooltip itself and follows the trigger while it is open.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None of its own. The tooltip is a popover, so it fires the native <code>beforetoggle</code> and <code>toggle</code> events when it opens and closes.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard and pointer</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Input</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab to the trigger</td><td>Opens at once (when focus is keyboard focus, <code>:focus-visible</code>). Stays open while the trigger is focused.</td></tr>
+          <tr><td>Tab away, blur</td><td>Closes.</td></tr>
+          <tr><td>Escape</td><td>Closes the open tooltip, or cancels one that is about to open.</td></tr>
+          <tr><td>Hover</td><td>Opens after the delay. Moving onto the tooltip itself keeps it open; leaving both closes it 80 ms later.</td></tr>
+          <tr><td>Press</td><td>A pointer press anywhere outside the tooltip closes it.</td></tr>
+          <tr><td>Touch</td><td>Touch pointers do not open tooltips.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li><code>aria-describedby</code> makes the tooltip text the trigger's description, read after its name whether or not the tooltip is showing.</li>
+      <li>A tooltip describes; it does not name. An icon-only button still needs an <code>aria-label</code>.</li>
+      <li>Put tooltips on focusable controls. On other elements only the pointer can open them.</li>
+      <li>Touch users never see a tooltip, so do not put anything essential in one.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/tooltip.js</code> installs the document listeners and exports two functions.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>showTooltip</td><td>(trigger: Element) =&gt; void</td><td>Show the tooltip of <code>trigger</code> now, closing any other. Does nothing if the element has no tooltip.</td></tr>
+          <tr><td>hideTooltip</td><td>() =&gt; void</td><td>Hide the open tooltip, if any, and cancel a pending one.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

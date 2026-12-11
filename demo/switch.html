@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Switch</h1><span data-demo-themes></span></header>
+
+    <section style="max-width: 440px">
+      <h2>Switch rows</h2>
+      <div class="eva-stack-sm">
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">DUMMY PLUG OVERRIDE</span><span class="eva-check-jp">ダミーシステム</span></span>
+          <input type="checkbox" role="switch" class="eva-switch">
+        </label>
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">RESTRAINT PYLON LOCKS</span><span class="eva-check-jp">拘束翼固定</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" checked>
+        </label>
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">TERMINAL BULKHEAD SEAL</span><span class="eva-check-jp">隔壁閉鎖</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" checked>
+        </label>
+      </div>
+    </section>
+    <section style="max-width: 440px">
+      <h2>Disabled</h2>
+      <div class="eva-stack-sm">
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">S2 ENGINE INTERLOCK</span><span class="eva-check-jp">機関封印</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" checked disabled>
+        </label>
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">AUXILIARY FEED</span><span class="eva-check-jp">補助給電</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" disabled>
+        </label>
+      </div>
+    </section>
+    <section>
+      <h2>Without a row</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <input type="checkbox" role="switch" class="eva-switch" aria-label="Off">
+        <input type="checkbox" role="switch" class="eva-switch" aria-label="On" checked>
+        <input type="checkbox" role="switch" class="eva-switch" aria-label="Disabled" checked disabled>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

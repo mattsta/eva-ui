@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion and Sound · eva-ui</title>
+<meta name="description" content="One beat for every blink, one ease-out for every move, and short synthesized cues that stay out of the way.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">One beat for every blink, ease-out for every move, and short cues that stay out of the way.</p>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">The beat</h2>
+    <p>Every blink, strobe and flash runs on <code>--eva-beat</code>, 500 ms, or on two beats. Alarms shown together stay in step because they share the clock, and they never add up past three flashes a second.</p>
+    <p>The limit is enforced in code as well as by convention: <a href="../components/alert-flash.html">Alert Flash</a> clamps its rate to <code>ALERT_FLASH_MAX_RATE</code>, which is 3 Hz.</p>
+    <eva-site-example height="170">
+      <template>
+        <div class="eva-wrap-row">
+          <span class="eva-badge beat-demo" data-variant="emergency">ONE BEAT</span>
+          <span class="eva-badge beat-demo beat-demo-2" data-variant="emergency">TWO BEATS</span>
+        </div>
+
+        <style>
+          .beat-demo {
+            animation: beat-demo-blink var(--eva-beat) steps(1, end) infinite;
+          }
+          .beat-demo-2 {
+            animation-duration: calc(var(--eva-beat) * 2);
+          }
+          @keyframes beat-demo-blink {
+            50% { opacity: 0.25; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .beat-demo { animation: none; }
+          }
+        </style>
+      </template>
+    </eva-site-example>
+    <p>Use the token for any blink of your own, and give it a reduced-motion branch.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Easing and duration</h2>
+    <p>Anything entering or responding to input uses <code>--eva-ease-out</code>, <code>cubic-bezier(0.23, 1, 0.32, 1)</code>: fast at the start, settling gently. Interface transitions are short, about 100 to 200 ms. Larger sequences, such as the Connectors sweep or the Logic Flow intrusion, are stepped on the beat rather than eased.</p>
+    <eva-site-code label="css">
+      <script type="text/plain">
+        .my-panel {
+          transition: transform 140ms var(--eva-ease-out), opacity 140ms var(--eva-ease-out);
+        }
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Press and hover</h2>
+    <p>Controls scale to 0.97 while pressed, with the transition on the same ease-out, so a press feels acknowledged. Rows and wide triggers scale to 0.99. The colour change on hover is a 120 ms ease.</p>
+    <p>Hover styles sit behind <code>(hover: hover) and (pointer: fine)</code>, so touch devices never get a stuck hover state. Pressable controls also drop the 300 ms tap delay and the grey tap flash on phones.</p>
+    <eva-site-example height="170">
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="primary">PRESS AND HOLD</button>
+          <button type="button" class="my-control">YOUR OWN CONTROL</button>
+        </div>
+
+        <style>
+          .my-control {
+            padding: 8px 14px;
+            border: 1.5px solid var(--eva-border);
+            background: var(--eva-surface);
+            color: var(--eva-ink);
+            font: 700 13px/1 var(--eva-font-telop), sans-serif;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            transition: color 120ms ease, border-color 120ms ease, scale 120ms var(--eva-ease-out);
+          }
+          .my-control:not(:disabled):active {
+            scale: 0.97;
+          }
+          @media (hover: hover) and (pointer: fine) {
+            .my-control:hover {
+              border-color: var(--eva-accent);
+              color: var(--eva-accent);
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .my-control:active { scale: none; }
+          }
+        </style>
+      </template>
+    </eva-site-example>
+    <p>The press uses the <code>scale</code> property rather than <code>transform</code>, so it composes with any transform a control already has.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Reduced motion</h2>
+    <p>Every animation has a <code>prefers-reduced-motion: reduce</code> branch. Press movement is dropped, entry transforms are removed, and colour fades are kept so state changes are still visible. Blink loops are turned off, and an indeterminate progress bar stands still.</p>
+    <p>Canvas and scripted animation follows the same preference. For your own, <code>js/core/motion.js</code> has the pieces the components use:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>prefersReducedMotion()</td><td>boolean</td><td>Whether the user asked for reduced motion, now.</td></tr>
+          <tr><td>onReducedMotionChange(fn)</td><td>() =&gt; void</td><td>Calls <code>fn(reduced)</code> when the preference changes. Returns a function that stops it.</td></tr>
+          <tr><td>createLoop(el, tick, options?)</td><td>{ stop(), running }</td><td>Runs <code>tick(now, dt)</code> on animation frames only while <code>el</code> is on screen and the tab is visible. <code>options.fps</code> caps the rate.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Sound</h2>
+    <p>Sound is synthesized with the Web Audio API, so there are no audio files. It is off by default. Call <code>setSfxEnabled(true)</code> to turn it on; the SFX button in the top bar does that for this site. A browser may also hold the audio context until the first user gesture. Every cue is under 200 ms and quiet.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { playSfx, setSfxEnabled, isSfxEnabled } from "./eva-ui/js/eva.js";
+
+        setSfxEnabled(true); // sound is off until you call this
+        playSfx("confirm");
+      </script>
+    </eva-site-code>
+    <p>There are five cues. Press one to hear it; the switch is the same setting as the SFX button.</p>
+    <eva-site-example height="230">
+      <template>
+        <div class="eva-stack-md eva-center">
+          <label class="eva-switch-row" style="width: 100%; max-width: 280px">
+            <span class="eva-check-label">SOUND ENABLED</span>
+            <input type="checkbox" role="switch" class="eva-switch" id="sfx-demo-on">
+          </label>
+          <div class="eva-wrap-row" id="sfx-demo">
+            <button type="button" class="eva-btn" data-cue="click">CLICK</button>
+            <button type="button" class="eva-btn" data-cue="select">SELECT</button>
+            <button type="button" class="eva-btn" data-cue="confirm" data-variant="nominal">CONFIRM</button>
+            <button type="button" class="eva-btn" data-cue="alert" data-variant="emergency">ALERT</button>
+            <button type="button" class="eva-btn" data-cue="cut">CUT</button>
+          </div>
+          <div class="eva-inline-meta">LAST CUE: <strong id="sfx-demo-out">NONE</strong></div>
+        </div>
+
+        <script type="module">
+          import { playSfx, setSfxEnabled, isSfxEnabled } from "../../js/eva.js";
+
+          const enabled = document.getElementById("sfx-demo-on");
+          const out = document.getElementById("sfx-demo-out");
+
+          enabled.checked = isSfxEnabled();
+          enabled.addEventListener("change", () => setSfxEnabled(enabled.checked));
+
+          document.getElementById("sfx-demo").addEventListener("click", (event) => {
+            const cue = event.target.closest("[data-cue]")?.dataset.cue;
+            if (!cue) return;
+            enabled.checked = isSfxEnabled();
+            playSfx(cue);
+            out.textContent = isSfxEnabled() ? cue.toUpperCase() : `${cue.toUpperCase()} (SOUND IS OFF)`;
+          });
+        </script>
+      </template>
+    </eva-site-example>
+    <ul>
+      <li><code>click</code>: a 40 ms downward chirp on a press.</li>
+      <li><code>select</code>: two quick rising tones when a choice changes, as in Select.</li>
+      <li><code>confirm</code>: a rising two-step tone when an action completes. A toast plays it as it appears, and the copy buttons in these docs use it.</li>
+      <li><code>alert</code>: a falling buzz when an alarm raises: an emergency toast, or Emergency opening with its <code>sound</code> attribute.</li>
+      <li><code>cut</code>: a 30 ms tick for a hard state change, such as switching tabs.</li>
+    </ul>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>setSfxEnabled(on)</td><td>(boolean) =&gt; void</td><td>Turn every cue on or off, for the whole page.</td></tr>
+          <tr><td>isSfxEnabled()</td><td>boolean</td><td>The current setting.</td></tr>
+          <tr><td>playSfx(kind?)</td><td>("click" | "select" | "confirm" | "alert" | "cut") =&gt; void</td><td>Play a cue. Does nothing while sound is off or where Web Audio is missing. Default <code>"click"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The setting is not stored. If your page should remember it, keep it yourself and call <code>setSfxEnabled</code> on load, as this site does.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,407 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-emergency.css by tools/import-upstream-css.py. */
+
+/* EVA-UI · EMERGENCY TAKEOVER (EvaEmergency)
+   A flat-top honeycomb of EvaEmergencyHex tiles (▲ / the word level / ▼) that
+   pops on plate by plate in a sweep across black, each plate throwing red
+   halation, until the gutters glow dark red. Then the wall holds, breathes or
+   blinks. Opens in the top layer as a modal <dialog>, rendered in place, so
+   it stays inside .eva-shell and takes the theme tokens.
+   Original look first, then the FUI overrides under .eva-shell:is([data-theme="modern"], [data-theme="mono"]). */
+
+/* ------------------------------------------------- the tile (EvaEmergencyHex) */
+.eva-hex {
+  --hex-fill: #ff2214;
+  --hex-strike: #fff3ee;
+  --hex-ink: #120100;
+  display: block;
+  overflow: visible;
+}
+/* <eva-emergency-hex>: the element is the tile and its drawing fills it, so
+   the width (the size attribute, or any CSS width) sets the tile's size */
+eva-emergency-hex {
+  width: var(--hex-size, 200px);
+}
+.eva-hex > .eva-hex-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.eva-hex[data-tone="amber"] { --hex-fill: #ff9a1a; --hex-strike: #ffe0b0; }
+.eva-hex[data-tone="grey"] { --hex-fill: #9a9a9a; --hex-strike: #e6e6e6; }
+.eva-hex-plate {
+  fill: var(--hex-fill);
+}
+.eva-hex-mark {
+  fill: var(--hex-ink);
+}
+.eva-hex-word {
+  fill: var(--hex-ink);
+  font-family: var(--eva-font-wide), "Arial Black", sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+/* film grain: grey noise in hard-light, so it both darkens and lifts the
+   plate, and lifts specks out of the black ink, without moving the hue */
+.eva-hex-grain {
+  mix-blend-mode: hard-light;
+  opacity: var(--hex-grain);
+  pointer-events: none;
+}
+/* the tile arrives once, overexposed, and settles to its fill; it never
+   goes dark again. In a wall each tile waits for its turn */
+.eva-hex[data-ignite] .eva-hex-plate {
+  animation: eva-hex-strike 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--emg-d, 0ms) both;
+}
+@keyframes eva-hex-strike {
+  from { fill: var(--hex-strike); }
+  to { fill: var(--hex-fill); }
+}
+
+.eva-emg {
+  --emg-gutter: #5e0905;
+  --emg-bloom: rgba(255, 64, 44, 0.7);
+  --emg-bloom-far: rgba(255, 52, 34, 0.32);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--eva-ink);
+  outline: none;
+  transition: opacity 110ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* <eva-emergency> only holds the dialog: it takes no box of its own */
+eva-emergency {
+  display: contents;
+}
+.eva-emg::backdrop {
+  background: #000;
+}
+.eva-emg[data-ending-style] {
+  opacity: 0;
+}
+/* closing: <eva-emergency> sets data-ending-style for the length of the fade,
+   then closes the dialog; the wall is frozen lit while it fades */
+.eva-emg[data-ending-style] :is(.eva-emg-wall, .eva-emg-tile, .eva-hex-plate, .eva-emg-dock),
+.eva-emg[data-ending-style] .eva-emg-wall::before {
+  animation: none;
+}
+.eva-emg[data-ending-style] .eva-emg-tile { opacity: var(--emg-hi); }
+.eva-emg[data-ending-style] .eva-emg-wall::before { opacity: 1; }
+.eva-emg[data-ending-style] .eva-emg-dock { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------- the wall */
+.eva-emg-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* the gutters: black at first, then dark red as the lit plates crowd in */
+.eva-emg-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 90% at 60% 50%, rgba(120, 16, 10, 0.6), transparent 85%),
+    var(--emg-gutter);
+  opacity: 0;
+  animation: eva-emg-haze var(--emg-full) cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.eva-emg-tile {
+  position: absolute;
+  opacity: 0;
+  filter: drop-shadow(0 0 7px var(--emg-bloom)) drop-shadow(0 0 30px var(--emg-bloom-far));
+  /* a plate is off, then on: one hard cut, no flicker */
+  animation: eva-emg-on 1ms linear var(--emg-d) both;
+}
+/* after the first ignition (and on every re-layout) the plates are just on */
+.eva-emg-wall[data-settled] .eva-emg-tile,
+.eva-emg-wall[data-settled] .eva-hex-plate {
+  animation: none;
+}
+.eva-emg-wall[data-settled] .eva-emg-tile {
+  opacity: var(--emg-hi);
+}
+.eva-emg-wall[data-settled]::before {
+  animation: none;
+  opacity: 1;
+}
+
+/* the full wall: breathe over four beats, or blink once every two beats
+   (the site's alarm beat, --eva-beat) */
+.eva-emg-wall[data-pulse="breathe"] {
+  animation: eva-emg-breathe calc(var(--eva-beat, 500ms) * 4) ease-in-out var(--emg-full) infinite alternate;
+}
+.eva-emg-wall[data-pulse="blink"] {
+  animation: eva-emg-blink calc(var(--eva-beat, 500ms) * 2) steps(1, end) var(--emg-full) infinite;
+}
+
+/* strobe (the default): once full, the whole wall cuts between lit and dark
+   with only the edges lit, twice a second (under the three-per-second
+   limit); nothing flashes white once it alternates */
+@property --emg-dark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.eva-emg-wall[data-pulse="strobe"] {
+  animation: eva-emg-strobe var(--eva-beat, 500ms) linear var(--emg-full) infinite;
+}
+@keyframes eva-emg-strobe {
+  0%, 49.9% { --emg-dark: 0; }
+  50%, 100% { --emg-dark: 1; }
+}
+.eva-emg-wall[data-pulse="strobe"] .eva-hex-plate {
+  fill-opacity: calc(1 - var(--emg-dark) * 0.93);
+  stroke: var(--hex-fill);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.eva-emg-wall[data-pulse="strobe"] :is(.eva-hex-mark, .eva-hex-word) {
+  fill: color-mix(in srgb, var(--hex-fill) calc(var(--emg-dark) * 100%), var(--hex-ink));
+}
+.eva-emg-wall[data-pulse="strobe"] .eva-hex-grain {
+  opacity: calc(var(--hex-grain) * (1 - var(--emg-dark)));
+}
+.eva-emg-wall[data-pulse="strobe"] .eva-emg-tile {
+  filter: drop-shadow(0 0 7px var(--emg-bloom)) drop-shadow(0 0 calc(30px - var(--emg-dark) * 24px) var(--emg-bloom-far));
+}
+.eva-emg-wall[data-pulse="strobe"]::before {
+  filter: brightness(calc(1 - var(--emg-dark) * 0.85));
+}
+/* the strobing wall has no white at all: its tiles cut straight to lit,
+   without the overexposed pop the calmer pulses arrive with */
+.eva-emg-wall[data-pulse="strobe"] .eva-hex[data-ignite] .eva-hex-plate {
+  animation: none;
+}
+
+@keyframes eva-emg-on {
+  from { opacity: 0; }
+  to { opacity: var(--emg-hi); }
+}
+@keyframes eva-emg-haze {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* brightness only: the whole wall dims a touch and comes back; no tile
+   ever drops out */
+@keyframes eva-emg-breathe {
+  from { filter: brightness(1); }
+  to { filter: brightness(0.88); }
+}
+@keyframes eva-emg-blink {
+  0% { opacity: 1; }
+  62% { opacity: 0.22; }
+}
+
+/* ------------------------------------------------------ CRT: scan + vignette */
+.eva-emg-crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 100% 95% at 55% 50%, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* -------------------------------------------------------------- the dock */
+/* the title, message and ACKNOWLEDGE, low and small, so the wall stays the
+   whole screen */
+.eva-emg-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 44px clamp(16px, 4vw, 40px) calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.78) 58%);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: eva-emg-dock 220ms cubic-bezier(0.23, 1, 0.32, 1) var(--emg-full) both;
+}
+@keyframes eva-emg-dock {
+  to { opacity: 1; transform: translateY(0); }
+}
+.eva-emg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.eva-emg-jp {
+  display: inline-block;
+  font: 800 24px/1 var(--eva-font-mincho), serif;
+  color: #ff6a55;
+  transform: scaleX(0.76);
+  transform-origin: left;
+  margin-right: -12px;
+}
+.eva-emg-title {
+  margin: 0;
+  font: 700 20px/1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.08em;
+  color: #ff6a55;
+}
+.eva-emg-code {
+  font: 400 12px/1 var(--eva-font-mono), monospace;
+  letter-spacing: 0.06em;
+  color: #ffb3a6;
+}
+.eva-emg-msg {
+  flex: 1 1 260px;
+  margin: 0;
+  font: 400 12.5px/1.5 var(--eva-font-mono), monospace;
+  color: #ffe3dc;
+}
+.eva-emg-ack {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------- reduced motion */
+/* the whole wall at once: no sweep, no strike, no breathing or blinking */
+@media (prefers-reduced-motion: reduce) {
+  .eva-emg { transition: none; }
+  .eva-emg-wall,
+  .eva-emg-wall::before,
+  .eva-emg-tile,
+  .eva-hex-plate,
+  .eva-emg-dock {
+    animation: none !important;
+  }
+  .eva-emg-tile { opacity: 1; }
+  .eva-emg-wall { --emg-dark: 0; }
+  .eva-emg-wall::before { opacity: 1; }
+  .eva-emg-dock { opacity: 1; transform: none; }
+}
+
+/* ============================================================================
+   FUI (colour + mono): the same wall, drawn thin. Mostly black, every tile a
+   hairline with a faint wash, a few tiles filled deeper, wide thin type,
+   almost no glow. Only --fx-* tokens, so mono comes for free.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg {
+  background: var(--fx-ink);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg::backdrop {
+  background: #000;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall::before {
+  background: radial-gradient(ellipse 65% 70% at 50% 48%, color-mix(in srgb, var(--fx-red-fill) 22%, transparent), transparent 75%);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-tile {
+  filter: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex-grain {
+  opacity: calc(var(--hex-grain) * 0.6);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex-plate {
+  animation: none;
+  fill: color-mix(in srgb, var(--fx-red-fill) 18%, transparent);
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+  stroke-opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex[data-lit] .eva-hex-plate {
+  fill: color-mix(in srgb, var(--fx-red-fill) 72%, transparent);
+  stroke-opacity: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex-mark {
+  fill: none;
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+  stroke-opacity: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex[data-lit] .eva-hex-mark {
+  fill: var(--fx-red);
+  fill-opacity: 0.85;
+  stroke: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex-word {
+  fill: var(--fx-red);
+  font-family: var(--eva-font-wide), sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hex[data-lit] .eva-hex-word {
+  fill: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall[data-pulse="strobe"] .eva-hex-plate {
+  stroke: var(--fx-red);
+  stroke-width: 1px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall[data-pulse="strobe"] .eva-hex-mark {
+  fill: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall[data-pulse="strobe"] .eva-hex[data-lit] .eva-hex-mark {
+  fill: var(--fx-red);
+  fill-opacity: calc(0.85 - var(--emg-dark) * 0.85);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall[data-pulse="strobe"] .eva-hex-word {
+  fill: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-wall[data-pulse="strobe"] .eva-hex[data-lit] .eva-hex-word {
+  fill: color-mix(in srgb, var(--fx-red) calc(var(--emg-dark) * 100%), var(--fx-white));
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-crt {
+  background: radial-gradient(ellipse 95% 90% at 50% 48%, transparent 60%, rgba(0, 0, 0, 0.5) 100%);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-dock {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fx-ink) 92%, transparent) 55%);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-jp {
+  font-size: 18px;
+  color: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-title {
+  font: 600 13px/1 var(--eva-font-wide), sans-serif;
+  letter-spacing: 0.03em;
+  color: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-code {
+  font-family: var(--eva-font-wide), sans-serif;
+  font-weight: 300;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--fx-grey);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-emg-msg {
+  font-family: var(--eva-font-wide), sans-serif;
+  font-weight: 300;
+  font-size: 12px;
+  color: var(--fx-white);
+}
+
+/* the hexagon's docs: a small cluster, flat-top neighbours */
+.eva-hex-cluster {
+  position: relative;
+  width: min(420px, 100%);
+  aspect-ratio: 420 / 372;
+}
+.eva-hex-cluster > .eva-hex {
+  position: absolute;
+  width: 47.6%;
+  height: auto;
+}
+.eva-hex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}

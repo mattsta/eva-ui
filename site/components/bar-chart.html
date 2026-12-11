@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar Chart · eva-ui</title>
+<meta name="description" content="eva-bar-chart: an energy plate with capsule columns and tick rulers in Original, a plain bar chart card in Modern and Mono, with a spike mode.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">One markup, two readings. Original: a leaning green energy plate with amber capsule columns and tick rulers. Modern and Mono: a shadcn-style bar chart card. Either can spike.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-ac-gallery">
+        <div class="eva-ctrl-row eva-ac-wide">
+          <button class="eva-btn" data-variant="emergency" type="button" id="bc-demo-spike">SPIKE</button>
+          <button class="eva-btn" data-variant="secondary" type="button" id="bc-demo-reset">RESET</button>
+        </div>
+
+        <eva-bar-chart id="bc-demo-energy" class="eva-ac-wide" heading="Energy output" heading-jp="出力観測"
+          description="Shift 3 · core draw by hour" x-key="hour" spike="false" warn="150" alert="190"
+          series='[{"key":"core","label":"CORE","tone":"mint"}]' highlight="[3,10]" height="300"
+          status='[{"label":"SOURCE","value":"ANALYZING"},{"label":"RADIATION","value":"NEGATIVE"},{"label":"HEAT","value":"NEGATIVE"}]'
+          tags='["SECTOR 9","KESTREL-04","CAGE 2"]'></eva-bar-chart>
+
+        <eva-bar-chart id="bc-demo-source" heading="Draw by source" heading-jp="電源" description="Stacked: core and auxiliary" x-key="hour"
+          series='[{"key":"core","label":"CORE","tone":"mint"},{"key":"aux","label":"AUX","tone":"blue"}]' axes legend
+          footer="Core peaked at 13:00" footer-note="Hourly, unit KESTREL-04"></eva-bar-chart>
+
+        <eva-bar-chart id="bc-demo-relay" heading="Relay load" heading-jp="負荷" description="One hour flagged" x-key="hour"
+          series='[{"key":"core","label":"LOAD","tone":"amber"}]' highlight="[4]"
+          status='[{"label":"RELAY","value":"HOLDING","tone":"mint"}]'></eva-bar-chart>
+      </div>
+
+      <script type="module">
+        import { BAR_SHIFT } from "../../js/lib/charts.js";
+
+        const energy = document.getElementById("bc-demo-energy");
+        energy.data = BAR_SHIFT;
+        document.getElementById("bc-demo-source").data = BAR_SHIFT.slice(-8);
+        document.getElementById("bc-demo-relay").data = BAR_SHIFT.slice(0, 8);
+
+        // the spike: the columns surge and the status lines turn red until reset
+        const CALM = [
+          { label: "SOURCE", value: "ANALYZING" },
+          { label: "RADIATION", value: "NEGATIVE" },
+          { label: "HEAT", value: "NEGATIVE" },
+        ];
+        const SURGE = [
+          { label: "SOURCE", value: "SURGE", tone: "red" },
+          { label: "RADIATION", value: "RISING", tone: "red" },
+          { label: "HEAT", value: "CRITICAL", tone: "red" },
+        ];
+        const setSpike = (on) => {
+          energy.spike = on;
+          energy.status = on ? SURGE : CALM;
+        };
+        document.getElementById("bc-demo-spike").addEventListener("click", () => setSpike(true));
+        document.getElementById("bc-demo-reset").addEventListener("click", () => setSpike(false));
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/area-chart.css,components/charts.css" js="components/bar-chart.js">The bar chart shares the area chart's card, tooltip and legend, so it needs both stylesheets. Its module imports <code>area-chart.js</code> itself.</eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element its rows, the field that holds the column label (<code>x-key</code>) and the <code>series</code> to draw. Several series stack in one column, bottom to top. The theme's stylesheet picks the reading; the markup is the same in all of them.</p>
+    <p>Structured data (<code>data</code>, <code>series</code>, <code>highlight</code>, <code>status</code>, <code>tags</code>, <code>ranges</code>) can be passed three ways: as a JSON attribute, as a child <code>&lt;script type="application/json" data-prop="…"&gt;</code> read once when the element connects, or as a property.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-bar-chart heading="Energy output" x-key="hour" highlight="[1]"
+            series='[{"key":"core","label":"CORE","tone":"mint"}]'
+            status='[{"label":"RADIATION","value":"NEGATIVE"}]'>
+          <script type="application/json" data-prop="data">
+            [{ "hour": "00", "core": 62 },
+             { "hour": "01", "core": 70 },
+             { "hour": "02", "core": 58 }]
+          <\/script>
+        </eva-bar-chart>
+      </script>
+    </eva-site-code>
+    <p>From script, assign new values to the properties. Assign a new array rather than changing one in place.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const chart = document.querySelector("eva-bar-chart");
+        chart.data = rows;
+        chart.highlight = [3, 10];
+
+        chart.spike = false;   // before the event: the calm scale, with headroom
+        chart.spike = true;    // the columns slam up and keep jittering
+        chart.spike = false;   // back down
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Highlighted columns" align="stretch">
+      <p class="eva-example-desc"><code>highlight</code> takes column indices to draw in amber: capsule stacks in Original, amber bars in Modern and Mono. Here with a <code>status</code> line in the header.</p>
+      <template>
+        <div style="width:100%">
+          <eva-bar-chart id="bc-highlight" heading="CORE OUTPUT" x-key="hour" highlight="[3,10]"
+            series='[{"key":"core","label":"CORE","tone":"mint"}]'
+            status='[{"label":"RADIATION","value":"NEGATIVE"}]'></eva-bar-chart>
+        </div>
+
+        <script type="module">
+          import { BAR_SHIFT } from "../../js/lib/charts.js";
+
+          document.getElementById("bc-highlight").data = BAR_SHIFT;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Warn and alert thresholds" align="stretch">
+      <p class="eva-example-desc">Columns whose total is at or past <code>warn</code> turn amber, and at or past <code>alert</code> red. Shown with two stacked series, <code>axes</code> and a <code>legend</code>.</p>
+      <template>
+        <div style="width:100%">
+          <eva-bar-chart id="bc-levels" heading="SHIFT OUTPUT" x-key="hour" warn="100" alert="130" axes legend
+            series='[{"key":"core","label":"CORE","tone":"mint"},{"key":"aux","label":"AUX","tone":"blue"}]'></eva-bar-chart>
+        </div>
+
+        <script type="module">
+          import { BAR_SHIFT } from "../../js/lib/charts.js";
+
+          document.getElementById("bc-levels").data = BAR_SHIFT;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Range toggle and tags" align="stretch">
+      <p class="eva-example-desc"><code>ranges</code> adds a header toggle that keeps the last N columns, and <code>tags</code> prints outlined labels under the plot. Without a <code>heading</code> the header holds the toggle alone.</p>
+      <template>
+        <div style="width:100%">
+          <eva-bar-chart id="bc-ranges" x-key="hour" height="180"
+            series='[{"key":"core","label":"CORE","tone":"mint"}]'
+            ranges='[{"label":"14 H","points":14},{"label":"6 H","points":6}]'
+            tags='["UNIT KESTREL-04","SHIFT B"]'></eva-bar-chart>
+        </div>
+
+        <script type="module">
+          import { BAR_SHIFT } from "../../js/lib/charts.js";
+
+          document.getElementById("bc-ranges").data = BAR_SHIFT;
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. JSON props accept a JSON attribute, a property or a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data</td><td>Row[] (JSON)</td><td>[]</td><td>One row per column, left to right.</td></tr>
+          <tr><td>x-key<small>xKey</small></td><td>string</td><td>""</td><td>The field of a row that holds its column label.</td></tr>
+          <tr><td>series</td><td>Series[] (JSON)</td><td>[]</td><td><code>{ key, label, tone? }</code>, stacked bottom to top. Tones map to each theme's palette; in Original <code>mint</code> is the lime-to-teal plate. Without a tone a series takes mint, blue, amber, red by position.</td></tr>
+          <tr><td>highlight</td><td>number[] (JSON)</td><td>[]</td><td>Column indices, counted in <code>data</code>, drawn as amber capsule stacks (Original) or amber bars (Modern, Mono).</td></tr>
+          <tr><td>warn</td><td>number</td><td>null</td><td>Column totals at or past it turn amber.</td></tr>
+          <tr><td>alert</td><td>number</td><td>null</td><td>Column totals at or past it turn red (Mono: brighter greys, white at alert).</td></tr>
+          <tr><td>spike</td><td>boolean | undefined</td><td>undefined</td><td>Three states, see <a href="#spike">Spike</a>. Absent: a round scale over the data. <code>spike="false"</code>: the calm scale with headroom. <code>spike</code>: spiking.</td></tr>
+          <tr><td>spike-scale<small>spikeScale</small></td><td>number</td><td>2.8</td><td>Headroom for the spike: the tallest resting column sits at 1/<code>spikeScale</code> of the plot. At least 1.2.</td></tr>
+          <tr><td>status</td><td>Status[] (JSON)</td><td>null</td><td>Status lines in the header: <code>{ label, value, tone? }</code>. Outlined boxes that come up one by one (Original), badges (Modern, Mono). Tones: <code>amber</code> (default), <code>red</code>, <code>mint</code>.</td></tr>
+          <tr><td>tags</td><td>string[] (JSON)</td><td>null</td><td>Outlined tags under the plot.</td></tr>
+          <tr><td>axes</td><td>boolean</td><td>false</td><td>Y axis tick labels.</td></tr>
+          <tr><td>legend</td><td>boolean</td><td>false</td><td>Series swatches under the plot.</td></tr>
+          <tr><td>ranges</td><td>Range[] (JSON)</td><td>null</td><td>A range toggle in the header: <code>{ label, points }</code>, each keeping the last <code>points</code> rows. The first entry is active at the start.</td></tr>
+          <tr><td>height</td><td>number</td><td>240</td><td>Plot height in px.</td></tr>
+          <tr><td>heading</td><td>string</td><td>""</td><td>Card title. Also the accessible name of the drawing.</td></tr>
+          <tr><td>heading-jp<small>headingJp</small></td><td>string</td><td>""</td><td>Japanese label beside the title.</td></tr>
+          <tr><td>description</td><td>string</td><td>""</td><td>Line under the title.</td></tr>
+          <tr><td>footer</td><td>string</td><td>""</td><td>Main footer line. For markup, use a child <code>&lt;span slot="footer"&gt;</code> instead.</td></tr>
+          <tr><td>footer-note<small>footerNote</small></td><td>string</td><td>""</td><td>Quieter footer line. For markup, a child <code>&lt;span slot="footer-note"&gt;</code>.</td></tr>
+          <tr><td><small>formatX</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats column labels in the ticks and the tooltip.</td></tr>
+          <tr><td><small>formatY</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats values in the ticks and the tooltip. Default: a rounded integer, <code>1.5k</code> from 1000.</td></tr>
+          <tr><td><small>range</small></td><td>number</td><td>0</td><td>Property only. The <code>points</code> of the active range; 0 shows every row.</td></tr>
+          <tr><td><small>hoverIndex</small></td><td>number | null</td><td>null</td><td>Read only. The hovered column, counted within the rows shown.</td></tr>
+          <tr><td><small>plotWidth</small></td><td>number</td><td>560</td><td>Read only. The measured plot width in px.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // data: one object per column; the x-key field is the label, series keys are numbers
+          Row    = { [field: string]: number | string }
+          // series, stacked bottom to top
+          Series = { key: string, label: string, tone?: "mint" | "blue" | "amber" | "red" | "grey" }
+          // status
+          Status = { label: string, value: string, tone?: "amber" | "red" | "mint" }
+          // ranges
+          Range  = { label: string, points: number }
+        </script>
+      </eva-site-code>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3" id="spike">Spike</h3>
+      <p><code>spike</code> is not a plain Boolean: absent, <code>false</code> and <code>true</code> all differ.</p>
+      <ul>
+        <li><strong>Absent</strong> (property <code>undefined</code>): an ordinary chart, on a round scale just over the data.</li>
+        <li><strong><code>spike="false"</code></strong> (property <code>false</code>): the calm scale. The tallest column sits at 1/<code>spike-scale</code> of the plot, so there is room above, and a ceiling line is drawn at the top. Use it before the spike so the scale does not jump.</li>
+        <li><strong><code>spike</code></strong> (property <code>true</code>): the columns slam up left to right in about 300 ms, each rising in a straight line to 94% to 106% of the plot with a white strike where it lands. The tooltip values count up with them. After that the columns jitter a few percent every 83 ms like live data, and columns past <code>alert</code> flash, until the property is set back. The host carries <code>data-spike</code> for the duration.</li>
+      </ul>
+      <p>Setting the property to <code>null</code> or <code>undefined</code> removes the attribute. With reduced motion the chart jumps to the landed state and holds still.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>setHover(index)</td><td>void</td><td>Show the column highlight and tooltip on column <code>index</code>; <code>null</code> clears them. Emits <code>eva-hover</code>.</td></tr>
+          <tr><td>invalidate()</td><td>void</td><td>Recompute the geometry and redraw.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-hover</td><td>{ index, datum }</td><td>The pointer moved to another column, or left the columns (<code>index</code> and <code>datum</code> are then <code>null</code>). <code>datum</code> is the row as given, not the spiking value.</td></tr>
+          <tr><td>eva-range</td><td>{ label, points }</td><td>A range button was pressed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The drawing is an <code>&lt;svg role="img"&gt;</code> named by <code>heading</code>, or "Bar chart" without one. Its values are not exposed to assistive technology: state what matters in the status lines, the footer or a table beside the chart.</li>
+      <li>The status lines are a list labelled "Status". The range toggle is a group of native buttons with <code>aria-pressed</code>.</li>
+      <li>The tooltip follows the pointer only; <code>setHover()</code> lets a page add a keyboard cursor.</li>
+      <li>A spike flashes. Reduced motion removes the rise and the jitter; do not leave a chart spiking longer than the event it reports.</li>
+      <li>Warn and alert are colour changes. Mono shows them as brighter greys, so pair them with a status line.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/bar-chart.js</code> registers <code>&lt;eva-bar-chart&gt;</code> and exports <code>EvaBarChart</code>, a subclass of <code>EvaChartElement</code> from <a href="area-chart.html#module">area-chart.js</a>. The maths and the sample data are in <code>js/lib/charts.js</code>, which is pure and also runs in Node.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>barGeometry</td><td>({ rows, series, width, height, axes?, hi?, warn?, alert?, spike?, spikeScale?, clock?, stagger? }) =&gt; object</td><td>Plot geometry for one frame of the spike clock: the separate bars, the plate columns, the capsule stacks, the rulers, the values shown and <code>level(i)</code>.</td></tr>
+          <tr><td>barIndexAt</td><td>(geo, x) =&gt; number | null</td><td>The column under a plot x, or null outside the columns.</td></tr>
+          <tr><td>BAR_TONES</td><td>string[]</td><td>The default tones by series index: mint, blue, amber, red.</td></tr>
+          <tr><td>BAR_GRADIENTS</td><td>string[]</td><td>The tones a gradient is defined for.</td></tr>
+          <tr><td>SPIKE_RISE, SPIKE_SPREAD, SPIKE_STRIKE, SPIKE_JITTER_MS</td><td>number</td><td>Spike timing in ms: one column's rise (150), the spread of the cascade (150), the white strike (40), the jitter step (83).</td></tr>
+          <tr><td>SPIKE_REST</td><td>{ phase, t, tick }</td><td>The spike clock at rest. <code>phase</code> is <code>"rest"</code>, <code>"rise"</code> or <code>"live"</code>.</td></tr>
+          <tr><td>spikeStagger</td><td>(cols) =&gt; number</td><td>Delay between neighbouring columns starting to rise, ms.</td></tr>
+          <tr><td>spikeDuration</td><td>(cols) =&gt; number</td><td>How long the whole rise takes, ms.</td></tr>
+          <tr><td>spikeReach</td><td>(i) =&gt; number</td><td>Where column <code>i</code> lands, as a fraction of the plot.</td></tr>
+          <tr><td>jitter</td><td>(i, tick) =&gt; number</td><td>A repeatable 0 to 1 per column per tick.</td></tr>
+          <tr><td>niceMax, lastRows, toneOf, formatLabel, formatCompact, tipOnLeft</td><td>functions</td><td>Shared with the <a href="area-chart.html#module">area chart</a>.</td></tr>
+          <tr><td>BAR_SHIFT</td><td>Row[]</td><td>Sample: fourteen hours of <code>{ hour, core, aux }</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

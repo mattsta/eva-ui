@@ -1,0 +1,273 @@
+/* The overview dashboard: layout of the page's own frame, bar, KPI tiles and
+   panels. Everything inside a panel is an eva-ui component and brings its own
+   stylesheet. Modern and Mono restyle these classes in css/themes.css. */
+@layer eva {
+  /* the page's text baseline: what the components inherit where they set no
+     size, weight or tracking of their own */
+  .eva-overview {
+    font-size: 14px;
+    font-weight: 460;
+    line-height: 20px;
+    letter-spacing: -0.00563rem;
+  }
+
+  /* the arrow is not in the Latin subsets of the display faces. Name its
+     fallback, as one regular face, so every platform draws the same glyph at
+     every weight */
+  @font-face {
+    font-family: "eva-arrow-condensed";
+    src: local("Arial");
+    size-adjust: 76.49%;
+  }
+  @font-face {
+    font-family: "eva-arrow-geist";
+    src: local("Arial");
+    size-adjust: 104.76%;
+  }
+  .eva-home-arrow {
+    font-family: "eva-arrow-condensed", Arial, sans-serif;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-home-arrow {
+    font-family: "eva-arrow-geist", Arial, sans-serif;
+  }
+
+  /* ---- the 12-column frame ------------------------------------------------ */
+  .eva-dash {
+    --dash-gap: 14px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--dash-gap);
+    padding: 16px;
+    background: var(--eva-bg);
+  }
+  .eva-dash > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .eva-dash > [data-span="6"] {
+    grid-column: span 6;
+  }
+
+  /* ---- the bar: unit on the left, alert level and EMERGENCY on the right --- */
+  .eva-dash-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+  }
+  .eva-dash-bar-left,
+  .eva-dash-bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  /* the last level keeps its divider against the frame */
+  .eva-dash-bar .eva-seg-item:last-child {
+    border-right-width: 1px;
+    border-right-style: solid;
+  }
+  .eva-shell:not([data-theme="modern"], [data-theme="mono"]) .eva-dash-bar .eva-seg-item:last-child {
+    border-right-color: var(--eva-border-soft);
+  }
+  .eva-dash-jp {
+    margin-right: -8px;
+    font: 800 22px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-accent);
+    white-space: nowrap;
+    transform: scaleX(0.76);
+    transform-origin: left center;
+  }
+
+  /* Modern and Mono set the unit label as a micro label beside the kanji */
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-unit {
+    font: 600 10px/1 var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.03em;
+  }
+
+  /* ---- countdown and KPI tiles --------------------------------------------- */
+  .eva-dash-cd {
+    display: flex;
+    flex-direction: column;
+  }
+  .eva-dash-cd .eva-cd-grid {
+    flex: 1 1 auto;
+    align-items: center;
+  }
+  /* the clock fills its column: the digits grow with it up to 170 px tall, and
+     the power column keeps 156 px until three tenths of the clock is wider */
+  .eva-dash-cd {
+    max-width: none;
+  }
+  .eva-dash-cd .eva-cd-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(156px, 0.3fr);
+  }
+  .eva-dash-cd .eva-cd-svg {
+    height: auto;
+    max-height: 170px;
+    aspect-ratio: 338 / 104;
+  }
+  .eva-kpi-grid {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: var(--dash-gap);
+  }
+  .eva-kpi-card {
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+  }
+  .eva-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    color: var(--eva-muted);
+  }
+  .eva-kpi-jp {
+    font: 800 13px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-accent);
+    white-space: nowrap;
+    transform: scaleX(0.78);
+    transform-origin: right center;
+  }
+  .eva-kpi-val {
+    font: 700 38px/0.95 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.02em;
+    color: var(--eva-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .eva-kpi-val[data-tone="mint"] { color: var(--eva-mint); }
+  .eva-kpi-val[data-tone="amber"] { color: var(--eva-accent); text-shadow: var(--eva-glow); }
+  .eva-kpi-val[data-tone="blue"] { color: #7cc0ff; }
+  .eva-kpi-val[data-tone="alert"] { color: var(--eva-alert); text-shadow: var(--eva-alert-glow); }
+  .eva-kpi-sub {
+    font: 400 11px/1.2 var(--eva-font-mono), monospace;
+    font-variant-numeric: tabular-nums;
+    color: var(--eva-muted);
+  }
+
+  /* ---- panels --------------------------------------------------------------- */
+  .eva-dash-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+  }
+  .eva-dash-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--eva-border);
+    background: var(--eva-surface-2);
+  }
+  .eva-dash-card-title {
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.1em;
+    color: var(--eva-accent);
+  }
+  .eva-dash .eva-crumb-btn {
+    font: 460 14px/20px var(--eva-font-telop), sans-serif;
+    color: var(--eva-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .eva-dash-card-body {
+    padding: 14px;
+  }
+  .eva-dash-card-body.eva-dash-cb-body {
+    padding: 0;
+  }
+  .eva-dash-card-body.eva-stack-md {
+    display: flex;
+  }
+  /* the hex field fills its panel */
+  .eva-dash-atf-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    padding: 12px;
+  }
+  .eva-dash-atf-wrap > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .eva-dash-atf-wrap .eva-atf-stage {
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
+  .eva-dash-harmonics {
+    overflow: hidden;
+  }
+  /* a chart card is its own panel: the wrapper only stretches it to the row */
+  .eva-dash-chart {
+    display: flex;
+    flex-direction: column;
+  }
+  .eva-dash-chart > * {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  /* two panels in one column; the second takes the height that is left */
+  .eva-dash-stack {
+    gap: var(--dash-gap);
+  }
+  .eva-dash-stack > .eva-dash-card:last-child {
+    flex: 1 1 auto;
+  }
+  .eva-dash-card .eva-check-group {
+    max-width: none;
+  }
+  .eva-dash-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--eva-border-soft);
+  }
+
+  /* ---- narrower screens -------------------------------------------------------
+     1120: every panel takes the full width, the KPI tiles pair up
+     1023: the tiles stack
+      640: the clock's power column drops under the digits */
+  @media (max-width: 1120px) {
+    .eva-dash > [data-span] {
+      grid-column: 1 / -1;
+    }
+    .eva-kpi-card {
+      grid-column: span 6;
+    }
+  }
+  @media (max-width: 1023px) {
+    .eva-dash {
+      padding: 12px;
+    }
+    .eva-kpi-card {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 640px) {
+    .eva-home-lede {
+      font-size: 13.5px;
+    }
+    .eva-dash-cd .eva-cd-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

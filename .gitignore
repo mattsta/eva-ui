@@ -1,0 +1,20 @@
+# operating system
+.DS_Store
+Thumbs.db
+
+# editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# tooling (the project has no dependencies; these appear only if you add some)
+node_modules/
+npm-debug.log*
+
+# local output from tools/shot.sh, tools/shot-all.sh and tools/cdp.mjs
+shots/
+*.raw.log
+
+# self-hosted font files, if you keep licensed faces out of the repository
+# fonts/

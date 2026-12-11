@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Dialog · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/dialog.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Alert Dialog</h1><span data-demo-themes></span></header>
+
+    <section>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-inline-meta">CABLE STATE: <strong id="cable-state" class="eva-txt-mint">EXTERNAL UMBILICAL LINKED</strong></div>
+        <button type="button" id="cable-trigger" class="eva-btn" data-variant="emergency" data-sfx="alert"
+                commandfor="sever" command="show-modal" aria-haspopup="dialog">SEVER UMBILICAL CABLE</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- dialogs stay inside the shell so they inherit the theme -->
+
+  <!-- role="alertdialog" and no closedby: Escape closes it, a press outside does not -->
+  <dialog id="sever" class="eva-dialog" data-variant="emergency" role="alertdialog"
+          aria-labelledby="sever-title" aria-describedby="sever-desc">
+    <div class="eva-dialog-hazard" aria-hidden="true"></div>
+    <form method="dialog" class="eva-dialog-inner">
+      <div id="sever-jp" class="eva-dialog-jp" aria-hidden="true">電源供給切断確認</div>
+      <h2 id="sever-title" class="eva-dialog-title">CONFIRM UMBILICAL CABLE SEVERANCE?</h2>
+      <p id="sever-desc" class="eva-dialog-desc">Unit KESTREL-04 will drop immediately to internal battery reserve (05:00 standard / 01:00 max output).</p>
+      <div class="eva-dialog-actions">
+        <button type="submit" class="eva-btn" data-variant="secondary" data-sfx="click" value="">ABORT</button>
+        <button type="submit" id="sever-confirm" class="eva-btn" data-variant="emergency" data-sfx="confirm" value="confirm">CONFIRM SEVER</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script type="module">
+import { playSfx } from "../js/core/sfx.js";
+// sound cues (silent until setSfxEnabled(true)): data-sfx="click" on anything pressable
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest?.("[data-sfx]")?.dataset.sfx;
+  if (kind) playSfx(kind);
+});
+
+const dialog = document.getElementById("sever");
+const $ = (id) => document.getElementById(id);
+let state = "linked";
+const TEXT = {
+  linked: {
+    state: "EXTERNAL UMBILICAL LINKED", trigger: "SEVER UMBILICAL CABLE", jp: "電源供給切断確認",
+    title: "CONFIRM UMBILICAL CABLE SEVERANCE?",
+    desc: "Unit KESTREL-04 will drop immediately to internal battery reserve (05:00 standard / 01:00 max output).",
+    confirm: "CONFIRM SEVER",
+  },
+  severed: {
+    state: "SEVERED (INTERNAL 05:00)", trigger: "RECONNECT UMBILICAL", jp: "外部電源復旧確認",
+    title: "RESTORE EXTERNAL POWER CONDUIT?",
+    desc: "Re-engaging GeoFront external conduits terminates internal reserve countdown.",
+    confirm: "CONFIRM LINK",
+  },
+};
+function paint() {
+  const t = TEXT[state];
+  $("cable-state").textContent = t.state;
+  $("cable-state").className = state === "severed" ? "eva-txt-alert" : "eva-txt-mint";
+  $("cable-trigger").textContent = t.trigger;
+  $("sever-jp").textContent = t.jp;
+  $("sever-title").textContent = t.title;
+  $("sever-desc").textContent = t.desc;
+  $("sever-confirm").textContent = t.confirm;
+}
+dialog.addEventListener("close", () => {
+  if (dialog.returnValue === "confirm") {
+    state = state === "severed" ? "linked" : "severed";
+    paint();
+  }
+  dialog.returnValue = "";
+});
+if (new URLSearchParams(location.search).has("open")) dialog.showModal();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/select.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Select</h1><span data-demo-themes></span></header>
+
+    <section>
+      <form id="unit-form" style="width: 100%; max-width: 340px" class="eva-stack-sm">
+        <select class="eva-select-trigger" name="unit" aria-label="Assigned unit">
+          <button><selectedcontent></selectedcontent></button>
+          <option class="eva-select-item" value="kestrel-04" selected><span class="eva-select-text">UNIT KESTREL-04 · ACTIVE</span> <span class="eva-select-jp">四号機</span></option>
+          <option class="eva-select-item" value="osprey-02"><span class="eva-select-text">UNIT OSPREY-02 · STANDBY</span> <span class="eva-select-jp">二号機</span></option>
+          <option class="eva-select-item" value="harrier-00"><span class="eva-select-text">UNIT HARRIER-00 · PROTOTYPE</span> <span class="eva-select-jp">零号機</span></option>
+          <option class="eva-select-item" value="dummy-01"><span class="eva-select-text">DUMMY SYSTEM · SYNTHETIC</span> <span class="eva-select-jp">ダミー</span></option>
+        </select>
+        <div class="eva-inline-meta">FORM VALUE: <strong id="unit-value">kestrel-04</strong></div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Placeholder and a disabled option</h2>
+      <div style="width: 100%; max-width: 340px">
+        <select class="eva-select-trigger" name="sector" aria-label="Sector" required>
+          <button><selectedcontent></selectedcontent></button>
+          <option class="eva-select-item" value="" selected hidden><span class="eva-select-text">SELECT SECTOR...</span></option>
+          <option class="eva-select-item" value="k4-05"><span class="eva-select-text">K4-05 · STERNAL BIO-CORE</span></option>
+          <option class="eva-select-item" value="k2-11" disabled><span class="eva-select-text">K2-11 · SEALED</span></option>
+          <option class="eva-select-item" value="k7-02"><span class="eva-select-text">K7-02 · PORT PYLON</span></option>
+        </select>
+      </div>
+    </section>
+
+    <section>
+      <h2>Disabled</h2>
+      <div style="width: 100%; max-width: 340px">
+        <select class="eva-select-trigger" aria-label="Locked" disabled>
+          <button><selectedcontent></selectedcontent></button>
+          <option class="eva-select-item"><span class="eva-select-text">MAGI LOCKOUT</span></option>
+        </select>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+const form = document.getElementById("unit-form");
+form.addEventListener("change", () => {
+  document.getElementById("unit-value").textContent = new FormData(form).get("unit");
+});
+</script>
+</body>
+</html>

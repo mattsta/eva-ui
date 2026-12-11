@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Flow · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="../css/components/flow.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/flow.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Logic Flow</h1><span data-demo-themes></span></header>
+
+    <!-- ?intrude=1 starts the intrusion on load; &hold=N freezes it after N ticks;
+         &still=1 is for screenshots: no strike or scan, packets frozen half way -->
+    <section style="max-width: 588px">
+      <div class="eva-flow-demo">
+        <div class="eva-wrap-row" style="gap: 6px; justify-content: flex-start">
+          <button class="eva-btn" data-variant="emergency" type="button" id="intrude">INTRUDE</button>
+          <button class="eva-btn" data-variant="nominal" type="button" id="purge" disabled>PURGE</button>
+          <button class="eva-btn" data-variant="secondary" type="button" id="fit">FIT</button>
+          <span class="eva-flow-demo-meta" id="meta">LOGIC NOMINAL</span>
+        </div>
+        <eva-flow id="sample" height="600" aria-label="Program logic"></eva-flow>
+      </div>
+    </section>
+
+    <section style="max-width: 588px">
+      <h2>Two stacks, one line taken</h2>
+      <p>Breached cell ids turn the lines that touch them red, and <code>interactive="false"</code> keeps the graph still.</p>
+      <eva-flow height="360" interactive="false" breached='["a2","b0"]' aria-label="Two stacks">
+        <script type="application/json" data-prop="graph">
+        {
+          "nodes": [
+            { "id": "a", "type": "stack", "position": { "x": 0, "y": 0 }, "name": "IOQsys",
+              "tags": [{ "at": 0, "label": "A-1" }],
+              "cells": [{ "id": "a0", "label": "ldwrd" }, { "id": "a1" }, { "id": "a2", "label": "close" }] },
+            { "id": "b", "type": "stack", "position": { "x": 260, "y": 40 }, "name": "RXsys",
+              "cells": [{ "id": "b0", "label": "popq" }, { "id": "b1", "label": "rts" }] }
+          ],
+          "links": [{ "id": "a-b", "from": "a.a2", "to": "b.b0", "weight": 2 }]
+        }
+        </script>
+      </eva-flow>
+    </section>
+
+    <section style="max-width: 588px">
+      <h2>Cells as switches</h2>
+      <p>With <code>toggleable</code> a click, Enter or Space on a cell flips it; the element reports the list in <code>eva-breached-change</code>. <span id="toggled">NONE</span></p>
+      <eva-flow id="switches" height="300" toggleable edge-breach="either" default-breached='["p1"]'
+        fit-view-options='{"padding":"12%"}' aria-label="Switchable cells">
+        <script type="application/json" data-prop="graph">
+        {
+          "nodes": [
+            { "id": "p", "type": "stack", "position": { "x": 0, "y": 0 }, "name": "PRTsys", "namePosition": "top",
+              "cells": [{ "id": "p0", "label": "open" }, { "id": "p1", "label": "xfer" }, { "id": "p2", "label": "close" }, { "id": "p3" }] },
+            { "id": "l", "type": "listing", "position": { "x": 230, "y": -10 }, "title": "R-prog", "lines": 12, "seed": 5,
+              "width": 180, "sideWidth": 0, "ports": [{ "id": "l0", "at": 3 }] }
+          ],
+          "links": [{ "id": "p-l", "from": "p.p1", "to": "l.l0", "double": true, "weight": 2 }]
+        }
+        </script>
+      </eva-flow>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { EvaFlowIntrusion, EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT } from "../js/components/flow.js";
+import { playSfx } from "../js/core/sfx.js";
+
+const $ = (id) => document.getElementById(id);
+const flow = $("sample");
+flow.graph = EVA_FLOW_SAMPLE;
+flow.fitViewOptions = EVA_FLOW_SAMPLE_FIT;
+
+const params = new URLSearchParams(location.search);
+const hold = Number(params.get("hold")) || 0;
+
+const intrusion = new EvaFlowIntrusion(flow, { origin: "kr", protect: ["main"], seed: 4 });
+intrusion.addEventListener("change", () => {
+  const n = intrusion.breached.length;
+  const hot = n > 0;
+  $("intrude").disabled = intrusion.running || intrusion.done;
+  $("purge").disabled = !hot;
+  $("meta").toggleAttribute("data-hot", hot);
+  $("meta").textContent = hot ? `INTRUSION ${String(n).padStart(2, "0")} CELLS` : "LOGIC NOMINAL";
+  if (hold && intrusion.running && intrusion.step >= hold) {
+    intrusion.stop();
+  }
+});
+$("intrude").addEventListener("click", () => {
+  playSfx("alert");
+  intrusion.start();
+});
+$("purge").addEventListener("click", () => {
+  playSfx("click");
+  intrusion.purge();
+});
+$("fit").addEventListener("click", () => flow.fit(EVA_FLOW_SAMPLE_FIT));
+
+$("switches").addEventListener("eva-breached-change", (e) => {
+  $("toggled").textContent = e.detail.ids.length ? e.detail.ids.join(" ").toUpperCase() : "NONE";
+});
+
+if (params.has("still")) {
+  const style = document.createElement("style");
+  style.textContent = `
+    .eva-flow :is(.eva-flow-cell, .eva-flow-column, .eva-flow-listing-box, .eva-flow-lines-roll, .eva-flow-line),
+    .eva-flow .eva-flow-lines::after { animation: none !important; }
+    .eva-flow .eva-flow-packet { animation-play-state: paused; animation-delay: calc(var(--eva-flow-travel) * -0.5); }`;
+  document.head.append(style);
+}
+
+if (params.has("intrude")) flow.addEventListener("eva-init", () => intrusion.start(), { once: true });
+</script>
+</body>
+</html>

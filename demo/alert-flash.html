@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Flash · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/alert-flash.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Alert Flash</h1><span data-demo-themes></span></header>
+    <!-- ?open=1 fires the full-screen card on load; ?variant=danger|alert picks its look -->
+    <section>
+      <div class="demo-row" role="group" aria-label="Preview options">
+        <button class="eva-btn" type="button" data-set-variant="emergency" aria-pressed="true">EMERGENCY</button>
+        <button class="eva-btn" type="button" data-set-variant="danger" aria-pressed="false">DANGER</button>
+        <button class="eva-btn" type="button" data-set-variant="alert" aria-pressed="false">ALERT</button>
+        <button class="eva-btn" type="button" data-set-align="center" aria-pressed="true">CENTER</button>
+        <button class="eva-btn" type="button" data-set-align="marquee" aria-pressed="false">MARQUEE</button>
+        <button class="eva-btn" type="button" data-variant="emergency" id="fire">FIRE FULL SCREEN · 3 S</button>
+      </div>
+      <div class="eva-af-stage">
+        <eva-alert-flash id="preview" variant="emergency" align="center" contained></eva-alert-flash>
+      </div>
+      <eva-alert-flash id="full" open="false" duration="3000"></eva-alert-flash>
+    </section>
+
+    <section>
+      <h2>Danger with a tag</h2>
+      <div class="eva-af-stage">
+        <eva-alert-flash variant="danger" word="OVERHEAT" jp="過熱" tag="CORE" contained></eva-alert-flash>
+      </div>
+    </section>
+
+    <section>
+      <h2>Alert, slow and centred</h2>
+      <div class="eva-af-stage">
+        <eva-alert-flash variant="alert" word="LOCKDOWN" tag="SECTOR 7" align="center" rate="1" contained></eva-alert-flash>
+      </div>
+    </section>
+
+    <section>
+      <h2>Emergency marquee</h2>
+      <div class="eva-af-stage">
+        <eva-alert-flash variant="emergency" word="KESTREL-04" speed="0.3" contained></eva-alert-flash>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+  const preview = document.getElementById("preview");
+  const full = document.getElementById("full");
+  const press = (attr, value) => {
+    for (const b of document.querySelectorAll(`[${attr}]`)) b.setAttribute("aria-pressed", String(b.getAttribute(attr) === value));
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.setVariant) {
+      preview.variant = full.variant = b.dataset.setVariant;
+      press("data-set-variant", b.dataset.setVariant);
+    } else if (b.dataset.setAlign) {
+      preview.align = full.align = b.dataset.setAlign;
+      press("data-set-align", b.dataset.setAlign);
+    } else if (b.id === "fire") {
+      full.open = true;
+    }
+  });
+  const params = new URLSearchParams(location.search);
+  if (params.get("variant")) full.variant = params.get("variant");
+  if (params.get("open")) {
+    full.duration = null; // stays up for the screenshot
+    full.open = true;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="../css/components/countdown.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/countdown.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Countdown</h1><span data-demo-themes></span></header>
+    <section>
+      <eva-countdown id="main" duration="300" remaining="294.08" charge-max="340" tempo="racing" loop running></eva-countdown>
+      <div class="demo-row">
+        <button class="eva-btn" type="button" data-do="start">START</button>
+        <button class="eva-btn" type="button" data-do="pause">PAUSE</button>
+        <button class="eva-btn" type="button" data-do="reset">RESET</button>
+        <output id="log" class="eva-ctrl-val" style="text-align: left"></output>
+      </div>
+    </section>
+    <section style="max-width: 420px">
+      <h2>Internal reserve</h2>
+      <eva-countdown-digits class="eva-countdown-chassis" data-power="internal" mins="4" secs="54" centis="08"></eva-countdown-digits>
+    </section>
+    <section style="max-width: 420px">
+      <h2>External power</h2>
+      <eva-countdown bare power="external" remaining="294.08"></eva-countdown>
+    </section>
+    <section style="max-width: 420px">
+      <h2>Final seconds</h2>
+      <eva-countdown id="final" bare duration="9.87" running></eva-countdown>
+    </section>
+  </main>
+</div>
+<script type="module">
+  const main = document.getElementById("main");
+  const log = document.getElementById("log");
+  for (const btn of document.querySelectorAll("[data-do]")) btn.addEventListener("click", () => main[btn.dataset.do]());
+  const show = (msg) => (log.textContent = msg);
+  main.addEventListener("eva-change", (e) => show(`${e.detail.power.toUpperCase()} / ${e.detail.tempo.toUpperCase()}`));
+  main.addEventListener("eva-complete", () => show("COMPLETE (LOOPING)"));
+  document.getElementById("final").addEventListener("eva-complete", (e) => {
+    e.stopPropagation();
+    show(`FINAL SECONDS: COMPLETE, STATE ${e.target.state.toUpperCase()}`);
+  });
+</script>
+</body>
+</html>

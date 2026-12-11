@@ -1,0 +1,1346 @@
+/* The eva-ui documentation site: page chrome and docs layout.
+
+   Everything is drawn with the library's tokens (--eva-*), so the six themes
+   apply. The rules sit in the library's cascade layer: the Modern and Mono
+   rules that css/themes.css already has for these class names (.eva-topbar,
+   .eva-sidebar, .eva-side-item, .eva-doc-tabs, .eva-doc-tab, .eva-copy-btn,
+   .eva-preview-stage ...) keep working, and a page can still override any of
+   it with an ordinary unlayered rule.
+
+   Sections: 1 page · 2 top bar · 3 sidebar · 4 doc frame and header ·
+   5 tab frames, stages and code · 6 prose · 7 tables · 8 pager and contents ·
+   9 search · 10 overview hero · 11 modern and mono · 12 narrow screens. */
+
+@layer eva {
+  /* ==========================================================================
+     1 · PAGE
+     ========================================================================== */
+  html {
+    scroll-padding-top: 82px;
+    /* every theme is dark: native scrollbars and form controls follow */
+    color-scheme: dark;
+  }
+  eva-site-page {
+    --eva-site-top: 58px;
+    --eva-site-code-font: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-width: 0;
+    min-height: 100dvh;
+  }
+  /* until the chrome is built the raw content is not shown; the animation is
+     the way out when the script never runs */
+  eva-site-page:not([data-ready]) {
+    visibility: hidden;
+    animation: eva-site-reveal 0s 3s forwards;
+  }
+  @keyframes eva-site-reveal {
+    to {
+      visibility: visible;
+    }
+  }
+  eva-site-example,
+  eva-site-code,
+  eva-site-install {
+    display: block;
+    min-width: 0;
+  }
+  eva-site-example > template,
+  eva-site-code:not(.eva-install-term, .eva-pm-panel) {
+    display: none;
+  }
+
+  /* ==========================================================================
+     2 · TOP BAR
+     ========================================================================== */
+  .eva-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 2px solid var(--eva-accent);
+    background: var(--eva-bg);
+    box-shadow: var(--eva-glow);
+  }
+  .eva-topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 24px;
+  }
+  .eva-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 14px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .eva-brand-jp {
+    font: 800 19px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-alert);
+    transform: scaleX(0.76);
+    transform-origin: left;
+  }
+  .eva-brand-name {
+    font: 700 19px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    color: var(--eva-accent);
+    text-shadow: var(--eva-glow);
+  }
+  .eva-top-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .eva-top-nav-btn {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px;
+    font: 700 12.5px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--eva-muted);
+  }
+  /* only the colour eases (css/base.css gives the chrome a wider transition) */
+  .eva-shell .eva-top-nav-btn {
+    transition: color 120ms;
+  }
+  .eva-top-nav-btn[data-active="true"] {
+    color: var(--eva-accent);
+    box-shadow: inset 0 -2px 0 var(--eva-accent);
+  }
+  .eva-top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-left: auto;
+  }
+  /* when the bar is full the search field gives way, nothing else */
+  .eva-top-right > :not(.eva-search-trigger),
+  .eva-top-nav,
+  .eva-brand {
+    flex: none;
+  }
+  .eva-top-theme {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .eva-site-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--eva-border-soft);
+  }
+
+  .eva-search-trigger {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 216px;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 6px 0 10px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-muted);
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .eva-search-trigger svg {
+    flex: none;
+  }
+  .eva-search-label {
+    flex: 1;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eva-kbd {
+    padding: 2px 5px;
+    border: 1px solid var(--eva-border-soft);
+    font: 400 10px/1 var(--eva-font-mono), monospace;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--eva-muted);
+    white-space: nowrap;
+  }
+
+  /* FX, SFX and the extra-themes button */
+  .eva-site-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-muted);
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      scale 120ms var(--eva-ease-out);
+  }
+  .eva-site-chip:active {
+    scale: 0.97;
+  }
+  .eva-shell .eva-site-chip:focus-visible {
+    outline: 1.5px solid var(--eva-accent);
+    outline-offset: 2px;
+  }
+  .eva-site-chip:is([aria-pressed="true"], [data-active]) {
+    border-color: var(--eva-accent);
+    color: var(--eva-accent);
+  }
+  .eva-site-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.35;
+    transition:
+      opacity 120ms,
+      background-color 120ms;
+  }
+  .eva-site-chip[aria-pressed="true"] .eva-site-dot {
+    background: var(--eva-mint);
+    opacity: 1;
+  }
+  /* FX is on but paused (?post=0, or toggle(false) from script) */
+  .eva-site-fx[data-state="off"] .eva-site-dot {
+    background: var(--eva-accent);
+    opacity: 0.6;
+  }
+  .eva-site-theme-more {
+    width: 24px;
+    padding: 0;
+  }
+
+  .eva-theme-seg {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    height: 32px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+  }
+  .eva-theme-seg .eva-seg-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .eva-site-theme-pop {
+    width: max-content;
+    min-width: 168px;
+  }
+  .eva-site-theme-pop:popover-open {
+    display: grid;
+    gap: 6px;
+  }
+  .eva-site-theme-pop .eva-field-label {
+    margin-bottom: 2px;
+  }
+  .eva-site-theme-pop .eva-toggle {
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .eva-mobile-menu-btn {
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-accent);
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     3 · SIDEBAR
+     ========================================================================== */
+  .eva-layout {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+  eva-site-page[layout="wide"] .eva-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eva-sidebar {
+    position: sticky;
+    top: var(--eva-site-top);
+    height: calc(100dvh - var(--eva-site-top));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px 12px 40px;
+    border-right: 2px solid var(--eva-border);
+    background: var(--eva-surface);
+  }
+  eva-site-page[layout="wide"] .eva-sidebar {
+    display: none;
+  }
+  .eva-side-theme,
+  .eva-side-mobile {
+    display: none;
+  }
+  .eva-side-section {
+    padding: 12px 10px 6px;
+    font: 700 11px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+    opacity: 0.78;
+  }
+  .eva-side-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .eva-side-item {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    font: 700 14px/1.1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--eva-ink);
+  }
+  .eva-side-item:has(.eva-side-num) {
+    grid-template-columns: 12px 22px minmax(0, 1fr) auto;
+  }
+  .eva-side-cursor {
+    font-size: 10px;
+    line-height: 11px;
+    color: var(--eva-accent);
+    opacity: 0;
+  }
+  .eva-side-num {
+    font: 400 11px/1 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+  .eva-side-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .eva-side-jp {
+    font: 800 11px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-muted);
+    white-space: nowrap;
+    transform: scaleX(0.8);
+    transform-origin: right;
+  }
+  .eva-side-item[data-active="true"] {
+    border-color: var(--eva-accent);
+    background: var(--eva-surface-2);
+    color: var(--eva-accent);
+    box-shadow: var(--eva-glow);
+  }
+  .eva-side-item[data-active="true"] :is(.eva-side-cursor, .eva-side-num, .eva-side-jp) {
+    opacity: 1;
+    color: var(--eva-accent);
+  }
+
+  /* ==========================================================================
+     4 · DOC FRAME AND HEADER
+     ========================================================================== */
+  .eva-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 36px 40px 72px;
+  }
+  eva-site-page[layout="wide"] .eva-main {
+    padding: 24px 32px 72px;
+  }
+  .eva-doc-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: start;
+    gap: 48px;
+  }
+  .eva-doc-view {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    max-width: 768px;
+    min-width: 0;
+    margin-inline: auto;
+  }
+  .eva-doc-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .eva-doc-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eva-doc-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    font: 700 34px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--eva-ink);
+  }
+  .eva-doc-index {
+    font: 400 20px/1 var(--eva-font-mono), monospace;
+    color: var(--eva-accent);
+  }
+  .eva-doc-jp {
+    font: 800 30px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-accent);
+    text-shadow: var(--eva-glow);
+    white-space: nowrap;
+    transform: scaleX(0.76);
+    transform-origin: right;
+  }
+  .eva-doc-arrows {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+  .eva-doc-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-ink);
+    text-decoration: none;
+    transition:
+      border-color 120ms ease,
+      color 120ms ease,
+      scale 120ms var(--eva-ease-out);
+  }
+  .eva-doc-arrow:active {
+    scale: 0.97;
+  }
+  .eva-doc-desc {
+    margin: 0;
+    font: 400 13px/1.55 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+
+  /* ==========================================================================
+     5 · TAB FRAMES, STAGES AND CODE
+     ========================================================================== */
+  .eva-doc-tabs {
+    display: block;
+    border: 2px solid var(--eva-border);
+    background: var(--eva-bg);
+  }
+  .eva-doc-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 12px;
+    border-bottom: 1px solid var(--eva-border);
+    background: var(--eva-surface-2);
+  }
+  .eva-doc-tablist {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .eva-doc-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 0;
+    border-right: 1px solid var(--eva-border-soft);
+    background: transparent;
+    color: var(--eva-muted);
+    font: 700 14px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .eva-doc-tab::before {
+    content: "▶";
+    font-size: 10px;
+    line-height: 1;
+    opacity: 0;
+  }
+  .eva-doc-tab[aria-selected="true"] {
+    background: var(--eva-bg);
+    color: var(--eva-accent);
+    box-shadow: inset 0 -2px 0 var(--eva-accent);
+  }
+  .eva-doc-tab[aria-selected="true"]::before {
+    opacity: 1;
+  }
+  .eva-copy-btn {
+    flex: none;
+    padding: 5px 10px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-accent);
+    font: 400 11px/1 var(--eva-font-mono), monospace;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .eva-copy-btn[data-copied] {
+    border-color: var(--eva-mint);
+    color: var(--eva-mint);
+  }
+
+  .eva-preview-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 290px;
+    padding: 36px 24px;
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--eva-accent) 4%, transparent), transparent 70%),
+      var(--eva-bg);
+  }
+  .eva-preview-stage[data-align="start"] {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .eva-preview-stage[data-align="stretch"] {
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .eva-preview-stage[data-align="stretch"] > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  /* zero specificity, so a component's own max-width still applies */
+  :where(.eva-preview-stage) > :where(*) {
+    max-width: 100%;
+  }
+  .eva-code-stage {
+    max-height: 520px;
+    overflow: auto;
+    background: var(--eva-bg);
+  }
+  .eva-pre {
+    margin: 0;
+    padding: 20px 22px;
+    overflow: auto;
+    font: 400 12.5px/20px var(--eva-site-code-font);
+    color: var(--eva-ink);
+    white-space: pre;
+    tab-size: 2;
+  }
+  .eva-pre code {
+    font: inherit;
+  }
+  .eva-code-stage > .eva-pre {
+    overflow: visible;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .eva-install-term {
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-bg);
+  }
+  .eva-install-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--eva-border-soft);
+    font: 400 11px/1 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+  .eva-install-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .eva-pm-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px 10px 16px;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-bg);
+  }
+  .eva-pm-pre {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    color: var(--eva-mint);
+  }
+  .eva-install-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--eva-muted);
+  }
+  eva-site-install {
+    display: grid;
+    gap: 12px;
+  }
+
+  /* ==========================================================================
+     6 · PROSE
+     ========================================================================== */
+  .eva-doc-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .eva-doc-h2 {
+    margin: 12px 0 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--eva-border-soft);
+    font: 700 22px/1.1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+  .eva-doc-h3 {
+    margin: 0;
+    font: 700 17px/1.2 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--eva-ink);
+  }
+  .eva-doc-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol, dl) {
+    margin: 0;
+    font: 400 13.5px/1.75 var(--eva-font-mono), monospace;
+    color: var(--eva-ink);
+  }
+  :is(.eva-doc-section, .eva-doc-sub) > :is(ul, ol) {
+    padding-left: 1.3em;
+  }
+  :is(.eva-doc-section, .eva-doc-sub) > :is(ul, ol) > li::marker {
+    color: var(--eva-accent);
+  }
+  :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol) a,
+  :is(.eva-doc-desc, .eva-example-desc, .eva-install-note, .eva-props-table, .eva-home-lede) a {
+    color: var(--eva-accent);
+    text-decoration: none;
+    text-underline-offset: 3px;
+  }
+  /* links in running prose are set off by colour alone; notes and tables underline theirs */
+  :is(.eva-doc-desc, .eva-example-desc, .eva-install-note, .eva-props-table) a {
+    text-decoration: underline;
+  }
+  .eva-inline-code,
+  :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol) code,
+  :is(.eva-doc-desc, .eva-example-desc, .eva-install-note, .eva-props-table) code {
+    padding: 1px 5px;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-surface);
+    font: 400 0.92em/1 var(--eva-font-mono), monospace;
+    color: var(--eva-ink);
+    overflow-wrap: anywhere;
+  }
+  .eva-examples {
+    gap: 36px;
+  }
+  .eva-example {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .eva-example-desc {
+    margin: 0 0 6px;
+    font: 400 12.5px/1.5 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+
+  /* ==========================================================================
+     7 · TABLES
+     The API tables need no classes on their cells: column one is the name,
+     two the type, three the default.
+     ========================================================================== */
+  .eva-doc-view .eva-table-wrap {
+    border-width: 1px;
+  }
+  .eva-props-table {
+    font: 400 12.5px/1.4 var(--eva-font-mono), monospace;
+  }
+  .eva-props-table td:not(:last-child) {
+    font-variant-numeric: tabular-nums;
+  }
+  .eva-props-table th {
+    white-space: nowrap;
+  }
+  .eva-props-table td {
+    vertical-align: top;
+    color: var(--eva-ink);
+  }
+  .eva-props-table td:first-child {
+    color: var(--eva-accent);
+    white-space: nowrap;
+  }
+  .eva-props-table td:nth-child(2):not(:last-child) {
+    color: var(--eva-mint);
+  }
+  .eva-props-table td:last-child {
+    min-width: 220px;
+  }
+  /* the JavaScript property behind an attribute, under its name */
+  .eva-props-table td small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--eva-muted);
+  }
+  .eva-props-table td small::before {
+    content: "JS  ";
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+  }
+
+  /* ==========================================================================
+     8 · PAGER AND CONTENTS
+     ========================================================================== */
+  .eva-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--eva-border-soft);
+  }
+  .eva-pager-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface);
+    color: var(--eva-ink);
+    font: 700 13px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      border-color 120ms ease,
+      color 120ms ease,
+      scale 120ms var(--eva-ease-out);
+  }
+  .eva-pager-link:active {
+    scale: 0.97;
+  }
+  .eva-toc-col {
+    min-width: 0;
+    align-self: stretch;
+  }
+  .eva-toc {
+    position: sticky;
+    top: calc(var(--eva-site-top) + 36px);
+    max-height: calc(100dvh - var(--eva-site-top) - 72px);
+    overflow: auto;
+  }
+  .eva-toc-head {
+    margin-bottom: 10px;
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+  .eva-toc ul {
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--eva-border-soft);
+    list-style: none;
+  }
+  .eva-toc-link {
+    display: block;
+    margin-left: -1px;
+    padding: 5px 10px;
+    border-left: 1px solid transparent;
+    font: 400 12px/1.35 var(--eva-font-mono), monospace;
+    text-decoration: none;
+    color: var(--eva-muted);
+    transition:
+      color 120ms,
+      border-color 120ms;
+  }
+  .eva-toc-link[data-sub] {
+    padding-left: 22px;
+  }
+  .eva-toc-link[aria-current] {
+    border-left-color: var(--eva-accent);
+    color: var(--eva-ink);
+  }
+
+  /* ==========================================================================
+     9 · SEARCH
+     ========================================================================== */
+  dialog.eva-search-dialog {
+    width: min(480px, calc(100vw - 32px));
+    margin-top: min(18vh, 160px);
+  }
+  .eva-search-title {
+    margin: 0 0 8px;
+    font: 700 15px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+  .eva-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: min(52vh, 372px);
+    margin-top: 10px;
+    overflow: auto;
+  }
+  .eva-search-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding: 8px 10px;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-surface);
+    font: 700 14px/1.1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--eva-ink);
+  }
+  .eva-search-row[data-active] {
+    border-color: var(--eva-accent);
+    background: var(--eva-surface-2);
+  }
+  .eva-search-num,
+  .eva-search-cat {
+    font: 400 11px/1 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+  .eva-search-jp {
+    font: 800 12px/1 var(--eva-font-mincho), serif;
+    color: var(--eva-accent);
+  }
+  .eva-search-empty {
+    margin: 10px 0 0;
+    font: 400 12px/1.4 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+
+  /* ==========================================================================
+     10 · OVERVIEW HERO
+     ========================================================================== */
+  .eva-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-top: 40px;
+  }
+  .eva-home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 0 12px;
+    text-align: center;
+  }
+  .eva-home-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px 18px;
+    margin: 0;
+  }
+  .eva-hero-jp {
+    margin: 0 -0.65em;
+    font: 800 clamp(38px, 5vw, 62px) / 0.95 var(--eva-font-mincho), serif;
+    color: var(--eva-ink);
+    white-space: nowrap;
+    transform: scaleX(0.76);
+  }
+  .eva-hero-en {
+    font: 400 clamp(34px, 4.5vw, 54px) / 0.95 var(--eva-font-display), sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--eva-accent);
+    text-shadow: var(--eva-glow);
+  }
+  .eva-home-lede {
+    max-width: 576px;
+    margin: 0;
+    font: 400 15px/1.65 var(--eva-font-mono), monospace;
+    color: var(--eva-muted);
+  }
+  .eva-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .eva-home-actions .eva-btn {
+    text-decoration: none;
+  }
+
+  /* the site's own notifications: bottom right, clear of the top bar */
+  .eva-site-toasts {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .eva-site-toasts > * {
+    pointer-events: auto;
+  }
+
+  /* fine-pointer hover states */
+  @media (hover: hover) and (pointer: fine) {
+    .eva-top-nav-btn:hover,
+    .eva-toc-link:hover {
+      color: var(--eva-ink);
+    }
+    .eva-side-item:not([data-active="true"]):hover {
+      background: var(--eva-surface-2);
+      color: var(--eva-accent);
+    }
+    .eva-top-nav-btn:not([data-active="true"]):hover {
+      background: var(--eva-surface-2);
+    }
+    :is(.eva-search-trigger, .eva-site-chip, .eva-mobile-menu-btn, .eva-doc-arrow, .eva-pager-link):hover {
+      border-color: var(--eva-accent);
+      color: var(--eva-accent);
+    }
+    :is(.eva-search-trigger, .eva-site-chip, .eva-mobile-menu-btn):hover {
+      background: var(--eva-surface-2);
+    }
+    .eva-doc-tab:not([aria-selected="true"]):hover {
+      color: var(--eva-ink);
+    }
+  }
+
+  /* ==========================================================================
+     11 · MODERN AND MONO
+     css/themes.css restyles most of the chrome by class name. These rules
+     cover what it does not reach, and the places where the documentation
+     site sets the chrome more quietly than the dashboard cards it was
+     written for.
+     ========================================================================== */
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout] {
+    --eva-site-glass: color-mix(in srgb, var(--fx-white) 2.5%, transparent);
+    /* the bar is a pixel shorter in these themes: a hairline under it */
+    --eva-site-top: 57px;
+
+    & .eva-topbar {
+      background: color-mix(in srgb, var(--fx-ink) 90%, transparent);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    & .eva-brand-jp {
+      font-size: 15px;
+      color: var(--fx-red);
+    }
+    & .eva-brand-name {
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      color: var(--fx-white);
+    }
+    & :is(.eva-top-nav-btn, .eva-search-trigger, .eva-site-chip, .eva-theme-seg .eva-seg-item) {
+      font: 500 12.5px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: -0.005em;
+      text-transform: none;
+    }
+    & .eva-pager-link {
+      font: 500 13px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    & .eva-top-nav-btn[data-active="true"] {
+      color: var(--fx-white);
+      box-shadow: inset 0 -1.5px 0 var(--fx-yellow);
+    }
+    & .eva-search-trigger {
+      background: var(--eva-site-glass);
+    }
+    /* the controls of the bar are softly rounded in these two themes */
+    & :is(.eva-mobile-menu-btn, .eva-search-trigger, .eva-site-chip, .eva-theme-seg, .eva-doc-arrow, .eva-pager-link) {
+      border-radius: 6px;
+    }
+    & :is(.eva-kbd, .eva-theme-seg .eva-seg-item) {
+      border-radius: 4px;
+    }
+    & .eva-kbd {
+      border-color: var(--fx-line);
+      background: color-mix(in srgb, var(--fx-white) 4%, transparent);
+      font-family: var(--eva-font-geist-mono), monospace;
+    }
+    & .eva-site-chip {
+      border-color: var(--fx-line-2);
+      background: var(--eva-site-glass);
+      color: var(--eva-muted);
+    }
+    & .eva-site-chip:is([aria-pressed="true"], [data-active]) {
+      background: color-mix(in srgb, var(--fx-white) 5%, transparent);
+      color: var(--fx-white);
+    }
+    & .eva-site-chip[aria-pressed="true"] .eva-site-dot {
+      background: var(--fx-yellow);
+    }
+    & .eva-theme-seg {
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--fx-line-2);
+      background: var(--eva-site-glass);
+    }
+    & .eva-theme-seg .eva-seg-item {
+      padding: 0 9px;
+      transition:
+        background-color 120ms,
+        border-color 120ms,
+        color 120ms;
+    }
+    & .eva-theme-seg .eva-seg-item[aria-checked="true"] {
+      background: color-mix(in srgb, var(--fx-white) 8%, transparent);
+    }
+    & .eva-site-theme-pop .eva-toggle {
+      text-transform: none;
+    }
+    & .eva-mobile-menu-btn {
+      border-color: var(--fx-line-2);
+      background: var(--eva-site-glass);
+      color: var(--eva-muted);
+    }
+
+    & .eva-side-item:not([data-active="true"]) {
+      color: var(--fx-white);
+    }
+    & .eva-side-jp {
+      font-family: var(--eva-font-mincho), serif;
+    }
+
+    & .eva-main {
+      gap: 0;
+      padding: 40px 48px 80px;
+    }
+    &[layout="wide"] .eva-main {
+      padding: 24px 32px 80px;
+    }
+    & .eva-doc-header {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    & .eva-doc-title {
+      font-size: 34px;
+      line-height: 1;
+    }
+    & .eva-doc-index {
+      font-weight: 400;
+    }
+    & .eva-doc-jp {
+      font: 800 30px/1 var(--eva-font-mincho), serif;
+    }
+    & .eva-doc-arrow {
+      border-color: var(--fx-line);
+      background: transparent;
+    }
+    & .eva-doc-tabs .eva-doc-tabs {
+      background: var(--fx-card);
+    }
+    & .eva-copy-btn {
+      background: var(--eva-surface);
+      color: var(--fx-yellow);
+    }
+    & .eva-copy-btn[data-copied] {
+      color: var(--fx-white);
+    }
+    & :is(.eva-install-term, .eva-pm-panel) {
+      border-color: var(--fx-line);
+      background: var(--fx-ink);
+    }
+    & .eva-pm-pre {
+      color: var(--fx-white);
+    }
+
+    & .eva-doc-h2 {
+      font: 600 20px/24px var(--eva-font-geist), sans-serif;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      color: var(--fx-white);
+    }
+    & .eva-doc-h3 {
+      font: 600 16px/1.3 var(--eva-font-geist), sans-serif;
+      letter-spacing: -0.005em;
+    }
+    & :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol, dl),
+    & .eva-home-lede {
+      font: 400 15px/1.7 var(--eva-font-geist), sans-serif;
+      color: color-mix(in srgb, var(--fx-white) 82%, transparent);
+    }
+    & :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol) a,
+    & :is(.eva-doc-desc, .eva-example-desc, .eva-install-note, .eva-props-table, .eva-home-lede) a {
+      color: var(--fx-white);
+    }
+    & .eva-inline-code,
+    & :is(.eva-doc-section, .eva-doc-sub) > :is(p, ul, ol) code,
+    & :is(.eva-doc-desc, .eva-example-desc, .eva-install-note, .eva-props-table) code {
+      border-color: var(--fx-line);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--fx-white);
+    }
+
+    & .eva-props-table th {
+      color: var(--fx-yellow-mid);
+    }
+    & .eva-props-table td:first-child {
+      color: var(--fx-yellow);
+    }
+
+    & .eva-pager-link {
+      border-color: var(--fx-line);
+      background: transparent;
+    }
+    & .eva-toc-head {
+      color: var(--fx-yellow);
+    }
+    & .eva-toc-link[aria-current] {
+      border-left-color: var(--fx-yellow);
+    }
+
+    & .eva-search-row {
+      border-color: var(--fx-line);
+      background: transparent;
+    }
+    & .eva-search-row[data-active] {
+      border-color: var(--fx-line-2);
+      background: color-mix(in srgb, var(--fx-white) 6%, transparent);
+    }
+    & .eva-search-jp {
+      color: var(--eva-muted);
+    }
+    & .eva-hero-jp {
+      transform: scaleX(0.76);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      & :is(.eva-search-trigger, .eva-site-chip, .eva-mobile-menu-btn):hover {
+        border-color: color-mix(in srgb, var(--fx-white) 24%, transparent);
+        background: var(--fx-card);
+        color: var(--fx-white);
+      }
+      /* the arrows and the pager keep their hairline and take the accent */
+      & :is(.eva-doc-arrow, .eva-pager-link):hover {
+        border-color: var(--fx-line);
+        color: var(--eva-accent);
+      }
+      & .eva-side-item:not([data-active="true"]):hover {
+        background: color-mix(in srgb, var(--fx-white) 4%, transparent);
+        color: var(--fx-white);
+      }
+    }
+  }
+
+  /* mono: the yellow accents of the bar go white */
+  .eva-shell[data-theme="mono"][data-theme][data-theme] eva-site-page[layout] {
+    & .eva-top-nav-btn[data-active="true"] {
+      box-shadow: inset 0 -1.5px 0 var(--fx-white);
+    }
+    & .eva-site-chip[aria-pressed="true"] .eva-site-dot {
+      background: var(--fx-white);
+    }
+  }
+
+  /* ==========================================================================
+     12 · NARROW SCREENS
+     Under 1280 px the contents column goes and the bar tightens; under
+     1024 px the sidebar becomes a drawer behind the menu button, which also
+     holds the theme, FX and SFX controls; under 768 px the top bar drops the
+     theme switch and SFX; under 641 px it keeps only icons.
+     ========================================================================== */
+  @media (max-width: 1279px) {
+    .eva-doc-frame {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .eva-toc-col {
+      display: none;
+    }
+    .eva-search-trigger {
+      width: 152px;
+    }
+    .eva-top-nav-btn {
+      padding: 0 7px;
+    }
+    .eva-brand {
+      margin-right: 6px;
+    }
+    .eva-top-theme .eva-seg-item {
+      padding: 0 8px;
+    }
+  }
+  @media (max-width: 1023px) {
+    .eva-mobile-menu-btn {
+      display: flex;
+    }
+    .eva-top-nav {
+      display: none;
+    }
+    .eva-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .eva-sidebar,
+    eva-site-page[layout="wide"] .eva-sidebar {
+      display: none;
+      position: fixed;
+      inset: var(--eva-site-top) 0 0 0;
+      z-index: 55;
+      width: auto;
+      height: auto;
+      padding: 12px 14px 40px;
+      border-right: 0;
+      border-top: 1px solid var(--eva-border-soft);
+    }
+    eva-site-page[data-nav-open] .eva-sidebar {
+      display: block;
+    }
+    .eva-side-mobile {
+      display: block;
+    }
+    .eva-side-theme {
+      display: grid;
+      gap: 8px;
+      padding: 4px 0 8px;
+    }
+    .eva-side-theme .eva-theme-seg {
+      display: flex;
+      height: 36px;
+    }
+    .eva-side-theme .eva-seg-item {
+      flex: 1;
+    }
+    .eva-side-toggles {
+      display: flex;
+      gap: 8px;
+    }
+    .eva-side-toggles .eva-site-chip {
+      flex: 1;
+      justify-content: flex-start;
+      height: 34px;
+      padding: 0 10px;
+    }
+    .eva-side-toggles .eva-site-dot {
+      margin-left: auto;
+    }
+    .eva-main,
+    eva-site-page[layout="wide"] .eva-main,
+    .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout][layout] .eva-main {
+      padding: 24px 18px 56px;
+    }
+    .eva-overview {
+      padding-top: 28px;
+    }
+  }
+  @media (max-width: 767px) {
+    .eva-top-theme,
+    .eva-top-right > .eva-site-sfx {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .eva-topbar-inner {
+      gap: 6px;
+      padding: 0 12px;
+    }
+    .eva-top-right {
+      gap: 6px;
+    }
+    .eva-top-right > .eva-site-sep,
+    .eva-search-label,
+    .eva-search-trigger .eva-kbd {
+      display: none;
+    }
+    .eva-brand-jp,
+    .eva-brand-name {
+      font-size: 17px;
+    }
+    .eva-search-trigger {
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+    .eva-top-right > .eva-site-chip {
+      height: 34px;
+      padding: 0 8px;
+    }
+    .eva-mobile-menu-btn {
+      width: 34px;
+      height: 34px;
+    }
+    .eva-doc-title,
+    .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout] .eva-doc-title {
+      font-size: 28px;
+    }
+    .eva-doc-jp,
+    .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout] .eva-doc-jp {
+      font-size: 22px;
+    }
+  }
+  @media (max-width: 600px) {
+    .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout] .eva-preview-stage {
+      padding: 28px 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.eva-site-chip, .eva-doc-arrow, .eva-pager-link):active {
+      scale: none;
+    }
+  }
+}

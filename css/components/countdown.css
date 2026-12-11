@@ -1,0 +1,11 @@
+/* eva-ui: host display for the countdown custom elements. The panel itself is
+   styled by the .eva-countdown-chassis / .eva-cd-* / .eva-7seg-* rules in
+   base.css and themes.css. */
+eva-countdown { display: block; }
+eva-countdown-digits { display: block; }
+eva-countdown-digits > .eva-cd-svg { display: block; }
+
+/* The lamps and power boxes are buttons: they take the type of the panel
+   around them (family, size, weight, line height, tracking), not the
+   browser's control font. Zero specificity, so every panel rule overrides it. */
+:where(.eva-cd-lamp, .eva-cd-power-box) { font: inherit; letter-spacing: inherit; }

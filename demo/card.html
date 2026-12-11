@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+<script type="module">
+const votes = [
+  ["approved", "APPROVED // 可決"],
+  ["rejected", "REJECTED // 否決"],
+  ["deliberating", "DELIBERATING // 審議"],
+];
+const chamber = document.getElementById("chamber");
+chamber.addEventListener("click", () => {
+  const at = votes.findIndex(([vote]) => vote === chamber.dataset.vote);
+  const [vote, verdict] = votes[(at + 1) % votes.length];
+  chamber.dataset.vote = vote;
+  chamber.querySelector(".eva-chamber-verdict").textContent = verdict;
+});
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Card</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Archetypes</h2>
+      <div class="eva-card-grid">
+        <article class="eva-episode-card">
+          <div class="eva-ep-kicker">EPISODE: 01</div>
+          <div class="eva-ep-jp"><span>使</span><span>徒、襲来</span></div>
+          <div class="eva-ep-sub">ANGEL ATTACK // MATISSE EB 800</div>
+        </article>
+        <article class="eva-monolith-card">
+          <div class="eva-mono-top">COUNCIL // 01</div>
+          <div class="eva-mono-num" aria-hidden="true">01</div>
+          <div class="eva-mono-label">SOUND ONLY</div>
+        </article>
+        <button type="button" class="eva-chamber-card" data-vote="approved" id="chamber">
+          <span class="eva-chamber-code">NODE-02 · CLICK TO CYCLE</span>
+          <span class="eva-chamber-name">CORTEX·2</span>
+          <span class="eva-chamber-verdict">APPROVED // 可決</span>
+        </button>
+      </div>
+    </section>
+    <section>
+      <h2>Chamber votes</h2>
+      <div class="eva-card-grid">
+        <article class="eva-chamber-card" data-vote="approved" style="cursor: default">
+          <div class="eva-chamber-code">NODE-01</div>
+          <div class="eva-chamber-name">CORTEX·1</div>
+          <div class="eva-chamber-verdict">APPROVED // 可決</div>
+        </article>
+        <article class="eva-chamber-card" data-vote="rejected" style="cursor: default">
+          <div class="eva-chamber-code">NODE-02</div>
+          <div class="eva-chamber-name">CORTEX·2</div>
+          <div class="eva-chamber-verdict">REJECTED // 否決</div>
+        </article>
+        <article class="eva-chamber-card" data-vote="deliberating" style="cursor: default">
+          <div class="eva-chamber-code">NODE-03</div>
+          <div class="eva-chamber-name">CORTEX·3</div>
+          <div class="eva-chamber-verdict">DELIBERATING // 審議</div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency Hex · eva-ui</title>
+<meta name="description" content="eva-emergency-hex: one emergency tile, a flat-top hexagon with a word between two triangles.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">One emergency tile: a flat-top hexagon with ▲, the word level across the middle, and ▼. The <a href="emergency.html">Emergency</a> wall is built from it.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-hex-cluster" role="group" aria-label="Three emergency tiles">
+          <eva-emergency-hex decorative style="left: 0; top: 25.6%"></eva-emergency-hex>
+          <eva-emergency-hex decorative style="left: 38.4%; top: 0"></eva-emergency-hex>
+          <eva-emergency-hex decorative style="left: 38.4%; top: 50.4%"></eva-emergency-hex>
+        </div>
+        <div class="eva-hex-row">
+          <eva-emergency-hex size="96"></eva-emergency-hex>
+          <eva-emergency-hex size="96" word="EVACUATE" tone="amber"></eva-emergency-hex>
+          <eva-emergency-hex size="96" word="STANDBY" tone="grey"></eva-emergency-hex>
+          <eva-emergency-hex size="96" lit></eva-emergency-hex>
+        </div>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/emergency.css" js="components/emergency-hex.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element; with no attributes it reads EMERGENCY in red at 200 px wide. The tile is plain SVG in a fixed viewBox, so it scales to any <code>size</code> and the theme recolours it: solid with black ink in Original, a hairline outline in Modern and Mono. Nothing inside is rotated, and the word is fitted between the side points whatever its length.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-emergency-hex word="EVACUATE" size="160" tone="amber"></eva-emergency-hex>
+      </script>
+    </eva-site-code>
+    <p>To build tiles from script without the custom element, <code>createEmergencyHex()</code> returns the same drawing as a standalone <code>&lt;svg&gt;</code>.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { createEmergencyHex } from "eva-ui/js/components/emergency-hex.js";
+
+        const tile = createEmergencyHex({ word: "LOCKDOWN", size: 120, tone: "amber" });
+        document.querySelector(".eva-shell").append(tile);
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Default">
+      <p class="eva-example-desc">With no attributes the tile reads EMERGENCY in red at 200 px wide.</p>
+      <template>
+        <eva-emergency-hex></eva-emergency-hex>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Custom word, size and tone">
+      <p class="eva-example-desc"><code>word</code> sets the text across the tile, <code>size</code> sets its width, and <code>tone</code> picks amber or grey.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <eva-emergency-hex word="LOCKDOWN" size="140" tone="amber"></eva-emergency-hex>
+          <eva-emergency-hex word="STANDBY" size="140" tone="grey"></eva-emergency-hex>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Lit, without grain">
+      <p class="eva-example-desc"><code>lit</code> fills the tile in Modern and Mono, and <code>grain="false"</code> removes the film texture. Switch theme in the top bar to see the fill.</p>
+      <template>
+        <eva-emergency-hex word="KESTREL-04" size="160" lit grain="false"></eva-emergency-hex>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Ignite">
+      <p class="eva-example-desc"><code>ignite</code> strikes the tile once when it is mounted: the plate pops near-white and settles to its fill in about 220 ms. Re-inserting the element replays it.</p>
+      <template>
+        <div class="eva-hex-row">
+          <eva-emergency-hex word="IGNITE" size="160" ignite id="hex-strike"></eva-emergency-hex>
+          <button type="button" class="eva-btn" id="hex-restrike">STRIKE AGAIN</button>
+        </div>
+
+        <script type="module">
+          // re-inserting the tile replays its strike
+          document.getElementById("hex-restrike").addEventListener("click", () => {
+            const tile = document.getElementById("hex-strike");
+            tile.replaceWith(tile);
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Cluster" height="440">
+      <p class="eva-example-desc"><code>.eva-hex-cluster</code> is a positioning box for a group of tiles: each is placed with <code>left</code> and <code>top</code> percentages and sized by the box, so the cluster scales as one. The tiles are <code>decorative</code> and the group carries the name.</p>
+      <template>
+        <div class="eva-hex-cluster" role="group" aria-label="Three emergency tiles" style="width: 300px">
+          <eva-emergency-hex decorative style="left: 0; top: 25.6%"></eva-emergency-hex>
+          <eva-emergency-hex decorative tone="amber" word="EVACUATE" style="left: 38.4%; top: 0"></eva-emergency-hex>
+          <eva-emergency-hex decorative style="left: 38.4%; top: 50.4%"></eva-emergency-hex>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>word</td><td>string</td><td>"EMERGENCY"</td><td>Runs level across the middle, fitted between the side points; also the tile's accessible name.</td></tr>
+          <tr><td>size</td><td>number</td><td>200</td><td>Width in px; the height is sqrt(3)/2 of it (a regular hexagon).</td></tr>
+          <tr><td>tone</td><td>"red" | "amber" | "grey"</td><td>"red"</td><td>Plate colour in Original. Modern and Mono draw every tone from their own palette.</td></tr>
+          <tr><td>lit</td><td>boolean</td><td>false</td><td>Modern and Mono fill the tile instead of drawing it in outline.</td></tr>
+          <tr><td>ignite</td><td>boolean</td><td>false</td><td>Strike once on mount: the plate pops near-white and settles to its fill in about 220 ms. Waits for <code>--emg-d</code> if that custom property is set.</td></tr>
+          <tr><td>grain</td><td>boolean | number</td><td>true</td><td>Film grain over the plate and the ink: a shared grey fractal-noise texture in hard-light blend. On is 0.26; write a number from 0 to 1 for the amount, or <code>grain="false"</code> for none. Mono stays grey.</td></tr>
+          <tr><td>decorative</td><td>boolean</td><td>false</td><td><code>aria-hidden</code>; use for walls and patterns. Otherwise the tile is <code>role="img"</code> labelled by its word.</td></tr>
+          <tr><td>class, style</td><td>string</td><td>—</td><td>Placement, as in a cluster.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Layout classes</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Class</th><th>On</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>eva-hex-row</td><td>div</td><td>A wrapping row of tiles, centred vertically, with an 18 px gap.</td></tr>
+            <tr><td>eva-hex-cluster</td><td>div</td><td>A positioning box, up to 420 px wide with a fixed aspect ratio. Tiles inside are absolutely positioned and 47.6% of its width, whatever their <code>size</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A tile only displays.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>A tile is <code>role="img"</code> with its word as the label; the SVG inside is hidden.</li>
+      <li>In a pattern of many tiles, mark each one <code>decorative</code> and name the container once, or every tile is read out.</li>
+      <li>A tile is a picture of a warning, not a warning. To alert the user, use an <a href="alert.html">Alert</a> or the <a href="emergency.html">Emergency</a> takeover, which manage roles and focus.</li>
+      <li>The strike is a single 220 ms flash of one tile.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/emergency-hex.js</code> registers <code>&lt;eva-emergency-hex&gt;</code> and exports four names. The geometry is in <code>js/lib/emergency.js</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaEmergencyHex</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+          <tr><td>createEmergencyHex</td><td>({ word, size, tone, lit, ignite, grain, decorative, root }) =&gt; SVGSVGElement</td><td>Build the tile as an <code>&lt;svg&gt;</code>. With <code>root</code> (the default) it is a complete tile carrying the <code>eva-hex</code> class, the tone, lit and ignite data attributes and its accessible name. With <code>root: false</code> it is only the drawing, for a host that carries those itself.</td></tr>
+          <tr><td>HEX_W</td><td>number</td><td>Width of the tile's viewBox: 200.</td></tr>
+          <tr><td>HEX_H</td><td>number</td><td>Height of the viewBox: 100 × sqrt(3), about 173.2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">js/lib/emergency.js</h3>
+      <p>The tile's part of the file; the rest lays out the <a href="emergency.html">Emergency</a> wall.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>hexHeight</td><td>(size) =&gt; number</td><td>Rendered height in px of a tile <code>size</code> px wide, to one decimal.</td></tr>
+            <tr><td>grainAmount</td><td>(grain) =&gt; number</td><td>Grain opacity for the <code>grain</code> input: <code>true</code> is 0.26, <code>false</code> is 0, a number is clamped to 0..1. Attribute strings work too.</td></tr>
+            <tr><td>HEX_POINTS</td><td>string</td><td>The hexagon outline as an SVG <code>points</code> string.</td></tr>
+            <tr><td>HEX_UP, HEX_DOWN</td><td>string</td><td>The ▲ and ▼ marks, as <code>points</code>.</td></tr>
+            <tr><td>HEX_VIEWBOX</td><td>string</td><td>The tile's <code>viewBox</code>: <code>"0 0 200 173.2"</code>.</td></tr>
+            <tr><td>GRAIN_URL</td><td>string</td><td>The grain texture as a data URI, shared by every tile.</td></tr>
+            <tr><td>r1</td><td>(n) =&gt; number</td><td>Round to one decimal place.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connectors · eva-ui</title>
+<meta name="description" content="eva-connectors: a wall of chevron connectors that seat and sever in order, and scrolls sideways.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A wall of chevron connectors that seat and sever in order, and scrolls sideways. Each bar is one connector: seated or severed, and a click flips it.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-stack-md" style="width: 100%">
+        <div class="eva-wrap-row" style="justify-content: space-between">
+          <div class="eva-seg" role="radiogroup" aria-label="Connector state" id="cn-demo-level">
+            <label class="eva-seg-item" data-tone="mint"><input type="radio" name="cn-demo-level" value="standby">ALL SEATED</label>
+            <label class="eva-seg-item"><input type="radio" name="cn-demo-level" value="contact">CONTACT</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="cn-demo-level" value="critical" checked>CRITICAL</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="cn-demo-level" value="berserk">SEVERED</label>
+          </div>
+          <div class="eva-wrap-row" style="gap: 10px; align-items: center">
+            <span class="eva-inline-meta">SEATED <strong id="cn-demo-count"></strong></span>
+            <button type="button" class="eva-btn" data-variant="nominal" id="cn-demo-auto" aria-pressed="false">AUTOPLAY</button>
+            <button type="button" class="eva-btn" data-variant="nominal" id="cn-demo-replay">REPLAY SWEEP</button>
+          </div>
+        </div>
+        <eva-connectors id="cn-demo"></eva-connectors>
+      </div>
+
+      <script type="module">
+        import { CONNECTORS_TOTAL, connectorsAutoplay, connectorsPreset } from "../../js/components/connectors.js";
+
+        const wall = document.getElementById("cn-demo");
+        const count = document.getElementById("cn-demo-count");
+        const autoBtn = document.getElementById("cn-demo-auto");
+        let level = "critical";
+        // what the wall shows off autoplay: the level's preset, then the clicks on it
+        let seated = connectorsPreset(level);
+        let playing = false;
+
+        const show = () => (count.textContent = `${wall.seated.length}/${CONNECTORS_TOTAL}`);
+        // paused, not stopped, while off: the loop picks up where it left off
+        const auto = connectorsAutoplay(wall, seated, { running: false, onValue: show });
+
+        document.getElementById("cn-demo-level").addEventListener("change", (event) => {
+          level = event.target.value;
+          seated = connectorsPreset(level);
+          // on autoplay the level is the resting state the loop returns to
+          auto.target = seated;
+          if (!playing) wall.value = seated;
+          wall.sweep();
+          show();
+        });
+        autoBtn.addEventListener("click", () => {
+          playing = !playing;
+          auto.running = playing;
+          // hands off while it plays
+          wall.interactive = !playing;
+          if (!playing) wall.value = seated;
+          autoBtn.setAttribute("aria-pressed", String(playing));
+          autoBtn.dataset.variant = playing ? "primary" : "nominal";
+          autoBtn.textContent = playing ? "STOP AUTOPLAY" : "AUTOPLAY";
+          show();
+        });
+        document.getElementById("cn-demo-replay").addEventListener("click", () => wall.sweep());
+        wall.addEventListener("eva-value-change", (event) => {
+          seated = event.detail.value;
+          // the wall applies a click after the event, so read it a microtask later
+          queueMicrotask(show);
+        });
+        show();
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/connectors.css" js="components/connectors.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element. With no attributes it draws the full wall at the <code>critical</code> preset and keeps its own state: a click on a bar seats or severs that connector and fires <code>eva-value-change</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-connectors sweep-on-mount></eva-connectors>
+      </script>
+    </eva-site-code>
+    <p>The state is a list of seated connector ids; every other connector is severed. Set <code>value</code> to control it from script, or <code>default-value</code> to choose only the starting state. Both are JSON props, so each can be given in three ways: as a property, as a JSON attribute, or as a child <code>&lt;script type="application/json" data-prop="value"&gt;</code> (<code>data-prop</code> takes the property name, so <code>defaultValue</code>).</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { connectorsPreset } from "eva-ui/js/components/connectors.js";
+
+        const wall = document.querySelector("eva-connectors");
+        wall.value = connectorsPreset("contact");   // controlled from here on
+        wall.addEventListener("eva-value-change", (event) => {
+          console.log(event.detail.id, event.detail.seated ? "seated" : "severed");
+        });
+        wall.sweep();                               // replay the sweep
+      </script>
+    </eva-site-code>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <!-- a JSON attribute -->
+        <eva-connectors default-value='["a0","a1","a2","b0","b1"]'></eva-connectors>
+
+        <!-- a child script -->
+        <eva-connectors>
+          <script type="application/json" data-prop="defaultValue">["a0", "a1", "a2", "b0", "b1"]<\/script>
+        </eva-connectors>
+      </script>
+    </eva-site-code>
+    <p>An id is a column letter (<code>a</code> to <code>k</code>, left to right) and a row number from the top: <code>a0</code>, <code>h7</code>. <code>CONNECTORS_ORDER</code> lists all of them.</p>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Default" align="stretch">
+      <p class="eva-example-desc">The full drawing: amber wiring, the BORDER-LINE plate, the red absolute lines and every label.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors interactive="false"></eva-connectors>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="No border lines" align="stretch">
+      <p class="eva-example-desc"><code>border-line</code> and <code>absolute-lines</code> off: the plate and the red leads go, the amber wiring stays.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors border-line="false" absolute-lines="false" interactive="false"></eva-connectors>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Absolute lines only" align="stretch">
+      <p class="eva-example-desc"><code>traces</code> off and only the codes kept: the red absolute leads are all that runs behind the bars.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors traces="false" labels="codes" interactive="false"></eva-connectors>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="No text" align="stretch">
+      <p class="eva-example-desc"><code>labels="none"</code> with no lines: just the connectors, for a backdrop or a small card.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors id="cn-bare" labels="none" traces="false" border-line="false" absolute-lines="false" interactive="false"></eva-connectors>
+        </div>
+
+        <script type="module">
+          import { connectorsPreset } from "../../js/components/connectors.js";
+
+          document.getElementById("cn-bare").reset(connectorsPreset("contact"));
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Coupling" align="stretch">
+      <p class="eva-example-desc"><code>variant="coupling"</code> makes each connector a plug and a socket. Click one, or seat and sever them all, to watch it latch.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%">
+          <div class="eva-wrap-row" style="gap: 10px; align-items: center">
+            <button type="button" class="eva-btn" data-variant="nominal" id="cn-cp-seat">SEAT ALL</button>
+            <button type="button" class="eva-btn" data-variant="emergency" id="cn-cp-sever">SEVER ALL</button>
+            <span class="eva-inline-meta">SEATED <strong id="cn-cp-count"></strong></span>
+          </div>
+          <eva-connectors id="cn-cp" variant="coupling"></eva-connectors>
+        </div>
+
+        <script type="module">
+          import { CONNECTORS_TOTAL, connectorsPreset } from "../../js/components/connectors.js";
+
+          const wall = document.getElementById("cn-cp");
+          const count = document.getElementById("cn-cp-count");
+          const seat = document.getElementById("cn-cp-seat");
+          const sever = document.getElementById("cn-cp-sever");
+          const show = () => {
+            const n = wall.seated.length;
+            count.textContent = `${n}/${CONNECTORS_TOTAL}`;
+            seat.disabled = n === CONNECTORS_TOTAL;
+            sever.disabled = n === 0;
+          };
+
+          seat.addEventListener("click", () => {
+            wall.value = connectorsPreset("standby");
+            show();
+          });
+          sever.addEventListener("click", () => {
+            wall.value = [];
+            show();
+          });
+          wall.addEventListener("eva-value-change", () => queueMicrotask(show));
+          show();
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Coupling on autoplay" align="stretch">
+      <p class="eva-example-desc"><code>connectorsAutoplay</code> drives the couplings: they pull apart in wall order, then latch back in. <code>interactive="false"</code> keeps clicks out of the loop.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors id="cn-cp-auto" variant="coupling" interactive="false"></eva-connectors>
+        </div>
+
+        <script type="module">
+          import { connectorsAutoplay, connectorsPreset } from "../../js/components/connectors.js";
+
+          connectorsAutoplay(document.getElementById("cn-cp-auto"), connectorsPreset("standby"));
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Autoplay" align="stretch">
+      <p class="eva-example-desc">The slab wall played hands-free: sever in order, rest, seat in order, loop.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-connectors id="cn-auto" interactive="false"></eva-connectors>
+        </div>
+
+        <script type="module">
+          import { connectorsAutoplay, connectorsPreset } from "../../js/components/connectors.js";
+
+          connectorsAutoplay(document.getElementById("cn-auto"), connectorsPreset("standby"));
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. The four Boolean attributes that default to on are turned off with <code>="false"</code>; setting the property to <code>false</code> writes that for you.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>value</td><td>string[] | null</td><td>null</td><td>JSON. Controlled ids of the seated connectors; every other connector is severed. While it is <code>null</code> the wall keeps its own state. A click on a controlled wall writes the new list back to <code>value</code>.</td></tr>
+          <tr><td>default-value<small>defaultValue</small></td><td>string[] | null</td><td>connectorsPreset("critical")</td><td>JSON. Seated ids when uncontrolled. Read once, when the element first connects.</td></tr>
+          <tr><td>sweep-key<small>sweepKey</small></td><td>string</td><td>"0"</td><td>Change it to replay the sweep: every connector starts severed and the columns seat left to right (about 2.7 s), ending in the current state. Instant under reduced motion. <code>sweep()</code> does the same.</td></tr>
+          <tr><td>sweep-on-mount<small>sweepOnMount</small></td><td>boolean</td><td>false</td><td>Also play the sweep once when the wall connects.</td></tr>
+          <tr><td>interactive</td><td>boolean</td><td>true</td><td>Let a click seat or sever one connector, with a short stepped flicker. Off, the bars are disabled buttons.</td></tr>
+          <tr><td>variant</td><td>"slab" | "coupling"</td><td>"slab"</td><td><code>slab</code>: one bar that changes colour. <code>coupling</code>: a plug and a socket; severed they stand apart, seating slides them together with a small overshoot and latches with a tick on the joint.</td></tr>
+          <tr><td>traces</td><td>boolean</td><td>true</td><td>The amber wiring behind the wall: buses, crossovers and their nodes.</td></tr>
+          <tr><td>border-line<small>borderLine</small></td><td>boolean</td><td>true</td><td>The BORDER-LINE plate across the third column. Its slot stays empty when off.</td></tr>
+          <tr><td>absolute-lines<small>absoluteLines</small></td><td>boolean</td><td>true</td><td>The red ABSOLUTE-LINE leads and feeder, with their captions.</td></tr>
+          <tr><td>labels</td><td>"all" | "codes" | "none"</td><td>"all"</td><td><code>all</code>: every label. <code>codes</code>: only row numbers and connector codes, no notes or captions. <code>none</code>: no text.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>"Connector wall"</td><td>Accessible name of the wall.</td></tr>
+          <tr><td><small>seated</small></td><td>string[]</td><td>—</td><td>Property only, read only. The ids seated right now, controlled or not.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Sizing</h3>
+      <p>The wall never moves by itself. It scales with its container down to <code>--cb-min</code> (720 px by default) and scrolls sideways below that. The drawing is also a little wider than its viewport, so there is always something to scroll to. Set the custom property on the element or an ancestor to change the floor.</p>
+      <eva-site-code label="css">
+        <script type="text/plain">
+          .sidebar eva-connectors { --cb-min: 560px; }
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>sweep()</td><td>void</td><td>Replay the sweep: every bar starts severed and the columns seat left to right, ending in the current state.</td></tr>
+          <tr><td>reset(ids)</td><td>void</td><td>Show <code>ids</code> as the state the wall starts from. Unlike a change of <code>value</code>, no bar flickers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-value-change</td><td>{ value: string[], id: string, seated: boolean }</td><td>A click seated or severed a connector. <code>value</code> is the new list, <code>id</code> the connector, <code>seated</code> its new state. It fires before the wall changes: call <code>preventDefault()</code> to keep the wall as it is. Setting <code>value</code> from script does not fire it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Autoplay</h2>
+    <p><code>connectorsAutoplay(wall, target?, options?)</code> plays a wall hands-free. From <code>target</code> (the ids seated at rest, the <code>critical</code> preset by default) it severs the connectors one by one in wall order, rests, seats them again in the same order, rests, and loops. Every step is written to <code>wall.value</code>. It returns a <code>ConnectorsAutoplay</code>; call <code>stop()</code> on it when the wall goes away.</p>
+    <p>The loop waits while the tab is hidden and does not run under <code>prefers-reduced-motion</code>, where the wall just shows <code>target</code>.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { connectorsAutoplay, connectorsPreset } from "eva-ui/js/components/connectors.js";
+
+        const auto = connectorsAutoplay(wall, connectorsPreset("critical"), { stepMs: 60 });
+        auto.target = connectorsPreset("contact");  // a new resting state; the loop keeps its place
+        auto.running = false;                       // show the target, as it is
+        auto.stop();                                // clear the timer
+      </script>
+    </eva-site-code>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">ConnectorsAutoplay</h3>
+      <p>The controller without an element: <code>new ConnectorsAutoplay(target, options?)</code>. It reports each step through <code>onValue</code>, so it can drive anything.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>running</td><td>boolean</td><td>true</td><td>Run the loop. While <code>false</code> the value is <code>target</code>.</td></tr>
+            <tr><td>stepMs</td><td>number</td><td>60</td><td>Time between two connectors.</td></tr>
+            <tr><td>holdMs</td><td>number</td><td>2600</td><td>Rest fully seated before severing.</td></tr>
+            <tr><td>severedHoldMs</td><td>number</td><td>900</td><td>Rest fully severed before seating.</td></tr>
+            <tr><td>onValue</td><td>(ids: string[]) =&gt; void</td><td>—</td><td>Called with the seated ids whenever they change, and once from the constructor.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Member</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>value</td><td>string[]</td><td>Read only. The ids seated right now.</td></tr>
+            <tr><td>target</td><td>string[]</td><td>The ids seated at rest. Assign to change them.</td></tr>
+            <tr><td>running</td><td>boolean</td><td>Assign to pause or resume.</td></tr>
+            <tr><td>onValue</td><td>function | undefined</td><td>The callback, replaceable.</td></tr>
+            <tr><td>setOptions(options)</td><td>void</td><td>Change <code>running</code>, <code>stepMs</code>, <code>holdMs</code> or <code>severedHoldMs</code>; the loop keeps its place.</td></tr>
+            <tr><td>stop()</td><td>void</td><td>Clear the timer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab</td><td>Focus the wall, then each connector in turn, column by column.</td></tr>
+          <tr><td>Enter / Space</td><td>Seat or sever the focused connector.</td></tr>
+          <tr><td>← / →</td><td>With the wall itself focused, scroll it sideways.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>With a pointer, the wall scrolls by wheel, by shift + wheel, or by dragging it sideways with the mouse. A drag never counts as a click.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The host takes <code>role="group"</code>, the name <code>Connector wall</code> and <code>tabindex="0"</code>, unless you set your own. It is focusable because it is a scroll container.</li>
+      <li>Each connector is a native <code>&lt;button&gt;</code> with <code>aria-pressed</code> and a name that says its code and state: <code>E13 seated</code>. With <code>interactive="false"</code> the buttons are disabled and leave the tab order.</li>
+      <li>Wiring, labels and the BORDER-LINE plate are decoration and are hidden from assistive technology.</li>
+      <li>Seated and severed differ in colour only in the <code>slab</code> variant; <code>coupling</code> also shows it in shape. The sweep and the autoplay loop are skipped under <code>prefers-reduced-motion</code>.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/connectors.js</code> registers <code>&lt;eva-connectors&gt;</code> and exports these names. <code>js/eva.js</code> loads the element but does not re-export them, so import from the component file.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaConnectors</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>ConnectorsAutoplay</td><td>class</td><td>The autoplay controller, above.</td></tr>
+          <tr><td>connectorsAutoplay</td><td>(wall, target?, options?) =&gt; ConnectorsAutoplay</td><td>A controller wired to a wall's <code>value</code>.</td></tr>
+          <tr><td>connectorsPreset</td><td>(level: "standby" | "contact" | "critical" | "berserk") =&gt; string[]</td><td>Seated ids for an alert level: all seated, a few severed, the hostile right-hand banks severed, mostly severed.</td></tr>
+          <tr><td>connectorsAutoplayFrame</td><td>(target, tick, options?) =&gt; string[]</td><td>The ids seated at step <code>tick</code> of the autoplay loop. Pure; what the controller calls on every step.</td></tr>
+          <tr><td>CONNECTORS_TOTAL</td><td>number</td><td>How many connectors the wall has.</td></tr>
+          <tr><td>CONNECTORS_ORDER</td><td>readonly string[]</td><td>Every connector id in wall order: column by column from the left, top to bottom inside a column.</td></tr>
+          <tr><td>CONNECTORS_SWEEP_MS</td><td>number</td><td>How long the sweep takes, in ms.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/connectors.js</code> holds the data behind the drawing, with no DOM access: the column table (<code>COLUMNS</code>), the bars (<code>BARS</code>, <code>CONNECTORS_IDS</code>), the wiring (<code>WIRING</code>, <code>shownTraces</code>, <code>shownLabels</code>, <code>borderLinePlate</code>), the geometry constants and <code>inWallOrder(ids)</code>, which sorts ids into wall order.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

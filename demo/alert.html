@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Alert</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Variants</h2>
+      <div class="eva-stack-md" style="width: 100%; max-width: 560px">
+        <div class="eva-alert" data-variant="nominal" role="status">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">通常待機</span><span class="eva-alert-title">EXTERNAL UMBILICAL NOMINAL</span></div>
+            <p class="eva-alert-desc">Main energy supply grid synchronized at 99.998% LCL purity. All restraint pylons locked.</p>
+          </div>
+        </div>
+        <div class="eva-alert" data-variant="warning" role="alert">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">警戒態勢</span><span class="eva-alert-title">BLOOD TYPE: PATTERN BLUE DETECTED</span></div>
+            <p class="eva-alert-desc">Unidentified airborne entity approaching Sector 07. Elevate A.T. Field phase scanners.</p>
+          </div>
+        </div>
+        <div class="eva-alert" data-variant="emergency" role="alert">
+          <div class="eva-alert-hazard" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">非常事態</span><span class="eva-alert-title">EMERGENCY · INTERNAL BATTERY ONLY</span></div>
+            <p class="eva-alert-desc">Umbilical conduit severed. Active operational limit 04:58 remaining.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Nominal</h2>
+      <div class="eva-alert" data-variant="nominal" role="status" style="width: 100%; max-width: 460px">
+          <div class="eva-alert-rail" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">通常</span><span class="eva-alert-title">UMBILICAL NOMINAL</span></div>
+            <p class="eva-alert-desc">External power grid synchronized.</p>
+          </div>
+        </div>
+    </section>
+    <section>
+      <h2>Emergency</h2>
+      <div class="eva-alert" data-variant="emergency" role="alert" style="width: 100%; max-width: 460px">
+          <div class="eva-alert-hazard" aria-hidden="true"></div>
+          <div class="eva-alert-body">
+            <div class="eva-alert-head"><span class="eva-alert-jp">非常事態</span><span class="eva-alert-title">INTERNAL BATTERY ONLY</span></div>
+            <p class="eva-alert-desc">Active limit 04:58 remaining.</p>
+          </div>
+        </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

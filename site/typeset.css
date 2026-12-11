@@ -1,0 +1,343 @@
+/* Typeset page: the three-column playground around css/typeset.css. Page-only
+   layout; the prose rules themselves are in the library stylesheet. */
+@layer eva {
+  .eva-ts-layout {
+    --eva-ts-top: calc(var(--eva-site-top, 58px) + 24px);
+    display: grid;
+    grid-template-columns: 288px minmax(0, 1fr) 352px;
+    align-items: start;
+    gap: 16px;
+  }
+  .eva-ts-panel {
+    min-width: 0;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-surface);
+  }
+  .eva-ts-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--eva-border-soft);
+    font: 700 13px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+
+  /* ---- controls ---------------------------------------------------------- */
+  .eva-ts-controls {
+    position: sticky;
+    top: var(--eva-ts-top);
+  }
+  .eva-ts-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .eva-ts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--eva-border-soft);
+    background: transparent;
+    color: var(--eva-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .eva-ts-row:last-child {
+    border-bottom: 0;
+  }
+  .eva-ts-row:focus-visible {
+    outline-offset: -2px;
+  }
+  .eva-ts-row:active {
+    background: color-mix(in srgb, var(--eva-accent) 14%, transparent);
+  }
+  .eva-ts-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .eva-ts-row-label {
+    font: 700 11px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+  .eva-ts-row-value {
+    overflow: hidden;
+    font: 400 13px/1.2 var(--eva-font-mono), monospace;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the arrows and signs are not in the mono faces: Arial draws them at a legible width */
+  .eva-ts-glyph {
+    flex: none;
+    font: 400 14px/1 "Share Tech Mono", Arial, sans-serif;
+    color: var(--eva-muted);
+  }
+  .eva-ts-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- stage ------------------------------------------------------------- */
+  .eva-ts-stage {
+    position: sticky;
+    top: var(--eva-ts-top);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--eva-site-top, 58px) - 38px);
+    min-height: 420px;
+  }
+  .eva-ts-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 56px 40px 96px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .eva-ts-scroll:focus-visible {
+    outline-offset: -2px;
+  }
+  .eva-ts-scroll > .eva-typeset {
+    margin-inline: auto;
+  }
+  .eva-ts-switch-wrap {
+    position: absolute;
+    right: 0;
+    bottom: 16px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  /* the items are .eva-seg-item; the strip is its own class because a .eva-seg
+     of four or more items folds into a grid on small screens */
+  .eva-ts-switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--eva-border);
+    background: var(--eva-surface-2);
+    pointer-events: auto;
+  }
+  .eva-ts-switch .eva-seg-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    font: 400 12px/1 var(--eva-font-mono), monospace;
+    letter-spacing: 0;
+    color: var(--eva-muted);
+  }
+  .eva-ts-switch .eva-seg-item[data-selected] {
+    color: var(--eva-accent-ink);
+  }
+
+  /* ---- setup ------------------------------------------------------------- */
+  .eva-ts-setup-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+  }
+  .eva-ts-step {
+    min-width: 0;
+  }
+  .eva-ts-step-head,
+  .eva-ts-step .eva-install-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 23px;
+    font: 700 12px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--eva-ink);
+  }
+  .eva-ts-step-head {
+    margin-bottom: 8px;
+  }
+  /* <eva-site-code> in a step: the title bar sits above the frame, as a heading */
+  .eva-ts-step .eva-install-term {
+    border: 0;
+    background: none;
+  }
+  .eva-ts-step .eva-install-top {
+    padding: 0 0 8px;
+    border: 0;
+  }
+  .eva-ts-step .eva-pre {
+    max-height: 264px;
+    padding: 10px 12px;
+    border: 1px solid var(--eva-border-soft);
+    background: var(--eva-surface-2);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .eva-ts-scale {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .eva-ts-scale :is(th, td) {
+    padding: 6px 6px 6px 0;
+    border-bottom: 1px solid var(--eva-border-soft);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .eva-ts-scale th {
+    font: 700 10px/1 var(--eva-font-telop), sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--eva-accent);
+  }
+  .eva-ts-scale td {
+    font: 400 11px/1.3 var(--eva-font-mono), monospace;
+    color: var(--eva-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .eva-ts-row:hover {
+      background: var(--eva-surface-2);
+    }
+    .eva-ts-switch .eva-seg-item:not([data-selected]):hover {
+      color: var(--eva-ink);
+    }
+  }
+
+  /* ---- modern and mono --------------------------------------------------- */
+  /* the same prefix as the Modern block of site.css, so these rules follow it */
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) eva-site-page[layout] {
+    & .eva-ts-panel {
+      /* clip, not hidden: the sample switch is sticky inside the stage on small screens */
+      overflow: clip;
+      border-color: var(--fx-line);
+      border-radius: 6px;
+    }
+    & .eva-ts-head {
+      border-color: var(--fx-line);
+      font: 500 12px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: 0.04em;
+      color: var(--eva-muted);
+    }
+    & .eva-ts-row {
+      border-color: var(--fx-line);
+    }
+    & .eva-ts-row-label {
+      font: 500 11px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--eva-muted);
+    }
+    & .eva-ts-row-value {
+      font: 500 13px/1.2 var(--eva-font-geist), sans-serif;
+    }
+    & .eva-ts-glyph {
+      font-family: "Geist Mono", Arial, sans-serif;
+    }
+    & .eva-ts-switch {
+      border-color: var(--fx-line-2);
+      border-radius: 999px;
+      background: var(--eva-surface-2);
+    }
+    & .eva-ts-switch .eva-seg-item {
+      border: 0;
+      border-radius: 999px;
+      font: 400 12px/1 var(--eva-font-geist-mono), monospace;
+      letter-spacing: 0;
+    }
+    & .eva-ts-switch .eva-seg-item[data-selected] {
+      background: var(--eva-accent);
+      color: var(--eva-accent-ink);
+    }
+    & .eva-ts-step-head,
+    & .eva-ts-step .eva-install-top {
+      font: 500 12px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    & .eva-ts-step .eva-install-term {
+      border: 0;
+      background: none;
+    }
+    & .eva-ts-step .eva-pre {
+      border-color: var(--fx-line);
+      border-radius: 6px;
+    }
+    & .eva-ts-scale :is(th, td) {
+      border-color: var(--fx-line);
+    }
+    & .eva-ts-scale th {
+      font: 500 11px/1 var(--eva-font-geist), sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--eva-muted);
+    }
+    & .eva-ts-scale td {
+      font-family: var(--eva-font-geist-mono), monospace;
+    }
+  }
+
+  /* ---- narrower ---------------------------------------------------------- */
+  @media (max-width: 1239px) {
+    .eva-ts-layout {
+      grid-template-columns: 288px minmax(0, 1fr);
+    }
+    .eva-ts-setup {
+      grid-column: 1 / -1;
+    }
+    .eva-ts-stage {
+      position: relative;
+      top: auto;
+    }
+  }
+  @media (max-width: 859px) {
+    .eva-ts-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .eva-ts-controls {
+      position: static;
+    }
+    .eva-ts-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .eva-ts-row:nth-child(odd) {
+      border-right: 1px solid var(--eva-border-soft);
+    }
+    .eva-ts-row:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+    .eva-ts-stage {
+      height: auto;
+      min-height: 0;
+    }
+    .eva-ts-scroll {
+      padding: 40px 20px 96px;
+      overflow: visible;
+    }
+    .eva-ts-switch-wrap {
+      position: sticky;
+      bottom: 16px;
+      margin: -52px 0 16px;
+    }
+  }

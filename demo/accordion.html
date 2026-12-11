@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accordion · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Accordion</h1><span data-demo-themes></span></header>
+
+    <section>
+      <!-- one name for every item: opening one closes the others -->
+      <div class="eva-accordion">
+        <details class="eva-acc-item" name="dossier" open>
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">01</span>
+            <span class="eva-acc-title">A.T. Field Neutralization</span>
+            <span class="eva-acc-jp">絶対恐怖領域</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Deploy opposing phase barrier to erode hostile Pattern Blue field. Maintain harmonics within ±12 trim to prevent phase backlash.</div>
+        </details>
+        <details class="eva-acc-item" name="dossier">
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">02</span>
+            <span class="eva-acc-title">Entry Plug Depth &amp; LCL Purity</span>
+            <span class="eva-acc-jp">プラグ深度</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Nominal insertion holds at +14.0. Negative depth below −20.0 risks ego-boundary dissolution and requires immediate neural dampening.</div>
+        </details>
+        <details class="eva-acc-item" name="dossier">
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">03</span>
+            <span class="eva-acc-title">Internal Reserve Countdown</span>
+            <span class="eva-acc-jp">活動限界</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Once the external umbilical cable severs, battery reserve yields 05:00 at standard output or 01:00 at maximum combat draw.</div>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <h2>Multiple (no name attribute)</h2>
+      <div class="eva-accordion" id="multi">
+        <details class="eva-acc-item" open>
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">01</span>
+            <span class="eva-acc-title">A.T. Field Neutralization</span>
+            <span class="eva-acc-jp">絶対恐怖領域</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Deploy opposing phase barrier to erode hostile Pattern Blue field. Maintain harmonics within ±12 trim to prevent phase backlash.</div>
+        </details>
+        <details class="eva-acc-item">
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">02</span>
+            <span class="eva-acc-title">Entry Plug Depth &amp; LCL Purity</span>
+            <span class="eva-acc-jp">プラグ深度</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Nominal insertion holds at +14.0. Negative depth below −20.0 risks ego-boundary dissolution and requires immediate neural dampening.</div>
+        </details>
+        <details class="eva-acc-item">
+          <summary class="eva-acc-trigger" data-sfx="click">
+            <span class="eva-acc-num">03</span>
+            <span class="eva-acc-title">Internal Reserve Countdown</span>
+            <span class="eva-acc-jp">活動限界</span>
+            <span class="eva-acc-chevron" aria-hidden="true">▸</span>
+          </summary>
+          <div class="eva-acc-panel">Once the external umbilical cable severs, battery reserve yields 05:00 at standard output or 01:00 at maximum combat draw.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { playSfx } from "../js/core/sfx.js";
+// sound cues (silent until setSfxEnabled(true)): data-sfx="click" on anything pressable
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest?.("[data-sfx]")?.dataset.sfx;
+  if (kind) playSfx(kind);
+});
+
+if (new URLSearchParams(location.search).has("open")) {
+  for (const d of document.querySelectorAll("#multi details")) d.open = true;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/meter.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Meter</h1><span data-demo-themes></span></header>
+    <section style="max-width: 480px">
+      <eva-meter label="CPU LOAD" value="64" low="60" high="85" optimum="20" show-value ticks box></eva-meter>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Bare</h2>
+      <eva-meter aria-label="Battery" value="48"></eva-meter>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Segmented, high is good</h2>
+      <eva-meter label="BATTERY" value="28" low="20" high="50" optimum="90" segments="16" show-value></eva-meter>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Units and ticks</h2>
+      <eva-meter id="disk" label="DISK" value="412" max="512" tone="grey" ticks="8" show-value></eva-meter>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Fully dressed</h2>
+      <eva-meter label="KESTREL-04 // CPU LOAD" value="91" low="60" high="85" optimum="20" show-value ticks size="lg" box></eva-meter>
+    </section>
+    <section style="max-width: 360px">
+      <h2>Sizes, cells and marks off</h2>
+      <eva-meter aria-label="Small" value="30" low="60" high="85" optimum="20" size="sm"></eva-meter>
+      <eva-meter aria-label="Small cells" value="70" low="60" high="85" optimum="20" segments="12" size="sm" marks="false"></eva-meter>
+      <eva-meter aria-label="Large cells" value="95" low="60" high="85" optimum="20" segments="10" size="lg"></eva-meter>
+    </section>
+  </main>
+</div>
+<script type="module">
+  document.getElementById("disk").formatValue = (v, { max }) => `${v} / ${max} GB`;
+</script>
+</body>
+</html>

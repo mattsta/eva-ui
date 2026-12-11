@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmented Control · eva-ui</title>
+<meta name="description" content="A segmented mode switch: a native radio group drawn as one bar, with three tones for the active segment.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Segmented mode switch. A native radio group drawn as one bar, with a tone for the active segment. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-stack-xs eva-center">
+          <span class="eva-field-label" id="seg-alert-lbl">ALERT CONDITION // 戦闘態勢</span>
+          <div class="eva-seg" role="radiogroup" aria-labelledby="seg-alert-lbl">
+            <label class="eva-seg-item" data-tone="mint"><input type="radio" name="seg-alert" value="standby">STANDBY</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-alert" value="contact">PATTERN BLUE</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="seg-alert" value="critical" checked>CRITICAL</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="seg-alert" value="berserk">BERSERK 400%</label>
+          </div>
+        </div>
+        <div class="eva-stack-xs eva-center">
+          <span class="eva-field-label" id="seg-triad-lbl">TRIAD CONSENSUS ORDER // 三層決議</span>
+          <div class="eva-seg" role="radiogroup" aria-labelledby="seg-triad-lbl">
+            <label class="eva-seg-item"><input type="radio" name="seg-triad" value="lock" checked>LOCK</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-triad" value="release">RELEASE</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="seg-triad" value="purge">PURGE</label>
+          </div>
+        </div>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Each segment is a <code>&lt;label class="eva-seg-item"&gt;</code> around a radio input and its text; the input itself is invisible and the label is drawn as the segment. The radios share a <code>name</code>. Arrow keys, form submission and the <code>change</code> event come from the platform.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-seg" role="radiogroup" aria-label="Alert condition">
+          <label class="eva-seg-item" data-tone="mint">
+            <input type="radio" name="alert" value="standby" checked>STANDBY
+          </label>
+          <label class="eva-seg-item">
+            <input type="radio" name="alert" value="contact">PATTERN BLUE
+          </label>
+          <label class="eva-seg-item" data-tone="alert">
+            <input type="radio" name="alert" value="critical">CRITICAL
+          </label>
+        </div>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const seg = document.querySelector(".eva-seg");
+        seg.addEventListener("change", (event) => {
+          console.log(event.target.value);
+        });
+        // the current value, at any time
+        seg.querySelector("input:checked")?.value;
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Tones">
+      <p class="eva-example-desc"><code>data-tone</code> on a segment sets the fill it takes while it is the active one: the accent by default, <code>mint</code> or <code>alert</code>.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <div class="eva-seg" role="radiogroup" aria-label="Default tone">
+            <label class="eva-seg-item"><input type="radio" name="seg-t1" value="a" checked>DEFAULT</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-t1" value="b">OTHER</label>
+          </div>
+          <div class="eva-seg" role="radiogroup" aria-label="Mint tone">
+            <label class="eva-seg-item" data-tone="mint"><input type="radio" name="seg-t2" value="a" checked>MINT</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-t2" value="b">OTHER</label>
+          </div>
+          <div class="eva-seg" role="radiogroup" aria-label="Alert tone">
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="seg-t3" value="a" checked>ALERT</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-t3" value="b">OTHER</label>
+          </div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc"><code>disabled</code> on one input dims that segment. To disable the whole control, make the container a <code>&lt;fieldset disabled&gt;</code>.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <div class="eva-seg" role="radiogroup" aria-label="Billing period">
+            <label class="eva-seg-item"><input type="radio" name="seg-bill" value="monthly" checked>MONTHLY</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-bill" value="yearly">YEARLY</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-bill" value="lifetime" disabled>LIFETIME</label>
+          </div>
+          <fieldset class="eva-seg" role="radiogroup" aria-label="Sealed" disabled style="margin: 0; padding: 0; min-width: 0">
+            <label class="eva-seg-item"><input type="radio" name="seg-sealed" value="a" checked>SEALED</label>
+            <label class="eva-seg-item"><input type="radio" name="seg-sealed" value="b">LOCKED</label>
+          </fieldset>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Segmented control is two classes on native elements.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-seg</td><td>div | fieldset</td><td>The bar. Give it <code>role="radiogroup"</code> and a name. It wraps onto more lines when it runs out of room.</td></tr>
+          <tr><td>eva-seg-item</td><td>label</td><td>One segment: a radio input, then the text.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data-tone</td><td>"mint" | "alert"</td><td>—</td><td>On a segment: its fill while active. Without it, the accent colour.</td></tr>
+          <tr><td>name</td><td>string</td><td>—</td><td>On the inputs: required. The inputs that share it are one control.</td></tr>
+          <tr><td>value</td><td>string</td><td>"on"</td><td>On an input: the control's value while this segment is active.</td></tr>
+          <tr><td>checked</td><td>boolean</td><td>false</td><td>On an input: the segment active at first. The live state is the <code>checked</code> property.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>On an input: that segment is dimmed and skipped. On a <code>&lt;fieldset class="eva-seg"&gt;</code>: all of them.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones of the radio inputs. Both bubble, so listen on the bar.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>change</td><td>—</td><td>The active segment changed. <code>event.target</code> is the input now checked; its <code>value</code> is the new value.</td></tr>
+          <tr><td>input</td><td>—</td><td>Fired with <code>change</code>, just before it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab / Shift+Tab</td><td>Move into the control, to the active segment, and out of it. The control is one tab stop.</td></tr>
+          <tr><td>ArrowRight / ArrowDown</td><td>Activate the next segment, wrapping to the first.</td></tr>
+          <tr><td>ArrowLeft / ArrowUp</td><td>Activate the previous segment, wrapping to the last.</td></tr>
+          <tr><td>Space</td><td>Activate the focused segment when none is active yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The segments are real radio buttons: a screen reader announces the group name, each segment's text, its position and whether it is checked. Name the bar with <code>aria-label</code>, or <code>aria-labelledby</code> pointing at a visible label. The focus ring is drawn on the segment whose input has keyboard focus. Tone is colour only, and Mono flattens it, so the segment's text has to say what it means. For several segments on at once, use a <a href="toggle-group.html">Toggle Group</a>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

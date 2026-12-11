@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card · eva-ui</title>
+<meta name="description" content="Three card archetypes: an episode title card, a monolith and a chamber vote card.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Episode title, monolith and vote cards. Three archetypes, each a class on an <code>&lt;article&gt;</code> or, when it takes a press, a <code>&lt;button&gt;</code>.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-card-grid">
+        <article class="eva-episode-card">
+          <div class="eva-ep-kicker">EPISODE: 01</div>
+          <div class="eva-ep-jp"><span>使</span><span>徒、襲来</span></div>
+          <div class="eva-ep-sub">ANGEL ATTACK // MATISSE EB 800</div>
+        </article>
+        <article class="eva-monolith-card">
+          <div class="eva-mono-top">COUNCIL // 01</div>
+          <div class="eva-mono-num" aria-hidden="true">01</div>
+          <div class="eva-mono-label">SOUND ONLY</div>
+        </article>
+        <button type="button" class="eva-chamber-card" data-vote="approved" id="card-chamber">
+          <span class="eva-chamber-code">NODE-02 · CLICK TO CYCLE</span>
+          <span class="eva-chamber-name">CORTEX·2</span>
+          <span class="eva-chamber-verdict">APPROVED // 可決</span>
+        </button>
+      </div>
+
+      <script type="module">
+        const votes = [
+          ["approved", "APPROVED // 可決"],
+          ["rejected", "REJECTED // 否決"],
+          ["deliberating", "DELIBERATING // 審議"],
+        ];
+        const chamber = document.getElementById("card-chamber");
+        chamber.addEventListener("click", () => {
+          const at = votes.findIndex(([vote]) => vote === chamber.dataset.vote);
+          const [vote, verdict] = votes[(at + 1) % votes.length];
+          chamber.dataset.vote = vote;
+          chamber.querySelector(".eva-chamber-verdict").textContent = verdict;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css">
+      <code>primitives/forms.css</code> is only needed for a chamber card written as a <code>&lt;button&gt;</code>. Static cards need the four base stylesheets alone.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Each archetype is a root class with its own part classes. <code>eva-card-grid</code> lays cards out in three equal columns. A chamber card shows a vote through <code>data-vote</code>; change the attribute and the fill follows.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-card-grid">
+          <article class="eva-episode-card">
+            <div class="eva-ep-kicker">EPISODE: 01</div>
+            <div class="eva-ep-jp"><span>使</span><span>徒、襲来</span></div>
+            <div class="eva-ep-sub">ANGEL ATTACK</div>
+          </article>
+
+          <article class="eva-monolith-card">
+            <div class="eva-mono-top">COUNCIL // 01</div>
+            <div class="eva-mono-num" aria-hidden="true">01</div>
+            <div class="eva-mono-label">SOUND ONLY</div>
+          </article>
+
+          <article class="eva-chamber-card" data-vote="approved">
+            <div class="eva-chamber-code">NODE-01</div>
+            <div class="eva-chamber-name">CORTEX·1</div>
+            <div class="eva-chamber-verdict">APPROVED // 可決</div>
+          </article>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Chamber votes">
+      <p class="eva-example-desc">The three <code>data-vote</code> states. A chamber card has a pointer cursor because upstream's was pressable; on a static one, set <code>cursor: default</code>.</p>
+      <template>
+        <div class="eva-card-grid">
+          <article class="eva-chamber-card" data-vote="approved" style="cursor: default">
+            <div class="eva-chamber-code">NODE-01</div>
+            <div class="eva-chamber-name">CORTEX·1</div>
+            <div class="eva-chamber-verdict">APPROVED // 可決</div>
+          </article>
+          <article class="eva-chamber-card" data-vote="rejected" style="cursor: default">
+            <div class="eva-chamber-code">NODE-02</div>
+            <div class="eva-chamber-name">CORTEX·2</div>
+            <div class="eva-chamber-verdict">REJECTED // 否決</div>
+          </article>
+          <article class="eva-chamber-card" data-vote="deliberating" style="cursor: default">
+            <div class="eva-chamber-code">NODE-03</div>
+            <div class="eva-chamber-name">CORTEX·3</div>
+            <div class="eva-chamber-verdict">DELIBERATING // 審議</div>
+          </article>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Pressable card">
+      <p class="eva-example-desc">A chamber card that responds to a press is a <code>&lt;button&gt;</code>, with <code>&lt;span&gt;</code> parts since a button holds phrasing content only. It gets focus, Enter and Space from the browser.</p>
+      <template>
+        <div style="width: 100%; max-width: 240px">
+          <button type="button" class="eva-chamber-card" data-vote="deliberating" id="card-press" aria-pressed="false">
+            <span class="eva-chamber-code">NODE-03 · PRESS TO RULE</span>
+            <span class="eva-chamber-name">CORTEX·3</span>
+            <span class="eva-chamber-verdict">DELIBERATING // 審議</span>
+          </button>
+        </div>
+
+        <script type="module">
+          const card = document.getElementById("card-press");
+          card.addEventListener("click", () => {
+            const approved = card.dataset.vote !== "approved";
+            card.dataset.vote = approved ? "approved" : "deliberating";
+            card.setAttribute("aria-pressed", String(approved));
+            card.querySelector(".eva-chamber-verdict").textContent = approved ? "APPROVED // 可決" : "DELIBERATING // 審議";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Card is a family of classes. The root class picks the archetype.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-card-grid</td><td>div</td><td>Lays cards out in three equal columns.</td></tr>
+          <tr><td>eva-episode-card</td><td>article</td><td>Episode title card: kicker, a large Japanese title, a sub-line.</td></tr>
+          <tr><td>eva-ep-kicker</td><td>div</td><td>The line above the title.</td></tr>
+          <tr><td>eva-ep-jp</td><td>div</td><td>The Japanese title. Each child <code>&lt;span&gt;</code> is one line of it.</td></tr>
+          <tr><td>eva-ep-sub</td><td>div</td><td>The line below the title.</td></tr>
+          <tr><td>eva-monolith-card</td><td>article</td><td>Black monolith: a top line, a large number, a label.</td></tr>
+          <tr><td>eva-mono-top</td><td>div</td><td>The line at the top.</td></tr>
+          <tr><td>eva-mono-num</td><td>div</td><td>The large number. Decorative when the top line repeats it: <code>aria-hidden="true"</code>.</td></tr>
+          <tr><td>eva-mono-label</td><td>div</td><td>The label at the bottom.</td></tr>
+          <tr><td>eva-chamber-card</td><td>article | button</td><td>Vote card with notched corners, filled according to <code>data-vote</code>.</td></tr>
+          <tr><td>eva-chamber-code</td><td>div | span</td><td>The node code, top left.</td></tr>
+          <tr><td>eva-chamber-name</td><td>div | span</td><td>The name, centred.</td></tr>
+          <tr><td>eva-chamber-verdict</td><td>div | span</td><td>The verdict line.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data-vote</td><td>"approved" | "rejected" | "deliberating"</td><td>"approved"</td><td>On <code>eva-chamber-card</code>: the fill. The verdict text is yours to keep in step.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None of its own. On a chamber card written as a <code>&lt;button&gt;</code>, listen for the native <code>click</code>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>Use <code>&lt;article&gt;</code> for a card that only displays and <code>&lt;button&gt;</code> for one that acts; do not put a click handler on an article. The focus ring of a chamber button is drawn inside the card, because the notched outline would clip one outside. The vote is shown by colour, so keep it in the verdict text as well.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

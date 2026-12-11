@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Block · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/sync-block.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Sync Block</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="demo-row" data-scenarios>
+        <button class="eva-btn" type="button" data-scenario="locked">LOCKED</button>
+        <button class="eva-btn" type="button" data-scenario="drifting">DRIFTING</button>
+        <button class="eva-btn" type="button" data-scenario="lost">LOST</button>
+      </div>
+      <div class="demo-row">
+        <button class="eva-btn" type="button" data-spread="1">SPREAD 1×</button>
+        <button class="eva-btn" type="button" data-spread="2.5">2.5×</button>
+        <button class="eva-btn" type="button" data-plates="on">PLATES ON</button>
+        <button class="eva-btn" type="button" data-plates="off">OFF</button>
+        <span id="state" style="font: 400 12px var(--eva-font-mono)"></span>
+      </div>
+      <eva-sync-block id="main" data-live></eva-sync-block>
+    </section>
+    <section>
+      <h2>Minimal: plate and strips</h2>
+      <eva-sync-block scenario="drifting" threshold="30" source="" meta="" heading="" heading-jp=""
+        show-readouts="false" show-plot="false" show-scope="false" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-sync-block>
+    </section>
+    <section>
+      <h2>Controlled: replication lag as phase</h2>
+      <eva-sync-block frequency="0.25" source="KESTREL-04 · REPLICATION"
+        channels='[{"id":"r1","label":"REPLICA 1"},{"id":"r2","label":"REPLICA 2"},{"id":"r3","label":"REPLICA 3"},{"id":"r4","label":"REPLICA 4"}]'
+        offsets='{"r1":2,"r2":-6,"r3":41,"r4":18}'></eva-sync-block>
+    </section>
+    <section>
+      <h2>Lost: every channel slipping</h2>
+      <eva-sync-block id="lost"></eva-sync-block>
+    </section>
+  </main>
+</div>
+<script type="module">
+  import { syncPreset } from "../js/lib/sync-model.js";
+
+  const main = document.querySelector("#main");
+  Object.assign(main, syncPreset("standby"));
+  const state = document.querySelector("#state");
+  main.addEventListener("eva-statechange", (e) => {
+    state.textContent = `STATE ${e.detail.state.toUpperCase()} · OUT ${e.detail.out.length}/6`;
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b?.dataset.spread) main.spread = Number(b.dataset.spread);
+    if (b?.dataset.plates) main.showStatus = b.dataset.plates === "on";
+    if (b?.dataset.plates) main.scopeAlarm = b.dataset.plates === "on" ? "OUT OF PHASE" : "";
+  });
+
+  // every channel slipping, over three seconds
+  Object.assign(document.querySelector("#lost"), syncPreset("berserk"));
+</script>
+<script type="module">
+  // scenario buttons drive the first part in their section
+  for (const row of document.querySelectorAll("[data-scenarios]")) {
+    const part = row.parentElement.querySelector("[data-live]");
+    row.addEventListener("click", (e) => {
+      const scenario = e.target.closest("[data-scenario]")?.dataset.scenario;
+      if (scenario) part.scenario = scenario;
+    });
+  }
+</script>
+</body>
+</html>

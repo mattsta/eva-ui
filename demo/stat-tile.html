@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat Tile · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/stat-tile.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Stat Tile</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="demo-row">
+        <eva-stat-tile label="QUEUE DEPTH" label-jp="待機" value="1,284" unit="jobs" caption="KESTREL-04 · INGEST"></eva-stat-tile>
+        <eva-stat-tile label="P99 LATENCY" value="482" unit="ms" caption="BUDGET 400 ms" tone="warn"></eva-stat-tile>
+        <eva-stat-tile label="ERROR RATE" value="2.4" unit="%" caption="LIMIT 1.0 %" tone="alert"></eva-stat-tile>
+        <eva-stat-tile label="UPTIME" value="99.98" unit="%" tone="ok"></eva-stat-tile>
+      </div>
+    </section>
+    <section>
+      <h2>Bare: value only</h2>
+      <div class="demo-row"><eva-stat-tile value="99.98" unit="%"></eva-stat-tile></div>
+    </section>
+    <section>
+      <h2>Key and value</h2>
+      <div class="demo-row"><eva-stat-tile label="REPLICAS" value="4/4"></eva-stat-tile></div>
+    </section>
+    <section>
+      <h2>Alert, fully labelled</h2>
+      <div class="demo-row"><eva-stat-tile label="ERROR RATE" label-jp="異常率" value="2.4" unit="%" caption="LIMIT 1.0 %" tone="alert"></eva-stat-tile></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

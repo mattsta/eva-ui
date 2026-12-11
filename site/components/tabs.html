@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs · eva-ui</title>
+<meta name="description" content="eva-tabs: the WAI-ARIA tabs pattern over your own buttons and panels, horizontal or vertical.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Tabbed view switcher. You write the buttons and the panels; <code>&lt;eva-tabs&gt;</code> adds the roles, the keyboard and the switching. The cut between panels is hard, with no crossfade.</p>
+
+  <eva-site-example>
+    <template>
+      <eva-tabs class="eva-tabs" value="anatomy" style="width: 100%; max-width: 540px">
+        <div class="eva-tablist" aria-label="Monitor feed tabs">
+          <button class="eva-tab" data-value="anatomy">01 ANATOMY</button>
+          <button class="eva-tab" data-value="harmonics">02 HARMONICS</button>
+          <button class="eva-tab" data-value="core">03 CORE HEX</button>
+          <button class="eva-tab" data-value="triad">04 TRIAD</button>
+        </div>
+        <div class="eva-tabpanel" data-value="anatomy"><strong>機体診断 // UNIT KESTREL-04:</strong> Port shoulder pylon integrity 34%. Sternal bio-core temperature 139.6°C. Hard-cut transition with zero crossfade.</div>
+        <div class="eva-tabpanel" data-value="harmonics" hidden><strong>神経同調 // A10 SYNAPSE:</strong> Synchronization holding at 74.2%. Phase offset +12 rad. Monitor mental contamination below 65%.</div>
+        <div class="eva-tabpanel" data-value="core" hidden><strong>隔壁汚染 // BIO-CORE MATRIX:</strong> 82 of 127 hexagonal containment cells breached. Inject coolant flood to halt upward spread.</div>
+        <div class="eva-tabpanel" data-value="triad" hidden><strong>三層決議 // TRIAD VOTE:</strong> THALAMUS·1 Approved · CORTEX·2 Approved · MEDULLA·3 Rejected. Majority verdict: 可決.</div>
+      </eva-tabs>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/tabs.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put a <code>.eva-tablist</code> of <code>.eva-tab</code> buttons and one <code>.eva-tabpanel</code> per tab inside the element. A tab and its panel pair by <code>data-value</code>, or by position when it is absent. The element adds <code>role</code>, ids, <code>aria-selected</code>, <code>aria-controls</code>, <code>aria-labelledby</code> and the roving <code>tabindex</code>, and sets <code>hidden</code> on the panels that are not showing.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-tabs class="eva-tabs" value="anatomy">
+          <div class="eva-tablist" aria-label="Monitor feed tabs">
+            <button class="eva-tab" data-value="anatomy">01 ANATOMY</button>
+            <button class="eva-tab" data-value="harmonics">02 HARMONICS</button>
+          </div>
+          <div class="eva-tabpanel" data-value="anatomy">…</div>
+          <div class="eva-tabpanel" data-value="harmonics" hidden>…</div>
+        </eva-tabs>
+      </script>
+    </eva-site-code>
+    <p>Writing <code>hidden</code> on the inactive panels yourself keeps them from showing before the module has loaded. <code>value</code> names the tab that starts active; without it the tab marked <code>aria-selected="true"</code> is used, else the first enabled one.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const tabs = document.querySelector("eva-tabs");
+
+        tabs.addEventListener("eva-change", (event) => {
+          console.log(event.detail.value);   // "harmonics"
+        });
+
+        tabs.value = "harmonics";    // switch without an event
+        tabs.select("anatomy");      // switch as the user would: emits eva-change
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Vertical">
+      <p class="eva-example-desc"><code>orientation="vertical"</code> stacks the tabs beside the panel, and the Up and Down arrows move between them. These tabs have no <code>data-value</code>: they pair with the panels by position.</p>
+      <template>
+        <eva-tabs class="eva-tabs" orientation="vertical" style="width: 100%; max-width: 540px">
+          <div class="eva-tablist" aria-label="Deck">
+            <button class="eva-tab">DECK A</button>
+            <button class="eva-tab">DECK B</button>
+            <button class="eva-tab">DECK C</button>
+          </div>
+          <div class="eva-tabpanel">Cage 7 · restraints locked.</div>
+          <div class="eva-tabpanel" hidden>Umbilical bridge · retracted.</div>
+          <div class="eva-tabpanel" hidden>Launch catapult 5 · route clear.</div>
+        </eva-tabs>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Manual activation, one tab disabled">
+      <p class="eva-example-desc">With <code>activation="manual"</code> the arrow keys only move focus; Enter or Space selects. A tab with <code>aria-disabled="true"</code> can still be focused, so its name is read, but it cannot be selected.</p>
+      <template>
+        <eva-tabs class="eva-tabs" activation="manual" style="width: 100%; max-width: 540px">
+          <div class="eva-tablist" aria-label="Deck status">
+            <button class="eva-tab" data-value="a">DECK A</button>
+            <button class="eva-tab" data-value="b" aria-disabled="true">DECK B</button>
+            <button class="eva-tab" data-value="c">DECK C</button>
+          </div>
+          <div class="eva-tabpanel" data-value="a">Cage 7 · restraints locked.</div>
+          <div class="eva-tabpanel" data-value="b" hidden>Sealed.</div>
+          <div class="eva-tabpanel" data-value="c" hidden>Launch catapult 5 · route clear.</div>
+        </eva-tabs>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Driven from script">
+      <p class="eva-example-desc"><code>eva-change</code> reports what the user picked. Setting <code>value</code> switches silently; <code>select()</code> switches and emits the event.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 540px">
+          <eva-tabs class="eva-tabs" id="tabs-script" value="thalamus">
+            <div class="eva-tablist" aria-label="Triad node">
+              <button class="eva-tab" data-value="thalamus">THALAMUS·1</button>
+              <button class="eva-tab" data-value="cortex">CORTEX·2</button>
+              <button class="eva-tab" data-value="medulla">MEDULLA·3</button>
+            </div>
+            <div class="eva-tabpanel" data-value="thalamus">Verdict: approved.</div>
+            <div class="eva-tabpanel" data-value="cortex" hidden>Verdict: approved.</div>
+            <div class="eva-tabpanel" data-value="medulla" hidden>Verdict: rejected.</div>
+          </eva-tabs>
+          <div class="eva-wrap-row">
+            <button type="button" class="eva-btn" id="tabs-script-next">SELECT NEXT</button>
+            <span class="eva-inline-meta">LAST EVA-CHANGE: <strong id="tabs-script-out">NONE</strong></span>
+          </div>
+        </div>
+
+        <script type="module">
+          const tabs = document.getElementById("tabs-script");
+          const out = document.getElementById("tabs-script-out");
+          const order = ["thalamus", "cortex", "medulla"];
+
+          tabs.addEventListener("eva-change", (event) => {
+            out.textContent = event.detail.value.toUpperCase();
+          });
+          document.getElementById("tabs-script-next").addEventListener("click", () => {
+            tabs.select(order[(order.indexOf(tabs.activeValue) + 1) % order.length]);
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute of <code>&lt;eva-tabs&gt;</code> has a property of the same name.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>value</td><td>string</td><td>""</td><td>The active tab. When it matches no tab, the tab marked <code>aria-selected="true"</code> is active, else the first enabled one. Updated when the user changes the tab.</td></tr>
+          <tr><td>orientation</td><td>"horizontal" | "vertical"</td><td>"horizontal"</td><td>Layout, and which arrow keys move between tabs.</td></tr>
+          <tr><td>activation</td><td>"automatic" | "manual"</td><td>"automatic"</td><td>Whether moving focus with the arrow keys selects the tab, or Enter or Space is needed.</td></tr>
+          <tr><td><small>activeValue</small></td><td>string</td><td>—</td><td>Read-only property. The value of the tab that is showing, also when <code>value</code> is empty.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Parts</h3>
+      <p>The children are your own markup. An element with the matching <code>role</code> is recognised in place of each class.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Part</th><th>Attributes</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>.eva-tabs</td><td>class</td><td>On the host, for the frame. The element adds it if it is missing.</td></tr>
+            <tr><td>.eva-tablist</td><td>aria-label</td><td>The row of tabs. Give it an accessible name.</td></tr>
+            <tr><td>.eva-tab</td><td>data-value, aria-disabled, disabled, aria-selected</td><td>A <code>&lt;button&gt;</code>. <code>data-value</code> pairs it with a panel; without one its value is its index, <code>"0"</code>, <code>"1"</code> and so on. <code>aria-disabled="true"</code> keeps it focusable but not selectable; <code>disabled</code> also skips it.</td></tr>
+            <tr><td>.eva-tabpanel</td><td>data-value, hidden</td><td>The content of one tab. It becomes a tab stop itself only when nothing inside it can take focus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The active tab and panel also carry <code>data-selected</code>, for styling.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>select(value)</td><td>void</td><td>Select a tab as the user would: updates <code>value</code> and emits <code>eva-change</code>. Does nothing when that tab is already active.</td></tr>
+          <tr><td>refresh()</td><td>void</td><td>Re-read the tabs and panels and bring their attributes up to date. Call it after adding or removing tabs or panels.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-change</td><td>{ value: string }</td><td>The user changed the tab, by click or keyboard, or <code>select()</code> was called. Not fired when <code>value</code> is set. Bubbles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <p>The tab list is one tab stop: Tab enters it on the active tab and leaves it for the panel.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ArrowRight, ArrowLeft</td><td>Next and previous tab, wrapping at the ends. Reversed in right-to-left text. Horizontal only.</td></tr>
+          <tr><td>ArrowDown, ArrowUp</td><td>Next and previous tab when <code>orientation="vertical"</code>.</td></tr>
+          <tr><td>Home, End</td><td>First and last tab.</td></tr>
+          <tr><td>Enter, Space</td><td>Select the focused tab. Needed only with <code>activation="manual"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>Follows the WAI-ARIA tabs pattern: <code>tablist</code>, <code>tab</code> and <code>tabpanel</code> roles, each panel labelled by its tab, and <code>aria-orientation</code> on a vertical list.</li>
+      <li>Name the list with <code>aria-label</code> on <code>.eva-tablist</code>.</li>
+      <li>Buttons without a <code>type</code> are given <code>type="button"</code>, so tabs inside a form do not submit it.</li>
+      <li>Prefer <code>aria-disabled="true"</code> to <code>disabled</code> for a tab that is unavailable: it stays reachable, so its name is still read.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/tabs.js</code> registers <code>&lt;eva-tabs&gt;</code> and exports one name.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaTabs</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

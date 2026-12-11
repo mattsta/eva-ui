@@ -1,0 +1,36 @@
+/* Scoped baseline. The component styles assume border-box sizing; this sets it
+   for everything inside a shell at zero specificity, so any rule overrides it. */
+:where(.eva-shell),
+:where(.eva-shell) :where(*),
+:where(.eva-shell)::before,
+:where(.eva-shell)::after,
+:where(.eva-shell) ::before,
+:where(.eva-shell) ::after,
+:where(.eva-shell) ::backdrop {
+  box-sizing: border-box;
+}
+
+/* The type baseline the components were designed against. Parts that set no
+   size, weight, leading or tracking of their own inherit it, so they look the
+   same on any host page. */
+:where(.eva-shell) {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 460;
+  letter-spacing: -0.09008px;
+}
+
+/* Form controls take the type and colour of their surroundings instead of the
+   browser's control font; a component rule that sets its own still wins. */
+:where(.eva-shell) :where(button, input, select, optgroup, textarea) {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* An element with the hidden attribute stays hidden whatever its display rule. */
+:where(.eva-shell) [hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/dialog.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Dialog</h1><span data-demo-themes></span></header>
+
+    <section>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-inline-meta">ACTIVE DESIGNATION: <strong id="designation">KESTREL-04</strong></div>
+        <button type="button" class="eva-btn" data-variant="primary" data-sfx="click"
+                commandfor="plug-config" command="show-modal" aria-haspopup="dialog">OPEN PLUG CONFIG</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Attribute triggers</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <button type="button" class="eva-btn" data-variant="secondary" data-eva-open="#plain-dialog">DATA-EVA-OPEN</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- dialogs stay inside the shell so they inherit the theme -->
+
+  <!-- closedby="any": Escape or a press on the backdrop closes it -->
+  <dialog id="plug-config" class="eva-dialog" closedby="any" aria-labelledby="plug-config-title" aria-describedby="plug-config-desc">
+    <form method="dialog" class="eva-dialog-inner">
+      <div class="eva-dialog-jp" aria-hidden="true">挿入管設定</div>
+      <h2 id="plug-config-title" class="eva-dialog-title">ENTRY PLUG CONFIGURATION</h2>
+      <p id="plug-config-desc" class="eva-dialog-desc">Update unit callsign and neural dampening offset before launch confirmation.</p>
+      <div class="eva-stack-sm" style="margin-bottom: 18px">
+        <label class="eva-field-label" for="dlg-unit">UNIT DESIGNATION</label>
+        <input id="dlg-unit" class="eva-input" value="KESTREL-04" autocomplete="off">
+      </div>
+      <div class="eva-dialog-actions">
+        <button type="button" class="eva-btn" data-variant="secondary" data-sfx="click"
+                commandfor="plug-config" command="close">CLOSE</button>
+        <button type="submit" class="eva-btn" data-variant="primary" data-sfx="confirm" value="commit">COMMIT</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="plain-dialog" class="eva-dialog" closedby="any" aria-labelledby="plain-dialog-title">
+    <div class="eva-dialog-inner">
+      <h2 id="plain-dialog-title" class="eva-dialog-title">TELEMETRY LINK</h2>
+      <p class="eva-dialog-desc">Opened with data-eva-open and closed with data-eva-close: no invoker commands involved.</p>
+      <div class="eva-dialog-actions">
+        <button type="button" class="eva-btn" data-variant="secondary" data-eva-close>CLOSE</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+<script type="module">
+import { playSfx } from "../js/core/sfx.js";
+// sound cues (silent until setSfxEnabled(true)): data-sfx="click" on anything pressable
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest?.("[data-sfx]")?.dataset.sfx;
+  if (kind) playSfx(kind);
+});
+
+const dialog = document.getElementById("plug-config");
+const input = document.getElementById("dlg-unit");
+const designation = document.getElementById("designation");
+// COMMIT submits the form, which closes the dialog with returnValue "commit"
+dialog.addEventListener("close", () => {
+  if (dialog.returnValue === "commit") designation.textContent = input.value;
+  else input.value = designation.textContent;
+  dialog.returnValue = "";
+});
+if (new URLSearchParams(location.search).has("open")) dialog.showModal();
+</script>
+</body>
+</html>

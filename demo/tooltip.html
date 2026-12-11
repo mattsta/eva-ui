@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooltip · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/tooltip.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Tooltip</h1><span data-demo-themes></span></header>
+
+    <section>
+      <div class="eva-wrap-row" style="padding-top: 48px">
+        <button type="button" class="eva-btn" data-variant="secondary" aria-describedby="tip-a10">A10 NERVE</button>
+        <div id="tip-a10" class="eva-tooltip" role="tooltip" popover="hint">Mesolimbic neural pathway linking pilot psyche to biomechanical core.</div>
+
+        <button type="button" class="eva-btn" data-variant="nominal" aria-describedby="tip-at">A.T. FIELD</button>
+        <div id="tip-at" class="eva-tooltip" role="tooltip" popover="hint">Absolute Terror Field — octagonal phase barrier neutralizing hostile force.</div>
+
+        <button type="button" class="eva-btn" data-variant="emergency" aria-describedby="tip-s2">S² ENGINE</button>
+        <div id="tip-s2" class="eva-tooltip" role="tooltip" popover="hint">Super Solenoid perpetual organ removing the 05:00 internal battery limit.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>From an attribute</h2>
+      <div class="eva-wrap-row">
+        <button type="button" class="eva-btn" data-variant="secondary" data-eva-tooltip="Built by the module from data-eva-tooltip." data-side="bottom">TEXT ONLY</button>
+        <button type="button" class="eva-btn" data-variant="secondary" data-eva-tooltip="No hover delay." data-eva-delay="0" data-side="right">NO DELAY</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { showTooltip } from "../js/components/tooltip.js";
+if (new URLSearchParams(location.search).has("open")) showTooltip(document.querySelector('[aria-describedby="tip-at"]'));
+</script>
+</body>
+</html>

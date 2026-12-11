@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popover · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/popover.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Popover</h1><span data-demo-themes></span></header>
+
+    <section>
+      <div class="eva-wrap-row" style="padding-bottom: 140px">
+        <button type="button" class="eva-btn" data-variant="secondary" data-sfx="click" popovertarget="sector-k4">INSPECT SECTOR K4-05 ▾</button>
+      </div>
+      <div id="sector-k4" popover class="eva-popover" role="dialog" aria-labelledby="sector-k4-title">
+        <div class="eva-pop-jp">胸部核隔壁</div>
+        <h3 id="sector-k4-title" class="eva-pop-title">K4-05 · STERNAL BIO-CORE</h3>
+        <p class="eva-pop-desc">Core containment integrity at 41%. Thermal load 138.4°C. Recommend immediate coolant flood.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sides</h2>
+      <div class="eva-wrap-row" style="padding: 40px 0">
+        <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-top">TOP</button>
+        <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-right">RIGHT</button>
+        <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-start">BOTTOM · START</button>
+      </div>
+      <div id="pop-top" popover class="eva-popover" data-side="top"><p class="eva-pop-desc">data-side="top"</p></div>
+      <div id="pop-right" popover class="eva-popover" data-side="right"><p class="eva-pop-desc">data-side="right"</p></div>
+      <div id="pop-start" popover class="eva-popover" data-align="start"><p class="eva-pop-desc">data-align="start"</p></div>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { playSfx } from "../js/core/sfx.js";
+// sound cues (silent until setSfxEnabled(true)): data-sfx="click" on anything pressable
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest?.("[data-sfx]")?.dataset.sfx;
+  if (kind) playSfx(kind);
+});
+
+if (new URLSearchParams(location.search).has("open")) {
+  const trigger = document.querySelector('[popovertarget="sector-k4"]');
+  document.getElementById("sector-k4").showPopover({ source: trigger });
+}
+</script>
+</body>
+</html>

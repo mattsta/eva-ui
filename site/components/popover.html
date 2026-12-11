@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popover · eva-ui</title>
+<meta name="description" content="An anchored floating panel on the native popover attribute, placed against its trigger on any side.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Anchored floating panel. An element with the native <code>popover</code> attribute and a class: opening, light dismiss, Escape and focus return are the browser's, and the stylesheet places it against its trigger.</p>
+
+  <eva-site-example>
+    <template>
+      <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-sector">INSPECT SECTOR K4-05 ▾</button>
+      <div id="pop-sector" popover class="eva-popover" role="dialog" aria-labelledby="pop-sector-title">
+        <div class="eva-pop-jp">胸部核隔壁</div>
+        <h2 id="pop-sector-title" class="eva-pop-title">K4-05 · STERNAL BIO-CORE</h2>
+        <p class="eva-pop-desc">Core containment integrity at 41%. Thermal load 138.4°C. Recommend immediate coolant flood.</p>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/popover.js">
+      The module registers no element and does nothing where CSS anchor positioning (<code>position-area</code>) is supported. In other browsers it places an opening popover next to the element that invoked it and follows it on scroll and resize; without it the popover would sit centred in the viewport there.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the panel an <code>id</code>, the <code>popover</code> attribute and the class <code>eva-popover</code>, and point a button at it with <code>popovertarget</code>. The button toggles it; a press outside or Escape closes it. Keep the panel inside the <code>.eva-shell</code> so it inherits the theme.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" popovertarget="k4">INSPECT ▾</button>
+
+        <div id="k4" popover class="eva-popover" role="dialog" aria-labelledby="k4-title">
+          <div class="eva-pop-jp">胸部核隔壁</div>
+          <h3 id="k4-title" class="eva-pop-title">K4-05</h3>
+          <p class="eva-pop-desc">Core containment integrity at 41%.</p>
+        </div>
+      </script>
+    </eva-site-code>
+    <p>From script, use the native methods. Pass the trigger as <code>source</code> so the panel is anchored to it.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const panel = document.getElementById("k4");
+        panel.showPopover({ source: document.querySelector('[popovertarget="k4"]') });
+        panel.hidePopover();
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Sides and alignment">
+      <p class="eva-example-desc"><code>data-side</code> picks the edge of the trigger the panel opens from, <code>data-align</code> which ends line up. A panel flips to the opposite side when it would not fit.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-left">LEFT</button>
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-top">TOP</button>
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-start">BOTTOM · START</button>
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-end">BOTTOM · END</button>
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-right">RIGHT</button>
+
+          <div id="pop-top" popover class="eva-popover" data-side="top"><p class="eva-pop-desc">data-side="top"</p></div>
+          <div id="pop-right" popover class="eva-popover" data-side="right"><p class="eva-pop-desc">data-side="right"</p></div>
+          <div id="pop-left" popover class="eva-popover" data-side="left"><p class="eva-pop-desc">data-side="left"</p></div>
+          <div id="pop-start" popover class="eva-popover" data-align="start"><p class="eva-pop-desc">data-align="start"</p></div>
+          <div id="pop-end" popover class="eva-popover" data-align="end"><p class="eva-pop-desc">data-align="end"</p></div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Side offset">
+      <p class="eva-example-desc">The gap between trigger and panel is the <code>--eva-side-offset</code> custom property, 8 px by default.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-flush">OFFSET 0</button>
+          <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-far">OFFSET 24</button>
+
+          <div id="pop-flush" popover class="eva-popover" style="--eva-side-offset: 0px"><p class="eva-pop-desc">--eva-side-offset: 0px</p></div>
+          <div id="pop-far" popover class="eva-popover" style="--eva-side-offset: 24px"><p class="eva-pop-desc">--eva-side-offset: 24px</p></div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="With controls" height="360" align="start">
+      <p class="eva-example-desc">A popover can hold a form. A button with <code>popovertargetaction="hide"</code> closes it, and <code>toggle</code> tells the page when it has opened or closed.</p>
+      <template>
+        <div class="eva-stack-md eva-center" style="margin-inline: auto">
+          <button type="button" class="eva-btn" data-variant="primary" popovertarget="pop-form">SET COOLANT TARGET ▾</button>
+          <div class="eva-inline-meta">TARGET: <strong id="pop-form-out">38.0°C</strong> · PANEL: <strong id="pop-form-state">closed</strong></div>
+
+          <div id="pop-form" popover class="eva-popover" role="dialog" aria-labelledby="pop-form-title" style="width: 260px">
+            <h3 id="pop-form-title" class="eva-pop-title">COOLANT TARGET</h3>
+            <div class="eva-stack-sm">
+              <div class="eva-ctrl-row">
+                <input type="range" class="eva-slider" id="pop-form-range" aria-label="Coolant target" min="20" max="60" step="0.5" value="38">
+              </div>
+              <button type="button" class="eva-btn" data-variant="secondary" popovertarget="pop-form" popovertargetaction="hide">DONE</button>
+            </div>
+          </div>
+        </div>
+
+        <script type="module">
+          const range = document.getElementById("pop-form-range");
+          range.addEventListener("input", () => {
+            document.getElementById("pop-form-out").textContent = `${range.valueAsNumber.toFixed(1)}°C`;
+          });
+          document.getElementById("pop-form").addEventListener("toggle", (event) => {
+            document.getElementById("pop-form-state").textContent = event.newState;
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Attributes on the panel.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-popover"</td><td>—</td><td>Required. The frame, the open and close transition and the placement.</td></tr>
+          <tr><td>popover</td><td>"auto" | "manual"</td><td>"auto"</td><td>Native, required. <code>auto</code> (or no value): a press outside or Escape closes it, and opening it closes other auto popovers. <code>manual</code>: it stays until it is closed.</td></tr>
+          <tr><td>id</td><td>string</td><td>—</td><td>What the trigger points at.</td></tr>
+          <tr><td>data-side</td><td>"top" | "bottom" | "left" | "right"</td><td>"bottom"</td><td>The side of the trigger the panel opens on. It flips when there is no room.</td></tr>
+          <tr><td>data-align</td><td>"start" | "center" | "end"</td><td>"center"</td><td>Alignment along that side: left, centre or right edges for top and bottom; top, middle or bottom edges for left and right.</td></tr>
+          <tr><td>--eva-side-offset</td><td>length</td><td>8px</td><td>Custom property: the gap between trigger and panel.</td></tr>
+          <tr><td>role</td><td>"dialog"</td><td>—</td><td>For a panel with a title or controls, with <code>aria-labelledby</code> pointing at the title.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Attributes on the trigger.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>popovertarget</td><td>id</td><td>—</td><td>Native, on a <code>&lt;button&gt;</code>: the panel it controls. The button becomes the panel's anchor, and the browser reports its expanded state.</td></tr>
+          <tr><td>popovertargetaction</td><td>"toggle" | "show" | "hide"</td><td>"toggle"</td><td>Native: what a press does.</td></tr>
+          <tr><td>commandfor, command</td><td>id, "toggle-popover" | "show-popover" | "hide-popover"</td><td>—</td><td>Native invoker commands, an alternative to <code>popovertarget</code>. <code>dialog.js</code> runs them in browsers that do not.</td></tr>
+          <tr><td>data-eva-open</td><td>selector</td><td>—</td><td>Needs <code>dialog.js</code>. On any element: a press shows the popover the selector points at, anchored to that element.</td></tr>
+          <tr><td>data-eva-close</td><td>selector | ""</td><td>""</td><td>Needs <code>dialog.js</code>. A press hides the nearest popover around the element, or the one the selector points at.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Classes for the content. All optional.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-pop-jp</td><td>div</td><td>A Japanese heading above the title.</td></tr>
+          <tr><td>eva-pop-title</td><td>h3</td><td>The title.</td></tr>
+          <tr><td>eva-pop-desc</td><td>p</td><td>Body text.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on the panel. Neither bubbles.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>beforetoggle</td><td>ToggleEvent: oldState, newState</td><td>Before the panel opens or closes. Cancelable while opening: <code>preventDefault()</code> keeps it shut.</td></tr>
+          <tr><td>toggle</td><td>ToggleEvent: oldState, newState</td><td>After it opened or closed. <code>newState</code> is <code>"open"</code> or <code>"closed"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Enter / Space</td><td>On the trigger: open or close the panel.</td></tr>
+          <tr><td>Tab</td><td>From the trigger into the open panel, through its controls, and on to whatever follows the trigger. Focus is not trapped.</td></tr>
+          <tr><td>Escape</td><td>Close an <code>auto</code> popover and return focus to the trigger.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/popover.js</code> places <code>.eva-popover</code> panels in browsers without anchor positioning. Its helpers are exported for placing other top-layer elements.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>supportsAnchorPositioning</td><td>boolean</td><td>True when the stylesheet can place popovers by itself. The module then installs no listener.</td></tr>
+          <tr><td>placePopover</td><td>(el, anchor, { side?, align?, offset? }?) =&gt; string</td><td>Place an element next to an anchor, in viewport coordinates, once. Options default to the element's <code>data-side</code>, <code>data-align</code> and <code>--eva-side-offset</code>. Flips to the opposite side when the preferred one does not fit, keeps the element in the viewport, and returns the side used.</td></tr>
+          <tr><td>followAnchor</td><td>(el, anchor, options?) =&gt; () =&gt; void</td><td>Place the element and keep it placed on scroll and resize. Call the returned function to stop.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The browser links trigger and panel: the button reports whether the panel is expanded, the panel follows the button in the tab order wherever it sits in the DOM, and focus returns to the button on Escape. A popover is not modal, so the page behind stays usable. Give a panel that has a title <code>role="dialog"</code> and <code>aria-labelledby</code>. For a short, non-interactive hint on hover or focus, use a <a href="tooltip.html">Tooltip</a>. The transition is dropped under reduced motion.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waveform · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/waveform.js"></script>
+<script type="module" src="demo.js"></script>
+<script type="module">
+import { signed } from "../js/lib/waveform.js";
+
+const wave = document.getElementById("hero");
+const phase = document.getElementById("hero-phase");
+const out = document.getElementById("hero-phase-out");
+document.getElementById("hero-controls").addEventListener("input", () => {
+  wave.phase = Number(phase.value);
+  out.value = signed(Number(phase.value));
+  wave.reference = document.getElementById("hero-reference").checked;
+  wave.axis = document.getElementById("hero-axis").checked;
+});
+
+// the tick formatter is a function, so it is set as a property
+document.getElementById("percent").tickFormat = (n) => `${n}%`;
+// ?only=<section id> keeps a single example on the page
+const only = new URLSearchParams(location.search).get("only");
+if (only) for (const section of document.querySelectorAll("main > section")) if (section.id !== only) section.remove();
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Waveform</h1><span data-demo-themes></span></header>
+
+    <section id="ex-hero">
+      <div class="eva-stack-md" style="width: 100%; max-width: 620px">
+        <div class="eva-harmonics-frame">
+          <eva-waveform id="hero" phase="14" aria-label="KESTREL-04 phase waveform"></eva-waveform>
+        </div>
+        <div class="eva-ctrl-row" id="hero-controls">
+          <span class="eva-ctrl-lbl">PHASE</span>
+          <input type="range" class="eva-slider" id="hero-phase" aria-label="Phase offset" min="-50" max="50" step="1" value="14" style="flex: 1 1 120px">
+          <output class="eva-ctrl-val" id="hero-phase-out">+14</output>
+          <label class="eva-toggle"><input type="checkbox" id="hero-reference">REFERENCE</label>
+          <label class="eva-toggle"><input type="checkbox" id="hero-axis" checked>AXIS</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="ex-bare">
+      <h2>Bare</h2>
+      <p>With no header and axis and grid off, the plot fills its parent.</p>
+      <div style="width: 100%; max-width: 520px">
+        <eva-waveform height="140" axis="false" grid="false"></eva-waveform>
+      </div>
+    </section>
+
+    <section id="ex-card">
+      <h2>Header, readout and legend</h2>
+      <p>A heading, subtitle, offset readout and legend turn the plot into a labelled card.</p>
+      <div style="width: 100%; max-width: 560px">
+        <eva-waveform phase="31" heading="KESTREL-04" subtitle="Phase alignment · out of tolerance"
+          readout='{"label":"OFFSET","unit":"°"}' legend></eva-waveform>
+      </div>
+    </section>
+
+    <section id="ex-colours">
+      <h2>Custom colours (theme tokens) and axis</h2>
+      <p>The reference traces take theme tokens through colors, and ticks sets the axis.</p>
+      <div style="width: 100%; max-width: 560px">
+        <eva-waveform id="percent" reference heading="Reference carrier" legend
+          ticks='{"min":0,"max":100,"step":25}'
+          colors='{"carrier":"var(--eva-border-soft)","reference":["var(--eva-accent)","var(--eva-ink)"]}'></eva-waveform>
+      </div>
+    </section>
+
+    <section id="ex-options">
+      <h2>Readout switch, custom legend, no rails</h2>
+      <p>A bare readout attribute shows the signed phase. Legend rows take a tone or an explicit colour. Half speed, two cycles, rails off.</p>
+      <div style="width: 100%; max-width: 560px">
+        <eva-waveform phase="-18" speed="0.5" cycles="2" amplitude="0.3" rails="false" heading="Coolant loop" readout
+          legend='[{"label":"PRIMARY","tone":"signal"},{"label":"RETURN","tone":"offset"},{"label":"LIMIT","color":"#5ee39b"}]'></eva-waveform>
+      </div>
+    </section>
+
+    <section id="ex-paused">
+      <h2>Paused, restyled from CSS</h2>
+      <p>A paused wave keeps its frame. The canvas colours here come from --wf-* custom properties in a style attribute.</p>
+      <div style="width: 100%; max-width: 520px">
+        <eva-waveform paused height="160" phase="8"
+          style="--wf-bg: #04100a; --wf-main-1: #2ac448; --wf-main-2: #5ee39b; --wf-main-3: #c8f5d8; --wf-offset: #1e8e62; --wf-back: rgba(42, 196, 72, 0.25); --wf-rail: #5ee39b; --wf-scale: #5ee39b; --wf-grid: rgba(94, 227, 155, 0.6)"></eva-waveform>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eva-ui entry-point check</title>
+<link rel="stylesheet" href="../css/eva.css">
+<script type="module">
+  import * as eva from "../js/eva.js";
+  const tags = ["eva-progress","eva-meter","eva-level-bars","eva-countdown","eva-countdown-digits","eva-area-chart","eva-bar-chart","eva-line-chart","eva-hex-field","eva-at-field-monitor","eva-waveform","eva-stat-tile","eva-status-plate","eva-phase-plot","eva-scope","eva-offset-strips","eva-sync-block","eva-connectors","eva-system-map","eva-alert-flash","eva-emergency-hex","eva-emergency","eva-tabs","eva-toggle-group"];
+  const missing = tags.filter((t) => !customElements.get(t));
+  document.querySelector("#out").textContent = missing.length ? "MISSING: " + missing.join(", ") : "ALL " + tags.length + " REGISTERED; exports: " + Object.keys(eva).join(", ");
+</script>
+</head>
+<body class="eva-page"><div class="eva-shell"><p id="out">loading</p></div></body>
+</html>

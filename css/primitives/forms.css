@@ -1,0 +1,523 @@
+/* eva-ui: form and static primitives on native HTML.
+   Derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+
+   base.css and themes.css style these classes for a DOM of buttons and spans
+   with ARIA and data attributes. The rules here give the same look to native
+   elements carrying the same classes:
+
+     <button class="eva-btn" data-variant="primary">
+     <input class="eva-input">  <textarea class="eva-textarea">  <select class="eva-input">
+     <input type="checkbox" class="eva-check-box">
+     <input type="radio" class="eva-radio-btn">
+     <input type="checkbox" role="switch" class="eva-switch">
+     <input type="range" class="eva-slider">
+     <label class="eva-seg-item"><input type="radio" name="..."> TEXT</label>
+     <label class="eva-toggle"><input type="checkbox"> TEXT</label>
+     <button class="eva-toggle" aria-pressed="true">  (inside <eva-toggle-group>)
+
+   Badge, alert, card and table are static markup and need nothing beyond the
+   shared box model below.
+
+   In selectors below, "themed" means the modern and mono themes. */
+
+/* ============================================================================
+   BOX MODEL
+   The geometry in base.css assumes border-box sizing and unstyled form
+   controls. Zero specificity, so any rule overrides it.
+   ============================================================================ */
+:where(
+  .eva-badge, .eva-btn, .eva-alert, .eva-card-grid, .eva-episode-card, .eva-monolith-card, .eva-chamber-card,
+  .eva-check-group, .eva-radio-group, .eva-check-row, .eva-radio-row, .eva-check-box, .eva-radio-btn,
+  .eva-field, .eva-input-group, .eva-input, .eva-textarea, .eva-input-clear, .eva-ctrl-row, .eva-slider,
+  .eva-switch-row, .eva-switch, .eva-seg, .eva-seg-item, .eva-toggle-group, .eva-toggle, .eva-table-wrap,
+  .eva-table
+) {
+  box-sizing: border-box;
+}
+:where(
+  .eva-alert, .eva-card-grid, .eva-check-group, .eva-radio-group, .eva-check-row, .eva-radio-row, .eva-field,
+  .eva-input-group, .eva-ctrl-row, .eva-switch-row, .eva-seg, .eva-toggle-group, .eva-table-wrap
+) :where(*, *::before, *::after),
+:where(.eva-check-box, .eva-radio-btn, .eva-switch, .eva-chamber-card)::before {
+  box-sizing: border-box;
+}
+:where(input, textarea, select, button):where(
+  .eva-btn, .eva-check-box, .eva-radio-btn, .eva-switch, .eva-slider, .eva-input, .eva-textarea,
+  .eva-input-clear, .eva-seg-item, .eva-toggle, .eva-chamber-card
+) {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* ============================================================================
+   BUTTON
+   ============================================================================ */
+a.eva-btn { text-decoration: none; }
+.eva-btn:is([aria-disabled="true"], [data-disabled]) { opacity: 0.36; cursor: not-allowed; }
+.eva-shell .eva-btn:is([aria-disabled="true"], [data-disabled]) { transform: none; filter: none; }
+
+/* ============================================================================
+   CARD
+   A chamber card that responds to a press is a <button>.
+   ============================================================================ */
+button.eva-chamber-card {
+  appearance: none;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+button.eva-chamber-card > * { display: block; }
+/* the notched clip-path would cut an outer focus ring off */
+.eva-shell .eva-chamber-card:focus-visible { outline-offset: -7px; outline-color: currentColor; }
+
+/* ============================================================================
+   INPUT, TEXTAREA, SELECT
+   ============================================================================ */
+:is(.eva-input, .eva-textarea)::placeholder {
+  color: color-mix(in oklab, currentColor 50%, transparent);
+  opacity: 1;
+}
+.eva-textarea { display: block; resize: vertical; }
+.eva-input-group .eva-input { flex: 1 1 auto; min-width: 0; }
+:is(.eva-input, .eva-textarea):disabled,
+.eva-input-group:has(.eva-input:disabled) { opacity: 0.36; cursor: not-allowed; }
+.eva-input-group .eva-input:disabled { opacity: 1; }
+/* the clear button shows only while there is text to clear (needs a
+   placeholder attribute on the input; without one it always shows) */
+.eva-input-group:has(.eva-input:is(:placeholder-shown, :disabled, :read-only)) .eva-input-clear { display: none; }
+
+select.eva-input {
+  appearance: none;
+  padding-right: 28px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--eva-accent) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--eva-accent) 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+select.eva-input option { background: var(--eva-surface); color: var(--eva-ink); }
+.eva-shell select:focus-visible { outline: 2px solid var(--eva-ink); outline-offset: 2px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-input {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fx-grey) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--fx-grey) 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-input option {
+  background: var(--fx-overlay);
+  color: var(--fx-white);
+}
+
+/* ============================================================================
+   CHECKBOX, RADIO
+   <label class="eva-check-row">
+     <input type="checkbox" class="eva-check-box">
+     <span class="eva-check-label">...</span><span class="eva-check-jp">...</span>
+   </label>
+   ============================================================================ */
+input:is(.eva-check-box, .eva-radio-btn) {
+  appearance: none;
+  flex: none;
+}
+/* upstream's mark is a "■" glyph that lands as a 4px square below centre;
+   drawn here so it does not depend on which font supplies the glyph */
+input.eva-check-box:checked:not(:indeterminate)::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  translate: 0 3px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input.eva-check-box:checked:not(:indeterminate)::before {
+  width: 5px;
+  height: 5px;
+  translate: 0 1px;
+}
+/* native inputs carry no role attribute, so the shell's press rules skip them */
+.eva-shell input:is(.eva-check-box, .eva-radio-btn, .eva-switch) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+input.eva-check-box:indeterminate::before {
+  content: "";
+  width: 8px;
+  height: 2px;
+  background: currentColor;
+}
+input.eva-radio-btn:checked::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--eva-accent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input.eva-radio-btn:checked::before {
+  background: var(--fx-yellow);
+}
+
+/* ============================================================================
+   SWITCH
+   <label class="eva-switch-row">
+     <span><span class="eva-check-label">...</span><span class="eva-check-jp">...</span></span>
+     <input type="checkbox" role="switch" class="eva-switch">
+   </label>
+   ============================================================================ */
+input.eva-switch {
+  appearance: none;
+  display: block;
+  flex: none;
+}
+input.eva-switch::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--eva-accent);
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+input.eva-switch:checked {
+  border-color: var(--eva-mint);
+  background: rgba(94, 227, 155, 0.22);
+}
+input.eva-switch:checked::before {
+  transform: translateX(21px);
+  background: var(--eva-mint);
+}
+/* a label may only hold phrasing content, so the text block is spans */
+.eva-switch-row > span:not([class]) { display: block; min-width: 0; }
+.eva-switch-row :is(.eva-check-label, .eva-check-jp) { display: block; }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input.eva-switch::before {
+  background: var(--fx-grey-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input.eva-switch:checked {
+  border-color: var(--fx-yellow);
+  background: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input.eva-switch:checked::before {
+  background: var(--fx-card);
+}
+
+/* check, radio, switch: disabled */
+:is(.eva-check-box, .eva-radio-btn, .eva-switch):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+:is(.eva-check-row, .eva-radio-row, .eva-switch-row):has(input:disabled) {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+:is(.eva-check-row, .eva-radio-row, .eva-switch-row):has(input:disabled) input { opacity: 1; }
+
+/* ============================================================================
+   SLIDER
+   <input type="range" class="eva-slider">
+   No script mirrors the value into a style. Chromium draws the run and the
+   tab from a view timeline on the thumb (see the end of this section). The
+   rules before that are for the other engines: the track is the range track
+   and the filled run is painted by the thumb (a border-image reaching left to
+   the edge of the input, which clips it); Firefox has a native progress part
+   and uses that instead.
+   ============================================================================ */
+input[type="range"].eva-slider {
+  --eva-slider-track-h: 5px;
+  --eva-slider-fill-h: 5px;
+  --eva-slider-thumb-w: 11px;
+  --eva-slider-thumb-h: 18px;
+  --eva-slider-thumb-y: 0px; /* vertical offset of the thumb from the track centre */
+  --eva-slider-track: var(--eva-border-soft);
+  --eva-slider-fill: var(--eva-accent);
+  appearance: none;
+  display: block;
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 80px;
+  height: calc(16px + var(--eva-slider-track-h));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+input[type="range"].eva-slider:disabled { opacity: 0.36; cursor: not-allowed; }
+
+@supports not selector(::-moz-range-thumb) {
+  input[type="range"].eva-slider {
+    overflow-x: clip;
+    overflow-y: visible;
+    /* the glow token is a box-shadow value; when it is "none" this
+       declaration is invalid and there is no glow, as intended */
+    filter: drop-shadow(var(--eva-glow));
+  }
+}
+input[type="range"].eva-slider::-webkit-slider-runnable-track {
+  height: var(--eva-slider-track-h);
+  border: 0;
+  background: var(--eva-slider-track);
+}
+input[type="range"].eva-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--eva-slider-thumb-w);
+  height: var(--eva-slider-thumb-h);
+  margin-top: calc((var(--eva-slider-track-h) - var(--eva-slider-thumb-h)) / 2 + var(--eva-slider-thumb-y));
+  border: 0;
+  border-radius: 0;
+  background: var(--eva-ink);
+  box-shadow: inset 0 0 0 2px var(--eva-accent);
+  border-image: linear-gradient(90deg, var(--eva-slider-fill) 50%, transparent 0) 0 1 / calc(50% - var(--eva-slider-fill-h) / 2) 100vw / 0 100vw;
+}
+input[type="range"].eva-slider::-moz-range-track {
+  height: var(--eva-slider-track-h);
+  border: 0;
+  background: var(--eva-slider-track);
+}
+input[type="range"].eva-slider::-moz-range-progress {
+  height: var(--eva-slider-fill-h);
+  background: var(--eva-slider-fill);
+  box-shadow: var(--eva-glow);
+}
+input[type="range"].eva-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--eva-slider-thumb-w);
+  height: var(--eva-slider-thumb-h);
+  border: 2px solid var(--eva-accent);
+  border-radius: 0;
+  background: var(--eva-ink);
+  translate: 0 var(--eva-slider-thumb-y);
+}
+
+/* themed: a hairline, a yellow run, a solid tab with a dark halo */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider {
+  --eva-slider-track-h: 1px;
+  --eva-slider-fill-h: 1px;
+  --eva-slider-thumb-w: 6px;
+  --eva-slider-track: var(--fx-yellow-dim);
+  --eva-slider-fill: var(--fx-yellow);
+  filter: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::-webkit-slider-thumb {
+  background: var(--fx-yellow);
+  box-shadow: none;
+  outline: 2px solid var(--fx-ink);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::-moz-range-progress {
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::-moz-range-thumb {
+  border: 0;
+  background: var(--fx-yellow);
+  box-shadow: 0 0 0 2px var(--fx-ink);
+}
+
+/* Where the thumb can drive a view timeline (Chromium), the input learns its
+   own position from it (--eva-slider-pos, 0 to 1) and draws upstream's parts
+   exactly: the run ends at the value, the tab hangs from the track's centre
+   line with its trailing edge on the value, and only the run glows. The
+   native thumb stays as a 1px probe inside the track, which is the scroll
+   container its timeline is measured against. */
+@property --eva-slider-pos {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes eva-slider-pos {
+  from { --eva-slider-pos: 1; }
+  to { --eva-slider-pos: 0; }
+}
+@supports (animation-timeline: view()) and (timeline-scope: --a) and (interpolate-size: allow-keywords) {
+  input[type="range"].eva-slider {
+    position: relative;
+    overflow: visible;
+    filter: none;
+    timeline-scope: --eva-slider-thumb;
+    animation: eva-slider-pos linear both;
+    animation-timeline: --eva-slider-thumb;
+    animation-range: contain 0% contain 100%;
+  }
+  input[type="range"].eva-slider::-webkit-slider-runnable-track {
+    overflow: hidden;
+  }
+  input[type="range"].eva-slider::-webkit-slider-thumb {
+    width: 1px;
+    height: var(--eva-slider-track-h);
+    margin-top: 0;
+    background: transparent;
+    box-shadow: none;
+    border-image: none;
+    view-timeline: --eva-slider-thumb inline;
+  }
+  input[type="range"].eva-slider::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - var(--eva-slider-fill-h) / 2);
+    width: calc(var(--eva-slider-pos) * 100%);
+    height: var(--eva-slider-fill-h);
+    background: var(--eva-slider-fill);
+    box-shadow: var(--eva-glow);
+    pointer-events: none;
+  }
+  input[type="range"].eva-slider::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    left: calc(var(--eva-slider-pos) * 100% - var(--eva-slider-thumb-w) / 2);
+    top: 50%;
+    width: var(--eva-slider-thumb-w);
+    height: var(--eva-slider-thumb-h);
+    translate: 0 -50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--eva-accent);
+    background: var(--eva-ink);
+    pointer-events: none;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::-webkit-slider-thumb {
+    background: transparent;
+    outline: none;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::before {
+    box-shadow: none;
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) input[type="range"].eva-slider::after {
+    border: 0;
+    background: var(--fx-yellow);
+    box-shadow: 0 0 0 2px var(--fx-ink);
+  }
+}
+
+/* a value readout beside a slider can be an <output> */
+output.eva-ctrl-val { display: block; }
+
+/* ============================================================================
+   SEGMENTED CONTROL
+   A native radio group, so arrow keys, form submission and the change event
+   come from the platform:
+     <div class="eva-seg" role="radiogroup" aria-label="...">
+       <label class="eva-seg-item" data-tone="mint"><input type="radio" name="x" value="a"> A</label>
+     </div>
+
+   TOGGLE as a label around a checkbox uses the same hidden-input pattern.
+   ============================================================================ */
+label:is(.eva-seg-item, .eva-toggle) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+label.eva-seg-item {
+  display: block;
+  text-align: center;
+  white-space: normal;
+}
+/* every item keeps its divider, the last included */
+.eva-seg > label.eva-seg-item:last-child {
+  border-right: 1px solid var(--eva-border-soft);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg > label.eva-seg-item:last-child {
+  border-right-color: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg > label.eva-seg-item:last-child:has(> input:checked) {
+  border-right-color: var(--fx-line-2);
+}
+:is(.eva-seg-item, .eva-toggle) > input:is([type="radio"], [type="checkbox"]) {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.eva-seg-item:has(> input:checked) { background: var(--eva-accent); color: var(--eva-accent-ink); }
+.eva-seg-item[data-tone="mint"]:has(> input:checked) { background: var(--eva-mint); color: #050a07; }
+.eva-seg-item[data-tone="alert"]:has(> input:checked) { background: var(--eva-alert); color: var(--eva-alert-lift); }
+
+.eva-shell :is(.eva-seg-item, .eva-toggle):has(> input:focus-visible) {
+  outline: 2px solid var(--eva-ink);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-seg-item, .eva-toggle):has(> input:focus-visible) {
+  outline: 1px solid var(--fx-yellow);
+}
+
+:is(.eva-seg-item, .eva-toggle):is(:disabled, [aria-disabled="true"], [data-disabled], :has(> input:disabled)) {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.eva-shell :is(.eva-seg-item, .eva-toggle):is([aria-disabled="true"], :has(> input:disabled)):active { scale: none; }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item:has(> input:checked) {
+  border-color: var(--fx-line-2);
+  background: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
+  color: var(--fx-white);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="mint"]:has(> input:checked) {
+  background: color-mix(in srgb, var(--fx-grey) 8%, transparent);
+  color: var(--fx-white);
+  box-shadow: inset 0 -1px 0 var(--fx-grey);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="alert"]:has(> input:checked) {
+  background: color-mix(in srgb, var(--fx-red-fill) 26%, transparent);
+  color: var(--fx-red);
+  box-shadow: inset 0 -1px 0 var(--fx-red);
+}
+
+/* ============================================================================
+   TOGGLE GROUP
+   <eva-toggle-group multiple aria-label="...">
+     <button class="eva-toggle" value="01" aria-pressed="true">01</button>
+   </eva-toggle-group>
+   ============================================================================ */
+eva-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.eva-toggle-group[data-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+.eva-toggle-group[data-disabled] .eva-toggle { opacity: 0.36; cursor: not-allowed; }
+.eva-shell .eva-toggle-group[data-disabled] .eva-toggle:active { scale: none; }
+
+.eva-toggle:has(> input:checked) {
+  border-color: var(--eva-mint);
+  background: var(--eva-mint);
+  color: #050a07;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-toggle:has(> input:checked) {
+  border-color: color-mix(in srgb, var(--fx-yellow) 38%, transparent);
+  background: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
+  color: var(--fx-yellow);
+}
+
+/* ============================================================================
+   TABLE
+   ============================================================================ */
+.eva-table { border-spacing: 0; }
+.eva-table caption {
+  padding: 9px 12px;
+  text-align: left;
+  font: 700 12px/1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--eva-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input.eva-switch::before { transition: none; }
+}
+
+/* row headers: a <th scope="row"> in the body reads as a cell, not a column head */
+.eva-table tbody th {
+  font: inherit;
+  color: inherit;
+  background: none;
+  text-align: start;
+}
+.eva-table tbody tr:last-child th {
+  border-bottom: 0;
+}

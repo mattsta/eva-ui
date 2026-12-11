@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Table</h1><span data-demo-themes></span></header>
+
+    <section style="max-width: 640px">
+      <h2>Sector telemetry</h2>
+      <div class="eva-table-wrap">
+        <table class="eva-table">
+          <thead>
+            <tr><th>CODE</th><th>SECTOR</th><th>TEMP</th><th>INT</th><th>STATUS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="eva-td-mono">K4-01</td><td>CRANIAL / A10 LINK</td><td class="eva-td-mono">46.2°C</td><td class="eva-td-mono">86%</td><td><span class="eva-badge" data-variant="mint">NOMINAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-03</td><td>PORT RESTRAINT PYLON</td><td class="eva-td-mono">118.4°C</td><td class="eva-td-mono">34%</td><td><span class="eva-badge" data-variant="emergency">CRITICAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-05</td><td>STERNAL BIO-CORE</td><td class="eva-td-mono">139.6°C</td><td class="eva-td-mono">41%</td><td><span class="eva-badge" data-variant="emergency">CRITICAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-06</td><td>THORACIC LCL DUCT</td><td class="eva-td-mono">74.1°C</td><td class="eva-td-mono">68%</td><td><span class="eva-badge" data-variant="amber">ALERT</span></td></tr>
+            <tr><td class="eva-td-mono">K4-08</td><td>PELVIC GIMBAL SERVO</td><td class="eva-td-mono">42.0°C</td><td class="eva-td-mono">90%</td><td><span class="eva-badge" data-variant="mint">NOMINAL</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

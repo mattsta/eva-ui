@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/toast.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Toast</h1><span data-demo-themes></span></header>
+
+    <section>
+      <div class="eva-stack-md" style="width: 100%; max-width: 500px">
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="nominal" data-telop="mint">NOMINAL TELOP</button>
+          <button type="button" class="eva-btn" data-variant="primary" data-telop="amber">WARNING TELOP</button>
+          <button type="button" class="eva-btn" data-variant="emergency" data-telop="emergency">EMERGENCY TELOP</button>
+        </div>
+        <!-- an in-flow stack: static markup, and the container the buttons above add to -->
+        <div id="stack" class="eva-toast-stack" aria-live="polite" style="min-height: 172px">
+          <div class="eva-toast" data-variant="amber">
+            <span class="eva-toast-jp">使徒識別</span>
+            <span class="eva-toast-msg">BLOOD TYPE CONFIRMED: PATTERN BLUE</span>
+            <button type="button" class="eva-toast-x" aria-label="Dismiss notification">×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Floating region</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <button type="button" class="eva-btn" data-variant="secondary" data-float="mint">showToast() · NOMINAL</button>
+        <button type="button" class="eva-btn" data-variant="secondary" data-float="emergency">showToast() · EMERGENCY</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Static variants</h2>
+      <div class="eva-toast-stack" style="max-width: 500px">
+        <div class="eva-toast" data-variant="mint" role="status"><span class="eva-toast-jp">冷却完了</span><span class="eva-toast-msg">COOLANT FLOOD COMPLETE (96%)</span></div>
+        <div class="eva-toast" data-variant="amber" role="status"><span class="eva-toast-jp">使徒接近</span><span class="eva-toast-msg">TARGET CLOSING · RANGE 280M</span></div>
+        <div class="eva-toast" data-variant="emergency" role="alert"><span class="eva-toast-jp">非常事態</span><span class="eva-toast-msg">SYNC EXCEEDS 400% · BERSERK</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { showToast } from "../js/components/toast.js";
+const TELOPS = {
+  mint: { jp: "冷却完了", message: "COOLANT FLOOD COMPLETE (96%)", variant: "mint" },
+  amber: { jp: "使徒接近", message: "TARGET CLOSING · RANGE 280M", variant: "amber" },
+  emergency: { jp: "非常事態", message: "SYNC EXCEEDS 400% · BERSERK", variant: "emergency" },
+};
+const stack = document.getElementById("stack");
+document.addEventListener("click", (e) => {
+  const inline = e.target.closest("[data-telop]");
+  // the in-flow stack keeps its telops until dismissed
+  if (inline) showToast({ ...TELOPS[inline.dataset.telop], container: stack, duration: 0, role: "status" });
+  const floating = e.target.closest("[data-float]");
+  if (floating) showToast(TELOPS[floating.dataset.float]);
+});
+if (new URLSearchParams(location.search).has("open")) {
+  showToast({ ...TELOPS.mint, duration: 0 });
+  showToast({ ...TELOPS.emergency, duration: 0 });
+}
+</script>
+</body>
+</html>

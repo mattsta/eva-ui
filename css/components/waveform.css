@@ -1,0 +1,160 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-waveform.css by tools/import-upstream-css.py. */
+
+/* EvaWaveform (components/evangelion/waveform.tsx). Bare, it is only the plot and
+   fills its parent. With a title, readout or legend it becomes a card. Chrome is
+   painted from --wf-* tokens; the canvas colours (--wf-bg, --wf-main-1 ...) are
+   read by the component and fall back to the theme's skin, so they are not set here. */
+
+.eva-wf {
+  --wf-card: #060405;
+  --wf-border: rgba(240, 135, 36, 0.5);
+  --wf-ink: #f4e8dc;
+  --wf-muted: rgba(244, 232, 220, 0.62);
+  --wf-accent: #f08724;
+  --wf-alert: #e31c18;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  color: var(--wf-ink);
+}
+.eva-wf-plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.eva-wf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- card chrome (only when a header or legend is shown) ---------- */
+.eva-wf[data-chrome] {
+  height: auto;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  background: var(--wf-card);
+  border: 1.5px solid var(--wf-border);
+}
+.eva-wf[data-chrome] > .eva-wf-plot {
+  flex: none;
+  height: 200px;
+}
+.eva-wf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eva-wf-titles {
+  min-width: 0;
+}
+.eva-wf-title {
+  font: 700 17px/1.1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.eva-wf-sub {
+  margin-top: 4px;
+  font: 500 12px/1.35 var(--eva-font-mono), monospace;
+  color: var(--wf-muted);
+}
+.eva-wf-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--wf-border);
+}
+.eva-wf-readout-lbl {
+  font: 600 10px/1 var(--eva-font-mono), monospace;
+  letter-spacing: 0.1em;
+  color: var(--wf-muted);
+}
+.eva-wf-readout-val {
+  font: 700 20px/1 var(--eva-font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--wf-accent);
+}
+.eva-wf-readout-val small {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--wf-muted);
+}
+.eva-wf[data-alert] .eva-wf-readout {
+  border-color: var(--wf-alert);
+}
+.eva-wf[data-alert] .eva-wf-readout-val {
+  color: var(--wf-alert);
+}
+.eva-wf-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font: 600 11px/1 var(--eva-font-mono), monospace;
+  letter-spacing: 0.06em;
+  color: var(--wf-muted);
+}
+.eva-wf-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.eva-wf-legend i {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+
+/* ---------- Modern: a quiet chart card ---------- */
+.eva-shell[data-theme="modern"] .eva-wf {
+  --wf-card: #18181b;
+  --wf-border: rgba(255, 255, 255, 0.1);
+  --wf-ink: #fafafa;
+  --wf-muted: #9f9fa9;
+  --wf-accent: #d5b465;
+  --wf-alert: #e0361c;
+}
+/* ---------- Mono: greys only; alert reads as weight, not hue ---------- */
+.eva-shell[data-theme="mono"] .eva-wf {
+  --wf-card: #171717;
+  --wf-border: rgba(255, 255, 255, 0.1);
+  --wf-ink: #ffffff;
+  --wf-muted: #9c9c9c;
+  --wf-accent: #f2f2f2;
+  --wf-alert: #ffffff;
+}
+.eva-shell[data-theme="mono"] .eva-wf[data-alert] .eva-wf-readout {
+  border-width: 2px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-wf[data-chrome] {
+  padding: 20px 24px 16px;
+  gap: 14px;
+  border-width: 1px;
+  border-radius: var(--fx-radius-card, 0);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-wf-title {
+  font: 600 18px/1.2 var(--eva-font-wide), sans-serif;
+  letter-spacing: 0.05em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-wf-sub {
+  font-family: var(--eva-font-wide), sans-serif;
+  letter-spacing: 0;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-wf-readout {
+  border-radius: max(0px, calc(var(--fx-radius-card, 0px) - 6px));
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-wf-legend i {
+  border-radius: 2px;
+}

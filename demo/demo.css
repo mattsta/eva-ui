@@ -1,0 +1,7 @@
+/* Demo page scaffolding only; not part of the library. */
+.demo { padding: 32px; display: grid; gap: 32px; max-width: 1100px; }
+.demo > section { display: grid; gap: 14px; }
+.demo > header h1, .demo > section > h2 { margin: 0; font: 700 14px/1.2 var(--eva-font-telop); letter-spacing: 0.12em; text-transform: uppercase; }
+.demo > header h1 { font-size: 22px; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.demo-themes { display: flex; gap: 8px; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/emergency.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Emergency</h1><span data-demo-themes></span></header>
+    <!-- ?open=1 raises the first takeover on load; ?open=evac the second; ?open=locked one that cannot be dismissed -->
+    <section>
+      <div class="demo-row" style="align-items: center">
+        <span class="eva-badge" id="state" data-variant="nominal">ALARM STATE: CLEAR</span>
+        <button class="eva-btn" type="button" data-variant="emergency" data-eva-emergency="#alarm">RAISE EMERGENCY</button>
+        <button class="eva-btn" type="button" data-variant="emergency" id="with-message">RAISE WITH MESSAGE</button>
+      </div>
+      <eva-emergency id="alarm" code="K4-ALM-0712"></eva-emergency>
+    </section>
+
+    <section>
+      <h2>Custom label, message and code</h2>
+      <div class="demo-row">
+        <button class="eva-btn" type="button" data-variant="emergency" data-eva-emergency="#evac">RAISE EVACUATION</button>
+      </div>
+      <eva-emergency id="evac" label="EVACUATE" code="K4-EVC-0031" from="left" pulse="breathe" ignite-ms="1600">
+        Cage pressure lost on deck 4. Clear the gantry and seal <strong>bulkhead 7</strong>.
+      </eva-emergency>
+    </section>
+
+    <section>
+      <h2>Not dismissible</h2>
+      <div class="demo-row">
+        <button class="eva-btn" type="button" data-eva-emergency="#locked">RAISE FOR 4 S</button>
+      </div>
+      <eva-emergency id="locked" label="LOCKDOWN" dismissible="false" pulse="steady" from="center" ignite-ms="800"
+        message="Escape does nothing here. The page clears this takeover itself."></eva-emergency>
+    </section>
+  </main>
+</div>
+<script type="module">
+  const alarm = document.getElementById("alarm");
+  const locked = document.getElementById("locked");
+  const state = document.getElementById("state");
+  document.getElementById("with-message").addEventListener("click", () => {
+    alarm.show({ message: "Cage pressure lost. Hold position and await the all-clear." });
+  });
+  document.addEventListener("eva-open-change", (e) => {
+    const up = document.querySelector("eva-emergency[open]");
+    state.textContent = `ALARM STATE: ${up ? "RAISED" : "CLEAR"}`;
+    state.dataset.variant = up ? "emergency" : "nominal";
+    if (e.target === alarm && !e.detail.open) alarm.message = null;
+    if (e.target === locked && e.detail.open) setTimeout(() => locked.close(), 4000);
+  });
+  const open = new URLSearchParams(location.search).get("open");
+  if (open) {
+    await customElements.whenDefined("eva-emergency");
+    (document.getElementById(open) ?? alarm).show();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/* Optional: loads the nine eva-ui faces from Google Fonts. Skip this file and
+   self-host if you do not want a third-party request. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Barlow+Condensed:wght@500;700&family=Courier+Prime:wght@400;700&family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=League+Gothic&family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&family=Shippori+Mincho+B1:wght@800&display=swap");

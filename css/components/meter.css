@@ -1,0 +1,151 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-meter.css by tools/import-upstream-css.py. */
+
+/* EVA-UI · TELEMETRY GAUGES
+   EvaProgress, EvaMeter and EvaLevelBars. They reuse the original classes
+   (.eva-progress, .eva-prog-*, .eva-life-*, .eva-safety-line) so the Original
+   theme reads exactly as before; this file only adds tones, sizes, the
+   optional box, ticks, segments and threshold marks. */
+
+/* ---- tones: one colour per tone, per theme --------------------------------- */
+.eva-mtr {
+  --mtr-mint: var(--eva-mint);
+  --mtr-amber: var(--eva-accent);
+  --mtr-red: var(--eva-alert);
+  --mtr-grey: var(--eva-muted);
+  --mtr-c: var(--mtr-mint);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr {
+  --mtr-mint: var(--fx-yellow);
+  --mtr-amber: color-mix(in srgb, var(--fx-yellow) 50%, var(--fx-red));
+  --mtr-red: var(--fx-red);
+  --mtr-grey: var(--fx-grey-mid);
+}
+/* mono: no hue, a luminance ramp (as the bar chart reads) */
+.eva-shell[data-theme="mono"] .eva-mtr {
+  --mtr-mint: #9c9c9c;
+  --mtr-amber: #c8c8c8;
+  --mtr-red: #ffffff;
+  --mtr-grey: #4a4a4a;
+}
+.eva-mtr[data-tone="amber"], .eva-mtr [data-tone="amber"] { --mtr-c: var(--mtr-amber); }
+.eva-mtr[data-tone="red"], .eva-mtr [data-tone="red"] { --mtr-c: var(--mtr-red); }
+.eva-mtr[data-tone="grey"], .eva-mtr [data-tone="grey"] { --mtr-c: var(--mtr-grey); }
+.eva-mtr[data-tone="mint"], .eva-mtr [data-tone="mint"] { --mtr-c: var(--mtr-mint); }
+
+.eva-mtr .eva-mtr-fill { background: var(--mtr-c); }
+.eva-mtr-val { margin-inline-start: auto; }
+
+/* ---- the optional framed box ----------------------------------------------- */
+.eva-mtr-box.eva-life-box { padding: 12px 14px 14px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-box.eva-life-box { padding: 16px 20px 18px; }
+
+/* ---- sizes ----------------------------------------------------------------- */
+.eva-mtr .eva-prog-track[data-size="sm"] { height: 6px; }
+.eva-mtr .eva-prog-track[data-size="lg"] { height: 18px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr .eva-prog-track[data-size="sm"] { height: 4px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr .eva-prog-track[data-size="sm"] .eva-prog-fill { height: 2px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr .eva-prog-track[data-size="lg"] { height: 10px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr .eva-prog-track[data-size="lg"] .eva-prog-fill { height: 8px; }
+
+/* ---- indeterminate progress: a short block that sweeps the track ----------- */
+.eva-mtr .eva-prog-track[data-indeterminate] { overflow: hidden; }
+.eva-mtr .eva-mtr-fill[data-indeterminate] {
+  width: 32%;
+  animation: eva-mtr-sweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes eva-mtr-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(320%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eva-mtr .eva-mtr-fill[data-indeterminate] {
+    width: 100%;
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* ---- meter: rail (track + threshold marks) and ticks ----------------------- */
+.eva-mtr-rail { position: relative; width: 100%; }
+.eva-mtr-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--eva-ink);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-mark { width: 1px; margin-inline-start: 0; background: var(--fx-white); opacity: 0.55; }
+
+.eva-mtr-ticks { position: relative; height: 5px; margin-top: -2px; }
+.eva-mtr-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--eva-border);
+}
+.eva-mtr-tick[data-major] { height: 140%; }
+.eva-mtr-tick:last-child { transform: translateX(-100%); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-tick { background: var(--fx-grey-mid); }
+
+/* ---- meter: segmented cells ------------------------------------------------ */
+.eva-mtr-cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  width: 100%;
+  height: 12px;
+}
+.eva-mtr-cells[data-size="sm"] { height: 6px; gap: 2px; }
+.eva-mtr-cells[data-size="lg"] { height: 18px; }
+.eva-mtr-cell { background: color-mix(in srgb, var(--mtr-c) 12%, var(--eva-bg)); }
+.eva-mtr-cell[data-lit] { background: var(--mtr-c); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-cells { height: 8px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-cells[data-size="sm"] { height: 4px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-cells[data-size="lg"] { height: 14px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-cell {
+  border: 1px solid var(--fx-grey-dim);
+  background: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-cell[data-lit] {
+  border-color: var(--mtr-c);
+  background: color-mix(in srgb, var(--mtr-c) 45%, transparent);
+}
+
+/* ---- level bars ------------------------------------------------------------ */
+.eva-mtr-lb { display: flex; flex-direction: column; width: 100%; }
+.eva-mtr-lb > .eva-life-head { gap: 12px; }
+.eva-mtr-lb-plot {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.eva-mtr-lb-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+  margin-top: 6px;
+  text-align: center;
+}
+.eva-mtr-lb .eva-safety-line {
+  top: auto;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+/* an explicit tone beats the default lit colour, in every theme */
+.eva-shell .eva-mtr-lb .eva-life-segs .eva-life-seg[data-lit="true"][data-tone] {
+  background: var(--mtr-c);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mtr-lb .eva-life-segs .eva-life-seg[data-lit="true"][data-tone] {
+  border-color: var(--mtr-c);
+  background: color-mix(in srgb, var(--mtr-c) 42%, transparent);
+}
+.eva-mtr-lb .eva-life-lbl[data-tone] { color: var(--mtr-c); }

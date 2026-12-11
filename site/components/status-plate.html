@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Plate · eva-ui</title>
+<meta name="description" content="eva-status-plate: a state badge whose colour follows its tone and which announces changes politely.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A state badge: an outlined plate whose colour follows its tone, filled on alert. It announces changes politely, so it can sit in a header and say what the system is doing.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-wrap-row">
+          <eva-status-plate live="false"></eva-status-plate>
+          <eva-status-plate tone="ok" live="false"></eva-status-plate>
+          <eva-status-plate tone="warn" live="false"></eva-status-plate>
+          <eva-status-plate tone="alert" live="false"></eva-status-plate>
+        </div>
+
+        <div class="eva-wrap-row">
+          <div class="eva-seg" role="radiogroup" aria-label="Plate tone" id="sp-demo-tone">
+            <label class="eva-seg-item"><input type="radio" name="sp-demo-tone" value="neutral">NEUTRAL</label>
+            <label class="eva-seg-item"><input type="radio" name="sp-demo-tone" value="ok" checked>OK</label>
+            <label class="eva-seg-item"><input type="radio" name="sp-demo-tone" value="warn">WARN</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="sp-demo-tone" value="alert">ALERT</label>
+          </div>
+          <eva-status-plate id="sp-demo" tone="ok" label="IN STEP"></eva-status-plate>
+        </div>
+      </div>
+
+      <script type="module">
+        const plate = document.getElementById("sp-demo");
+        const WORDS = { neutral: "HOLDING", ok: "IN STEP", warn: "DRIFTING", alert: "OUT OF STEP" };
+
+        // this plate is live: a screen reader announces each new word
+        document.getElementById("sp-demo-tone").addEventListener("change", (event) => {
+          plate.tone = event.target.value;
+          plate.label = WORDS[event.target.value];
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/sync.css" js="components/status-plate.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with a <code>tone</code>. Without a <code>label</code> it shows a word for the tone: STANDBY, NOMINAL, WARNING or ALERT. By default the plate is a live region, so a change of text is announced; add <code>live="false"</code> to a plate that never changes, such as one in a legend.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-status-plate tone="warn" label="LAGGING"></eva-status-plate>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const plate = document.querySelector("eva-status-plate");
+        plate.tone = "alert";
+        plate.label = "REPLICA BEHIND";   // announced, because the plate is live
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare: tone only">
+      <p class="eva-example-desc">A plate with just a tone shows its default wording; <code>live="false"</code> keeps it still.</p>
+      <template>
+        <eva-status-plate tone="ok" live="false"></eva-status-plate>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="With secondary text">
+      <p class="eva-example-desc"><code>label</code> and <code>label-jp</code> add the main and secondary wording to a plate.</p>
+      <template>
+        <eva-status-plate tone="alert" label="REPLICA BEHIND" label-jp="遅延" live="false"></eva-status-plate>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Secondary text only">
+      <p class="eva-example-desc"><code>label=""</code> hides the main text, leaving the secondary text or, with neither, an empty plate that still carries the tone.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <eva-status-plate tone="warn" label="" label-jp="警告" live="false"></eva-status-plate>
+          <eva-status-plate tone="ok" label="" label-jp="正常" live="false"></eva-status-plate>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>tone</td><td>"neutral" | "ok" | "warn" | "alert"</td><td>"neutral"</td><td>Colour; alert fills the plate. Mirrored in <code>data-tone</code>.</td></tr>
+          <tr><td>label</td><td>string | null</td><td>"STANDBY" / "NOMINAL" / "WARNING" / "ALERT"</td><td>Main text; defaults to a word for the tone. <code>label=""</code> hides it.</td></tr>
+          <tr><td>label-jp<small>labelJp</small></td><td>string | null</td><td>null</td><td>Secondary text after the label, in the accent face.</td></tr>
+          <tr><td>live</td><td>boolean</td><td>true</td><td><code>role="status"</code> and <code>aria-live="polite"</code>, so a change is announced. <code>live="false"</code>, or the property set to <code>false</code>, for a static badge.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Any other attribute (<code>id</code>, <code>class</code>, <code>style</code>, ARIA) stays on the host as written.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A plate only displays.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>A live plate has <code>role="status"</code> and <code>aria-live="polite"</code>: when its text changes, a screen reader reads the new text once it is idle.</li>
+      <li>The plate's content is replaced only when the text actually changes, so re-rendering with the same wording is not announced again. A change of tone alone is not announced either: change the wording with it.</li>
+      <li>Use <code>live="false"</code> for plates that are part of static content. Several live regions changing at once talk over each other.</li>
+      <li>The tone is colour only, and Mono draws it in greys; the word carries the meaning.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/status-plate.js</code> registers <code>&lt;eva-status-plate&gt;</code> and exports two names.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaStatusPlate</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+          <tr><td>STATUS_PLATE_LABELS</td><td>{ neutral, ok, warn, alert }</td><td>The word shown for each tone when no label is given: STANDBY, NOMINAL, WARNING, ALERT.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

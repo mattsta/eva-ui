@@ -1,0 +1,617 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+
+   LOGIC FLOW (js/components/flow.js). Opt-in: link this file next to eva.css.
+   The show's program-logic screen: phosphor mint vectors on black with a soft
+   CRT bloom, a bold typewriter slab, and the red takeover.
+
+   1 original · 2 frame, viewport and chrome · 3 FUI (colour + mono, --fx-*
+   only) · 4 intrusion motion. */
+
+@layer eva {
+
+/* ============================================================================
+   1 · ORIGINAL
+   ============================================================================ */
+.eva-flow {
+  --eva-flow-mint: #93eeb1;
+  --eva-flow-mint-ink: #8eeab0;
+  --eva-flow-mint-line: #86e3a8;
+  --eva-flow-mint-glow: rgba(110, 255, 170, 0.6);
+  --eva-flow-red: #e23a2b;
+  --eva-flow-red-ink: #e0473a;
+  --eva-flow-red-line: #c9352a;
+  --eva-flow-red-glow: rgba(255, 60, 40, 0.5);
+  --eva-flow-face: var(--eva-font-type), "Courier New", Courier, monospace;
+
+  position: relative;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 80% 70% at 45% 45%, rgba(40, 90, 60, 0.07), transparent 70%),
+    #010302;
+  color: var(--eva-flow-mint-ink);
+  font-family: var(--eva-flow-face);
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+/* widths in the graph are border-box: a listing's width includes its frame */
+.eva-flow *,
+.eva-flow *::before,
+.eva-flow *::after {
+  box-sizing: border-box;
+}
+/* CRT: a vignette over the whole tube, never interactive */
+.eva-flow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 70%, rgba(0, 0, 0, 0.3));
+}
+
+/* ---- stack ------------------------------------------------------------- */
+.eva-flow-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.eva-flow-body {
+  position: relative;
+}
+/* analogue softness: the phosphor never draws a perfectly hard edge */
+.eva-flow .eva-flow-viewport { filter: blur(0.35px); }
+.eva-flow-gutter,
+.eva-flow-column {
+  position: absolute;
+  top: -2px;
+  bottom: calc(var(--eva-flow-gap) - 2px);
+  border: 1.5px solid var(--eva-flow-mint-line);
+  box-shadow: 0 0 4px var(--eva-flow-mint-glow), inset 0 0 3px rgba(110, 255, 170, 0.18);
+}
+.eva-flow-gutter {
+  left: 0;
+  width: var(--eva-flow-gutter);
+}
+.eva-flow-column {
+  left: calc(var(--eva-flow-gutter) - 1.5px);
+  width: calc(var(--eva-flow-cellw) + 4.5px);
+}
+.eva-flow-tag {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: calc(var(--eva-flow-pitch) - 2px);
+  display: flex;
+  align-items: center;
+  padding-left: 3px;
+  border: 1.25px solid var(--eva-flow-mint-line);
+  border-left-width: 3px;
+  font: 700 9px/1 var(--eva-flow-face);
+  letter-spacing: -0.02em;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 3px var(--eva-flow-mint-glow);
+  box-shadow: 0 0 3px var(--eva-flow-mint-glow);
+}
+.eva-flow-tag::after {
+  /* the short rule the tags hang from */
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-top: 1px solid var(--eva-flow-mint-line);
+}
+
+.eva-flow-rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.eva-flow-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: var(--eva-flow-pitch);
+}
+.eva-flow-row-gutter {
+  flex: none;
+  width: calc(var(--eva-flow-gutter) + 1.5px);
+}
+.eva-flow-cell {
+  flex: none;
+  width: var(--eva-flow-cellw);
+  height: calc(var(--eva-flow-pitch) - var(--eva-flow-gap));
+  background: var(--eva-flow-mint);
+  box-shadow: 0 0 5px var(--eva-flow-mint-glow);
+}
+.eva-flow-row[data-state="breach"] .eva-flow-cell {
+  background: var(--eva-flow-red);
+  box-shadow: 0 0 6px var(--eva-flow-red-glow);
+}
+.eva-flow-label,
+.eva-flow-label-anchor {
+  position: relative;
+  margin-left: 8px;
+  height: calc(var(--eva-flow-pitch) - var(--eva-flow-gap));
+  display: inline-flex;
+  align-items: center;
+  white-space: pre;
+  font: 700 9.5px/1 var(--eva-flow-face);
+  letter-spacing: -0.03em;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 3px var(--eva-flow-mint-glow);
+}
+.eva-flow-label-anchor {
+  position: absolute;
+  left: calc(var(--eva-flow-gutter) + var(--eva-flow-cellw) - 6.5px);
+  width: 0;
+}
+.eva-flow-stack[data-size="lg"] .eva-flow-label { font-size: 10px; }
+
+.eva-flow-name {
+  align-self: stretch;
+  padding-left: calc(var(--eva-flow-gutter) * 0.5);
+  margin: 10px 0 0;
+  text-align: center;
+  width: calc(var(--eva-flow-gutter) + var(--eva-flow-cellw) + 40px);
+  font: 700 22px/1 var(--eva-flow-face);
+  letter-spacing: -0.04em;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 5px var(--eva-flow-mint-glow);
+  white-space: nowrap;
+}
+.eva-flow-stack > .eva-flow-name:first-child {
+  margin: 0 0 8px;
+  padding-left: calc(var(--eva-flow-gutter) + 10px);
+}
+
+.eva-flow-banner {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+.eva-flow-banner-word {
+  display: flex;
+  flex-direction: column;
+  font: 700 76px/0.98 var(--eva-flow-face);
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 8px var(--eva-flow-mint-glow);
+}
+.eva-flow-banner-sub {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  font: 700 11px/1.35 var(--eva-flow-face);
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 3px var(--eva-flow-mint-glow);
+}
+
+/* ---- listing ------------------------------------------------------------ */
+.eva-flow-listing {
+  position: relative;
+}
+.eva-flow-listing-title {
+  margin: 0 0 10px calc(var(--eva-flow-side) + 18px);
+  font: 700 22px/1 var(--eva-flow-face);
+  letter-spacing: -0.04em;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 5px var(--eva-flow-mint-glow);
+}
+.eva-flow-listing-main {
+  display: flex;
+  align-items: flex-start;
+}
+.eva-flow-listing-side {
+  position: relative;
+  flex: none;
+  margin-top: 4px;
+}
+.eva-flow-section {
+  position: absolute;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 700 8.5px/var(--eva-flow-line) var(--eva-flow-face);
+  letter-spacing: -0.03em;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 3px var(--eva-flow-mint-glow);
+  white-space: pre;
+}
+.eva-flow-section-label {
+  align-self: stretch;
+  text-align: left;
+  padding-left: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.25px;
+}
+.eva-flow-section-row { padding-right: 4px; }
+
+.eva-flow-listing-box {
+  position: relative;
+  flex: none;
+  padding: 4px 8px 6px;
+  border: 1.5px solid var(--eva-flow-mint-line);
+  box-shadow: 0 0 5px var(--eva-flow-mint-glow), inset 0 0 4px rgba(110, 255, 170, 0.15);
+  overflow: hidden;
+}
+.eva-flow-line {
+  height: var(--eva-flow-line);
+  font: 700 7.5px/var(--eva-flow-line) var(--eva-flow-face);
+  letter-spacing: -0.04em;
+  white-space: pre;
+  color: var(--eva-flow-mint-ink);
+  text-shadow: 0 0 2px var(--eva-flow-mint-glow);
+  opacity: 0.92;
+}
+.eva-flow-port {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: var(--eva-flow-line);
+  margin-top: 4px;
+}
+
+.eva-flow-listing[data-state="breach"] :is(.eva-flow-listing-box, .eva-flow-line) {
+  border-color: var(--eva-flow-red-line);
+  color: var(--eva-flow-red-ink);
+}
+.eva-flow-listing[data-state="breach"] .eva-flow-listing-box {
+  box-shadow: 0 0 6px var(--eva-flow-red-glow), inset 0 0 4px rgba(255, 60, 40, 0.18);
+}
+.eva-flow-listing[data-state="breach"] .eva-flow-line {
+  text-shadow: 0 0 2px var(--eva-flow-red-glow);
+}
+
+/* ---- edges --------------------------------------------------------------- */
+.eva-flow .eva-flow-edge {
+  fill: none;
+  stroke: var(--eva-flow-mint-line);
+  stroke-width: 1.4;
+  stroke-linecap: square;
+  filter: drop-shadow(0 0 1.5px var(--eva-flow-mint-glow));
+}
+.eva-flow .eva-flow-edge[data-weight="2"] { stroke-width: 2.4; }
+.eva-flow .eva-flow-edge[data-weight="3"] { stroke-width: 3.6; }
+.eva-flow .eva-flow-edge[data-state="breach"] {
+  stroke: var(--eva-flow-red-line);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 2px var(--eva-flow-red-glow));
+}
+.eva-flow .eva-flow-edge[data-state="breach"][data-weight="2"] { stroke-width: 5; }
+.eva-flow .eva-flow-edge[data-state="breach"][data-weight="3"] { stroke-width: 6.5; }
+
+/* ============================================================================
+   2 · FRAME, VIEWPORT AND CHROME
+   The pane fills the frame and takes the pointer; the viewport inside it is
+   moved with one transform (translate + scale); edges are one SVG under the
+   absolutely placed nodes.
+   ============================================================================ */
+.eva-flow {
+  color-scheme: dark;
+}
+.eva-flow-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.eva-flow[data-interactive] .eva-flow-pane {
+  cursor: grab;
+  touch-action: none;
+}
+.eva-flow[data-interactive] .eva-flow-pane[data-dragging],
+.eva-flow[data-interactive] .eva-flow-pane[data-dragging] * {
+  cursor: grabbing;
+}
+.eva-flow-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.eva-flow-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.eva-flow-link { pointer-events: visibleStroke; }
+.eva-flow[data-interactive] .eva-flow-link { cursor: pointer; }
+.eva-flow-edge-hit { fill: none; }
+.eva-flow-nodes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.eva-flow-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: all;
+  cursor: default;
+}
+.eva-flow[data-interactive] .eva-flow-node { cursor: grab; }
+/* a selected node is drawn over its neighbours */
+.eva-flow-node.selected { z-index: 1000; }
+.eva-flow[data-interactive] .eva-flow-cell[role="switch"] { cursor: pointer; }
+
+/* selection: a quiet theme-coloured bracket, no default ring */
+.eva-flow .eva-flow-node.selected :is(.eva-flow-column, .eva-flow-listing-box) {
+  outline: 1px dashed var(--eva-flow-mint-line);
+  outline-offset: 4px;
+}
+.eva-flow .eva-flow-node:focus-visible { outline: none; }
+.eva-flow .eva-flow-node:focus-visible :is(.eva-flow-column, .eva-flow-listing-box) {
+  outline: 1px solid var(--eva-flow-mint-line);
+  outline-offset: 4px;
+}
+.eva-flow .eva-flow-link.selected .eva-flow-edge { stroke-dasharray: 5 3; }
+
+/* controls: the page's small square buttons */
+.eva-flow .eva-flow-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 7;
+  margin: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eva-flow .eva-flow-controls[hidden] { display: none; }
+.eva-flow .eva-flow-control {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 5px;
+  border: 1.5px solid var(--eva-flow-mint-line);
+  border-radius: 0;
+  background: #010302;
+  color: var(--eva-flow-mint-ink);
+  box-shadow: 0 0 4px var(--eva-flow-mint-glow);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.eva-flow .eva-flow-control svg {
+  width: 100%;
+  max-width: 11px;
+  max-height: 11px;
+  fill: currentColor;
+}
+.eva-flow .eva-flow-control:disabled { pointer-events: none; }
+.eva-flow .eva-flow-control:disabled svg { fill-opacity: 0.4; }
+@media (hover: hover) and (pointer: fine) {
+  .eva-flow .eva-flow-control:hover {
+    background: var(--eva-flow-mint);
+    color: #010302;
+  }
+}
+.eva-flow .eva-flow-control:active { transform: scale(0.94); }
+
+/* the docs frame around the demo */
+.eva-flow-demo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eva-flow-demo .eva-flow { border: 2px solid var(--eva-border-soft); }
+.eva-flow-demo-meta {
+  margin-left: auto;
+  font: 400 11px/1 var(--eva-font-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--eva-muted);
+}
+.eva-flow-demo-meta[data-hot] { color: var(--eva-alert); }
+
+/* ============================================================================
+   3 · FUI (Fleming colour and mono). Same markup, same geometry; only --fx-*.
+   Cells become hairline slots with a faint fill; healthy is grey, breach is
+   red with a yellow tick; edges are hairlines; type is small, wide, tracked.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow {
+  --eva-flow-face: var(--eva-font-wide), "Archivo", sans-serif;
+  background: var(--fx-plate);
+  color: var(--fx-grey);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow::after { display: none; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow :is(.eva-flow-gutter, .eva-flow-column, .eva-flow-listing-box) {
+  border-width: 1px;
+  border-color: var(--fx-line-2);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-tag {
+  border: 0;
+  border-left: 1px solid var(--fx-grey-mid);
+  box-shadow: none;
+  text-shadow: none;
+  color: var(--fx-grey-mid);
+  font: 600 6.5px/1 var(--eva-flow-face);
+  letter-spacing: 0.03em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-tag::after { border-top-color: var(--fx-line-2); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-cell {
+  background: var(--fx-off);
+  box-shadow: inset 0 0 0 1px var(--fx-grey-dim);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-row[data-state="breach"] .eva-flow-cell {
+  background: var(--fx-red-fill);
+  box-shadow: inset 0 0 0 1px var(--fx-red), inset 3px 0 0 var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow :is(.eva-flow-label, .eva-flow-section, .eva-flow-line, .eva-flow-banner-sub) {
+  font-family: var(--eva-flow-face);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  color: var(--fx-grey-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-label { font-size: 6.5px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-section { font-size: 6px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-line { font-size: 5.5px; color: var(--fx-grey-dim); opacity: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-row[data-state="breach"] .eva-flow-label { color: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow :is(.eva-flow-name, .eva-flow-listing-title, .eva-flow-banner-word) {
+  font-family: var(--eva-flow-face);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: none;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow :is(.eva-flow-name, .eva-flow-listing-title) { font-size: 10px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-banner-word { font-weight: 300; color: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-stack[data-hot="all"] .eva-flow-name { color: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-listing[data-state="breach"] .eva-flow-listing-box { border-color: var(--fx-frame-mid); box-shadow: none; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-listing[data-state="breach"] .eva-flow-line { color: var(--fx-red-fill); text-shadow: none; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-listing[data-state="breach"] .eva-flow-listing-title { color: var(--fx-red); }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-edge {
+  stroke: var(--fx-grey-mid);
+  stroke-width: 0.8;
+  filter: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-edge[data-weight="2"] { stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-edge[data-weight="3"] { stroke-width: 1.3; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-edge[data-state="breach"] { stroke: var(--fx-red); stroke-width: 1.2; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-edge[data-state="breach"][data-weight="3"] { stroke-width: 1.8; }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-node.selected :is(.eva-flow-column, .eva-flow-listing-box),
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-node:focus-visible :is(.eva-flow-column, .eva-flow-listing-box) {
+  outline-color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-control {
+  border: 1px solid var(--fx-line-2);
+  border-radius: var(--fx-radius);
+  background: var(--fx-card-2);
+  color: var(--fx-grey);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-control:hover {
+    background: var(--fx-grey-dim);
+    color: var(--fx-white);
+  }
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow-demo .eva-flow {
+  border: 0;
+  border-radius: var(--fx-radius);
+}
+
+/* ============================================================================
+   4 · INTRUSION MOTION. Linear or stepped, nothing eases; all of it is off
+   under reduced motion. A fallen cell strikes white for a frame; its node's
+   frame flashes once; packets race down the links from each fallen cell; the
+   listing falls line by line under a scan line and rolls new lines in.
+   ============================================================================ */
+.eva-flow {
+  --eva-flow-strike: #ffffff;
+  --eva-flow-scan: 10ms; /* per listing line */
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow { --eva-flow-strike: var(--fx-white); }
+
+.eva-flow-row[data-state="breach"] .eva-flow-cell {
+  animation: eva-flow-strike 50ms steps(1, end);
+}
+@keyframes eva-flow-strike {
+  0%, 100% { background: var(--eva-flow-strike); box-shadow: 0 0 10px var(--eva-flow-strike); }
+}
+.eva-flow-stack:not([data-hot="none"]) .eva-flow-column,
+.eva-flow-listing[data-state="breach"] .eva-flow-listing-box {
+  animation: eva-flow-frame-hit 100ms steps(1, end);
+}
+@keyframes eva-flow-frame-hit {
+  0%, 100% { border-color: var(--eva-flow-strike); box-shadow: 0 0 14px var(--eva-flow-strike); }
+}
+
+.eva-flow .eva-flow-packet {
+  stroke: var(--eva-flow-strike);
+  stroke-width: 3;
+  stroke-dasharray: 0.14 1.2;
+  stroke-dashoffset: 0.14;
+  filter: drop-shadow(0 0 3px var(--eva-flow-red-glow));
+  opacity: 0;
+  pointer-events: none;
+  animation: eva-flow-packet var(--eva-flow-travel, 200ms) linear;
+}
+.eva-flow .eva-flow-packet[data-weight="3"] { stroke-width: 5; }
+.eva-flow .eva-flow-packet[data-dir="rev"] { animation-name: eva-flow-packet-rev; }
+@keyframes eva-flow-packet {
+  from { opacity: 1; stroke-dashoffset: 0.14; }
+  to { opacity: 1; stroke-dashoffset: -1; }
+}
+@keyframes eva-flow-packet-rev {
+  from { opacity: 1; stroke-dashoffset: -1; }
+  to { opacity: 1; stroke-dashoffset: 0.14; }
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-packet { stroke-width: 2; filter: none; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-packet[data-weight="3"] { stroke-width: 3; }
+
+.eva-flow-lines {
+  position: relative;
+  overflow: hidden;
+}
+.eva-flow-lines::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 0;
+  height: 2px;
+  background: var(--eva-flow-strike);
+  box-shadow: 0 0 6px var(--eva-flow-strike);
+  opacity: 0;
+  pointer-events: none;
+}
+.eva-flow-listing[data-state="breach"] .eva-flow-lines::after {
+  animation: eva-flow-scan calc(var(--eva-flow-count) * var(--eva-flow-scan)) linear;
+}
+@keyframes eva-flow-scan {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(calc(var(--eva-flow-count) * var(--eva-flow-line))); }
+}
+.eva-flow-listing[data-state="breach"] .eva-flow-lines-roll {
+  animation: eva-flow-roll calc(var(--eva-flow-count) * var(--eva-flow-scan)) steps(12, end) both;
+}
+@keyframes eva-flow-roll {
+  to { transform: translateY(calc(-12 * var(--eva-flow-line))); }
+}
+.eva-flow-listing[data-state="breach"] .eva-flow-line {
+  animation: eva-flow-line-fall 1ms steps(1, end) calc(var(--l) * var(--eva-flow-scan)) both;
+}
+@keyframes eva-flow-line-fall {
+  from { color: var(--eva-flow-mint-ink); text-shadow: 0 0 2px var(--eva-flow-mint-glow); }
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-flow .eva-flow-listing[data-state="breach"] .eva-flow-line { animation-name: eva-flow-line-fall-fui; }
+@keyframes eva-flow-line-fall-fui {
+  from { color: var(--fx-grey-dim); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eva-flow-row[data-state="breach"] .eva-flow-cell,
+  .eva-flow-stack:not([data-hot="none"]) .eva-flow-column,
+  .eva-flow-listing[data-state="breach"] :is(.eva-flow-listing-box, .eva-flow-lines-roll, .eva-flow-line),
+  .eva-flow-listing[data-state="breach"] .eva-flow-lines::after,
+  .eva-flow .eva-flow-packet {
+    animation: none;
+  }
+}
+
+} /* @layer eva */

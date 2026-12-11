@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress · eva-ui</title>
+<meta name="description" content="eva-progress: a determinate or indeterminate progress bar in four tones and three sizes.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">How far a task has come: an upload, a migration, a build. Determinate or indeterminate, in four tones. Label, value and box are all optional.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 480px">
+        <eva-progress id="pg-demo" label="UPLOAD" value="62" show-value box></eva-progress>
+
+        <div class="eva-ctrl-row">
+          <input type="range" class="eva-slider" id="pg-demo-value" aria-label="Progress value" min="0" max="100" value="62">
+          <output class="eva-ctrl-val" id="pg-demo-out" for="pg-demo-value">62</output>
+        </div>
+
+        <div class="eva-wrap-row">
+          <div class="eva-seg" role="radiogroup" aria-label="Tone" id="pg-demo-tone">
+            <label class="eva-seg-item"><input type="radio" name="pg-demo-tone" value="mint" checked>MINT</label>
+            <label class="eva-seg-item"><input type="radio" name="pg-demo-tone" value="amber">AMBER</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="pg-demo-tone" value="red">RED</label>
+            <label class="eva-seg-item"><input type="radio" name="pg-demo-tone" value="grey">GREY</label>
+          </div>
+          <label class="eva-toggle"><input type="checkbox" id="pg-demo-label" checked>LABEL</label>
+          <label class="eva-toggle"><input type="checkbox" id="pg-demo-show" checked>VALUE</label>
+          <label class="eva-toggle"><input type="checkbox" id="pg-demo-box" checked>BOX</label>
+          <label class="eva-toggle"><input type="checkbox" id="pg-demo-busy">INDETERMINATE</label>
+        </div>
+      </div>
+
+      <script type="module">
+        const bar = document.getElementById("pg-demo");
+        const slider = document.getElementById("pg-demo-value");
+        const out = document.getElementById("pg-demo-out");
+
+        slider.addEventListener("input", () => {
+          bar.value = slider.valueAsNumber;
+          out.value = slider.value;
+        });
+        document.getElementById("pg-demo-tone").addEventListener("change", (event) => {
+          bar.tone = event.target.value;
+        });
+        document.getElementById("pg-demo-label").addEventListener("change", (event) => {
+          bar.label = event.target.checked ? "UPLOAD" : "";
+        });
+        document.getElementById("pg-demo-show").addEventListener("change", (event) => {
+          bar.showValue = event.target.checked;
+        });
+        document.getElementById("pg-demo-box").addEventListener("change", (event) => {
+          bar.box = event.target.checked;
+        });
+        document.getElementById("pg-demo-busy").addEventListener("change", (event) => {
+          bar.indeterminate = event.target.checked;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/meter.css" js="components/progress.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with a <code>value</code>. It renders its own track and fill, takes <code>role="progressbar"</code>, and keeps <code>aria-valuenow</code> and <code>aria-valuetext</code> in step. Change an attribute or the matching property and it updates.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-progress label="UPLOAD" value="62" show-value></eva-progress>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const bar = document.querySelector("eva-progress");
+        bar.value = 80;          // same as bar.setAttribute("value", "80")
+        bar.indeterminate = true;
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare">
+      <p class="eva-example-desc">A determinate progress bar needs only a value and an accessible name.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-progress aria-label="Upload" value="40"></eva-progress>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Indeterminate, small">
+      <p class="eva-example-desc"><code>indeterminate</code> sweeps a bar of unknown length, and the <code>sm</code> size shrinks it. Leaving <code>value</code> out does the same.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-progress label="SYNCING" size="sm" indeterminate></eva-progress>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Tones">
+      <p class="eva-example-desc">Four fill colours. Mono maps them to greys, so do not let the tone alone carry the meaning.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 360px">
+          <eva-progress label="MINT" value="72" show-value tone="mint"></eva-progress>
+          <eva-progress label="AMBER" value="58" show-value tone="amber"></eva-progress>
+          <eva-progress label="RED" value="91" show-value tone="red"></eva-progress>
+          <eva-progress label="GREY" value="34" show-value tone="grey"></eva-progress>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Custom readout">
+      <p class="eva-example-desc"><code>formatValue</code> rewrites the readout, here as a count of files out of 12. It is a function, so it is set as a property.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-progress id="pg-files" label="FILES" value="3" max="12" show-value tone="amber"></eva-progress>
+        </div>
+
+        <script type="module">
+          document.getElementById("pg-files").formatValue = (value, { max }) => `${value} OF ${max}`;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Fully dressed">
+      <p class="eva-example-desc">A label, a readout, a large size and the frame box together.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-progress label="KESTREL-04 // UPLOAD" value="78" show-value size="lg" box></eva-progress>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>value</td><td>number | null</td><td>null</td><td>How far the task has come. Without it the bar is indeterminate.</td></tr>
+          <tr><td>min</td><td>number</td><td>0</td><td>Start of the scale.</td></tr>
+          <tr><td>max</td><td>number</td><td>100</td><td>End of the scale.</td></tr>
+          <tr><td>label</td><td>string</td><td>""</td><td>Text above the bar, left. It is also the accessible name. Omit it and nothing is reserved for it.</td></tr>
+          <tr><td>show-value<small>showValue</small></td><td>boolean</td><td>false</td><td>Show the formatted value above the bar, right.</td></tr>
+          <tr><td>tone</td><td>"mint" | "amber" | "red" | "grey"</td><td>"mint"</td><td>Fill colour. Mono maps tones to greys.</td></tr>
+          <tr><td>size</td><td>"sm" | "md" | "lg"</td><td>"md"</td><td>Track thickness.</td></tr>
+          <tr><td>indeterminate</td><td>boolean</td><td>false</td><td>Sweep an unknown-length bar, whatever <code>value</code> says. Static under reduced motion.</td></tr>
+          <tr><td>box</td><td>boolean</td><td>false</td><td>Draw the framed box around it.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>"Progress"</td><td>Accessible name when there is no <code>label</code>.</td></tr>
+          <tr><td><small>formatValue</small></td><td>(value, { min, max, percent }) =&gt; string | Node</td><td>—</td><td>Property only. Replaces the default <code>62%</code> readout. A string result is also what screen readers hear.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A progress bar only displays; whatever drives it knows the value already.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/progress.js</code> registers <code>&lt;eva-progress&gt;</code> and exports two names.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaProgress</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+          <tr><td>percentOf</td><td>(value, min, max) =&gt; number</td><td>Where a value sits on a scale, 0 to 100, clamped.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

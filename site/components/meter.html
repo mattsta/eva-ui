@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter · eva-ui</title>
+<meta name="description" content="eva-meter: a scalar reading in a known range, coloured by low, high and optimum the way an HTML meter is.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A scalar reading in a known range, like load, disk or battery. <code>low</code> / <code>high</code> / <code>optimum</code> colour it the way an HTML meter does; ticks and segments are optional.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 480px">
+        <eva-meter id="mtr-demo" label="CPU LOAD" value="64" low="60" high="85" optimum="20" show-value ticks box></eva-meter>
+
+        <div class="eva-ctrl-row">
+          <input type="range" class="eva-slider" id="mtr-demo-value" aria-label="Meter value" min="0" max="100" value="64">
+          <output class="eva-ctrl-val" id="mtr-demo-out" for="mtr-demo-value">64</output>
+        </div>
+
+        <div class="eva-wrap-row">
+          <label class="eva-toggle"><input type="checkbox" id="mtr-demo-label" checked>LABEL</label>
+          <label class="eva-toggle"><input type="checkbox" id="mtr-demo-ticks" checked>TICKS</label>
+          <label class="eva-toggle"><input type="checkbox" id="mtr-demo-segments">SEGMENTS</label>
+          <label class="eva-toggle"><input type="checkbox" id="mtr-demo-box" checked>BOX</label>
+        </div>
+      </div>
+
+      <script type="module">
+        const meter = document.getElementById("mtr-demo");
+        const slider = document.getElementById("mtr-demo-value");
+        const out = document.getElementById("mtr-demo-out");
+
+        slider.addEventListener("input", () => {
+          meter.value = slider.valueAsNumber;
+          out.value = slider.value;
+        });
+        document.getElementById("mtr-demo-label").addEventListener("change", (event) => {
+          meter.label = event.target.checked ? "CPU LOAD" : "";
+          meter.showValue = event.target.checked;
+        });
+        document.getElementById("mtr-demo-ticks").addEventListener("change", (event) => {
+          meter.ticks = event.target.checked ? "" : null;
+        });
+        document.getElementById("mtr-demo-segments").addEventListener("change", (event) => {
+          meter.segments = event.target.checked ? 20 : null;
+        });
+        document.getElementById("mtr-demo-box").addEventListener("change", (event) => {
+          meter.box = event.target.checked;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/meter.css" js="components/meter.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with a <code>value</code>. It takes <code>role="meter"</code> and keeps <code>aria-valuenow</code> and <code>aria-valuetext</code> in step. <code>low</code> and <code>high</code> split the range into three regions and <code>optimum</code> says which one is good: the fill is mint in that region, amber in the next and red in the far one. Use a meter for a reading that goes up and down; for a task that advances, use <a href="progress.html">Progress</a>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-meter label="CPU LOAD" value="64" low="60" high="85" optimum="20" show-value></eva-meter>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const meter = document.querySelector("eva-meter");
+        meter.value = 91;   // same as meter.setAttribute("value", "91")
+        meter.level;        // "critical"
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare">
+      <p class="eva-example-desc">A meter with a value and an accessible name. Without <code>low</code>, <code>high</code> or <code>optimum</code> the whole range is the optimum region, so the fill is mint.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-meter aria-label="Battery" value="48"></eva-meter>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Segmented, high is good">
+      <p class="eva-example-desc"><code>segments</code> draws cells, and <code>optimum</code> above <code>high</code> makes a low reading read as bad: 28 sits between the bounds, so it is amber.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-meter label="BATTERY" value="28" low="20" high="50" optimum="90" segments="16" show-value></eva-meter>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Units and ticks">
+      <p class="eva-example-desc"><code>formatValue</code> prints units, <code>ticks="8"</code> adds marks at eight intervals, and <code>tone</code> fixes the colour. <code>formatValue</code> is a function, so it is set as a property.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-meter id="mtr-disk" label="DISK" value="412" max="512" tone="grey" ticks="8" show-value></eva-meter>
+        </div>
+
+        <script type="module">
+          document.getElementById("mtr-disk").formatValue = (value, { max }) => `${value} / ${max} GB`;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Fully dressed">
+      <p class="eva-example-desc">Low, high and optimum set the regions, with a label, ticks, a large size and the box. At 91 the reading is past <code>high</code>, in the region farthest from the optimum, so it is red.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-meter label="KESTREL-04 // CPU LOAD" value="91" low="60" high="85" optimum="20" show-value ticks size="lg" box></eva-meter>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Sizes, cells and marks off">
+      <p class="eva-example-desc">The three sizes apply to bars and cells alike. The small notches on the track mark <code>low</code> and <code>high</code>; <code>marks="false"</code> on the second meter removes them.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 360px">
+          <eva-meter aria-label="Small" value="30" low="60" high="85" optimum="20" size="sm"></eva-meter>
+          <eva-meter aria-label="Small cells" value="70" low="60" high="85" optimum="20" segments="12" size="sm" marks="false"></eva-meter>
+          <eva-meter aria-label="Large cells" value="95" low="60" high="85" optimum="20" segments="10" size="lg"></eva-meter>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>value</td><td>number</td><td>0</td><td>The reading. The fill is clamped to <code>min</code>..<code>max</code>.</td></tr>
+          <tr><td>min</td><td>number</td><td>0</td><td>Start of the scale.</td></tr>
+          <tr><td>max</td><td>number</td><td>100</td><td>End of the scale.</td></tr>
+          <tr><td>low</td><td>number | null</td><td>null</td><td>Upper bound of the low region. Without it the low region is empty.</td></tr>
+          <tr><td>high</td><td>number | null</td><td>null</td><td>Lower bound of the high region. Without it the high region is empty.</td></tr>
+          <tr><td>optimum</td><td>number | null</td><td>(min + max) / 2</td><td>Preferred value. Its region reads mint, the next amber, the far one red (HTML meter rules).</td></tr>
+          <tr><td>label</td><td>string</td><td>""</td><td>Text above the bar, left. It is also the accessible name. Omit it and nothing is reserved for it.</td></tr>
+          <tr><td>show-value<small>showValue</small></td><td>boolean</td><td>false</td><td>Show the formatted value above the bar, right.</td></tr>
+          <tr><td>ticks</td><td>boolean | number</td><td>off</td><td>Tick marks under the gauge: the bare attribute for 10 intervals, or the interval count. The first, last and middle marks are longer. From script, set <code>""</code> for 10, a number, or <code>null</code> for none.</td></tr>
+          <tr><td>segments</td><td>number | null</td><td>null</td><td>Draw as this many cells instead of a continuous bar.</td></tr>
+          <tr><td>tone</td><td>"mint" | "amber" | "red" | "grey"</td><td>from the level</td><td>Fixed colour, overriding <code>low</code> / <code>high</code> / <code>optimum</code>. Mono maps tones to greys.</td></tr>
+          <tr><td>marks</td><td>"true" | "false"</td><td>on when low or high is given</td><td>Mark <code>low</code> and <code>high</code> on the track. A bound on or outside the range draws nothing.</td></tr>
+          <tr><td>size</td><td>"sm" | "md" | "lg"</td><td>"md"</td><td>Track thickness.</td></tr>
+          <tr><td>box</td><td>boolean</td><td>false</td><td>Draw the framed box around it.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>"Meter"</td><td>Accessible name when there is no <code>label</code>.</td></tr>
+          <tr><td><small>formatValue</small></td><td>(value, { min, max, percent }) =&gt; string | Node</td><td>—</td><td>Property only. Replaces the default <code>62%</code> readout. A string result is also what screen readers hear.</td></tr>
+          <tr><td><small>level</small></td><td>"optimum" | "suboptimal" | "critical"</td><td>—</td><td>Read-only property. Where the value falls against <code>low</code> / <code>high</code> / <code>optimum</code>. Mirrored in <code>data-level</code>; the tone drawn is in <code>data-tone</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A meter only displays; whatever drives it knows the value already.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The host has <code>role="meter"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> and an <code>aria-valuetext</code> that matches the readout, whether or not the readout is shown.</li>
+      <li>It is named by its <code>label</code>, else by your <code>aria-label</code>, else "Meter".</li>
+      <li>The level is carried by colour alone, and Mono draws every tone in grey. When the level matters, say it in the label or in <code>formatValue</code>.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/meter.js</code> registers <code>&lt;eva-meter&gt;</code> and exports two names. The maths behind it is in <code>js/lib/gauges.js</code>, usable without a DOM.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaMeter</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+          <tr><td>meterLevel</td><td>(value, { min, max, low, high, optimum }) =&gt; "optimum" | "suboptimal" | "critical"</td><td>The HTML <code>&lt;meter&gt;</code> region algorithm: where a value falls.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">js/lib/gauges.js</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>meterLevel</td><td>function</td><td>As above.</td></tr>
+            <tr><td>LEVEL_TONE</td><td>{ optimum, suboptimal, critical }</td><td>Tone drawn for each level when no fixed tone is set: mint, amber, red.</td></tr>
+            <tr><td>meterFraction</td><td>(n, min = 0, max = 100) =&gt; number</td><td>Where <code>n</code> sits between <code>min</code> and <code>max</code>, 0 to 1.</td></tr>
+            <tr><td>meterTickCount</td><td>(ticks) =&gt; number</td><td>Interval count for the <code>ticks</code> input: <code>true</code> or an empty attribute means 10, a number means that many, anything else none.</td></tr>
+            <tr><td>meterTicks</td><td>(count) =&gt; { at, major }[]</td><td>Tick marks for <code>count</code> intervals, with the first, last and exact middle flagged major.</td></tr>
+            <tr><td>meterMarks</td><td>({ min, max, low, high, marks }) =&gt; string[]</td><td>Positions of the low and high marks, as CSS percentages.</td></tr>
+            <tr><td>meterCells</td><td>(value, { min, max, segments }) =&gt; { cells, lit }</td><td>Cell counts for a segmented meter. <code>cells</code> is 0 for a continuous bar.</td></tr>
+            <tr><td>clamp</td><td>(n, lo, hi) =&gt; number</td><td>Clamp <code>n</code> to <code>lo</code>..<code>hi</code>.</td></tr>
+            <tr><td>percentText</td><td>(fraction) =&gt; string</td><td>A CSS percentage with three decimals.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

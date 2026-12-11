@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connectors · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/connectors.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Connectors</h1><span data-demo-themes></span></header>
+    <!-- ?auto=1 starts autoplay on the first wall; ?sweep=1 plays its sweep on load -->
+    <section>
+      <div class="demo-row" style="align-items: center">
+        <span role="group" aria-label="Alert level" class="demo-row" style="gap: 8px">
+          <button class="eva-btn" type="button" data-level="standby" aria-pressed="false">ALL SEATED</button>
+          <button class="eva-btn" type="button" data-level="contact" aria-pressed="false">CONTACT</button>
+          <button class="eva-btn" type="button" data-level="critical" aria-pressed="true">CRITICAL</button>
+          <button class="eva-btn" type="button" data-level="berserk" aria-pressed="false">SEVERED</button>
+        </span>
+        <span class="eva-inline-meta">SEATED <strong id="count"></strong></span>
+        <button class="eva-btn" type="button" data-variant="nominal" id="autoplay" aria-pressed="false">AUTOPLAY</button>
+        <button class="eva-btn" type="button" data-variant="nominal" id="replay">REPLAY SWEEP</button>
+      </div>
+      <eva-connectors id="wall"></eva-connectors>
+    </section>
+
+    <section>
+      <h2>No border lines</h2>
+      <eva-connectors border-line="false" absolute-lines="false"></eva-connectors>
+    </section>
+
+    <section>
+      <h2>Absolute lines only</h2>
+      <eva-connectors traces="false" labels="codes"></eva-connectors>
+    </section>
+
+    <section>
+      <h2>No text</h2>
+      <eva-connectors labels="none" traces="false" border-line="false" absolute-lines="false" interactive="false"></eva-connectors>
+    </section>
+
+    <section>
+      <h2>Coupling</h2>
+      <div class="demo-row" style="align-items: center">
+        <button class="eva-btn" type="button" id="seat-all">SEAT ALL</button>
+        <button class="eva-btn" type="button" id="sever-all">SEVER ALL</button>
+        <span class="eva-inline-meta">SEATED <strong id="coupling-count"></strong></span>
+      </div>
+      <eva-connectors id="coupling" variant="coupling"></eva-connectors>
+    </section>
+
+    <section>
+      <h2>Coupling on autoplay</h2>
+      <eva-connectors id="coupling-auto" variant="coupling" interactive="false"></eva-connectors>
+    </section>
+  </main>
+</div>
+<script type="module">
+  import { CONNECTORS_TOTAL, connectorsAutoplay, connectorsPreset } from "../js/components/connectors.js";
+
+  const params = new URLSearchParams(location.search);
+  const wall = document.getElementById("wall");
+  const count = document.getElementById("count");
+  const autoBtn = document.getElementById("autoplay");
+  let level = "critical";
+  let auto = null;
+
+  const show = (el, out) => (out.textContent = `${el.seated.length}/${CONNECTORS_TOTAL}`);
+  const setLevel = (next) => {
+    level = next;
+    for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(b.dataset.level === level));
+    if (auto) auto.target = connectorsPreset(level);
+    else wall.value = connectorsPreset(level);
+    show(wall, count);
+  };
+  const setAuto = (on) => {
+    autoBtn.setAttribute("aria-pressed", String(on));
+    if (on) {
+      auto = connectorsAutoplay(wall, connectorsPreset(level), { onValue: () => show(wall, count) });
+    } else if (auto) {
+      auto.stop();
+      auto = null;
+      wall.value = connectorsPreset(level);
+      show(wall, count);
+    }
+  };
+  for (const b of document.querySelectorAll("[data-level]")) b.addEventListener("click", () => setLevel(b.dataset.level));
+  autoBtn.addEventListener("click", () => setAuto(!auto));
+  document.getElementById("replay").addEventListener("click", () => wall.sweep());
+  wall.addEventListener("eva-value-change", () => queueMicrotask(() => show(wall, count)));
+
+  const coupling = document.getElementById("coupling");
+  const couplingCount = document.getElementById("coupling-count");
+  document.getElementById("seat-all").addEventListener("click", () => {
+    coupling.value = connectorsPreset("standby");
+    show(coupling, couplingCount);
+  });
+  document.getElementById("sever-all").addEventListener("click", () => {
+    coupling.value = [];
+    show(coupling, couplingCount);
+  });
+  coupling.addEventListener("eva-value-change", () => queueMicrotask(() => show(coupling, couplingCount)));
+
+  connectorsAutoplay(document.getElementById("coupling-auto"));
+
+  show(wall, count);
+  show(coupling, couplingCount);
+  if (params.get("level")) setLevel(params.get("level"));
+  if (params.get("auto")) setAuto(true);
+  if (params.get("sweep")) wall.sweep();
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toggle Group · eva-ui</title>
+<meta name="description" content="eva-toggle-group: pressed and unpressed buttons sharing one value, multiple or single.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Multi-select toggle buttons. A set of pressed and unpressed buttons that share one value: several at once, or one at a time. The buttons are your own markup.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-sm eva-center">
+        <eva-toggle-group multiple aria-label="Active cortical nerve channels" id="tg-demo">
+          <button class="eva-toggle" value="01" aria-pressed="true">01 AMYGDALA</button>
+          <button class="eva-toggle" value="02" aria-pressed="true">02 HIPPOCAMPUS</button>
+          <button class="eva-toggle" value="03">03 PARIETAL</button>
+          <button class="eva-toggle" value="04">04 MOTOR</button>
+          <button class="eva-toggle" value="05" aria-pressed="true">05 A10 SYNAPSE</button>
+        </eva-toggle-group>
+        <div class="eva-inline-meta">ACTIVE CHANNELS: <strong id="tg-demo-out">01 · 02 · 05</strong></div>
+      </div>
+
+      <script type="module">
+        const out = document.getElementById("tg-demo-out");
+        document.getElementById("tg-demo").addEventListener("eva-change", (event) => {
+          out.textContent = event.detail.value.join(" · ") || "NONE";
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css" js="components/toggle-group.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put <code>.eva-toggle</code> buttons inside the element. Each button's <code>value</code> is what it contributes to the group's value, and <code>aria-pressed</code> on it is its state: write <code>aria-pressed="true"</code> on the ones that start pressed. With <code>multiple</code> any number can be pressed; without it, pressing one releases the other.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-toggle-group multiple aria-label="Active channels">
+          <button class="eva-toggle" value="01" aria-pressed="true">01 AMYGDALA</button>
+          <button class="eva-toggle" value="02">02 HIPPOCAMPUS</button>
+        </eva-toggle-group>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const group = document.querySelector("eva-toggle-group");
+
+        group.addEventListener("eva-change", (event) => {
+          console.log(event.detail.value);   // ["01", "02"], in document order
+        });
+
+        group.value;              // ["01"]
+        group.value = ["02"];     // set it; no event fires
+        group.toggle("01");       // press as the user would: emits eva-change
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Single, one always pressed">
+      <p class="eva-example-desc">Without <code>multiple</code> the group holds one value. <code>deselectable="false"</code> stops the pressed toggle from being released, so there is always a choice. The <code>value</code> attribute sets the initial state instead of <code>aria-pressed</code> in the markup.</p>
+      <template>
+        <eva-toggle-group deselectable="false" value="lock" aria-label="Restraint mode">
+          <button class="eva-toggle" value="lock">LOCK</button>
+          <button class="eva-toggle" value="release">RELEASE</button>
+          <button class="eva-toggle" value="purge">PURGE</button>
+        </eva-toggle-group>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled toggle and disabled group">
+      <p class="eva-example-desc">A toggle with <code>aria-disabled="true"</code> stays reachable with the arrow keys but ignores presses; one with <code>disabled</code> is skipped. <code>disabled</code> on the group dims every toggle and refuses every press.</p>
+      <template>
+        <div class="eva-stack-md eva-center">
+          <eva-toggle-group multiple aria-label="Partly sealed">
+            <button class="eva-toggle" value="a" aria-pressed="true">OPEN</button>
+            <button class="eva-toggle" value="b" aria-disabled="true">SEALED (ARIA-DISABLED)</button>
+            <button class="eva-toggle" value="c" disabled>SEALED (DISABLED)</button>
+          </eva-toggle-group>
+          <eva-toggle-group multiple disabled value="a" aria-label="Sealed">
+            <button class="eva-toggle" value="a">PRESSED</button>
+            <button class="eva-toggle" value="b">UNPRESSED</button>
+          </eva-toggle-group>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Vertical">
+      <p class="eva-example-desc"><code>orientation="vertical"</code> stacks the toggles at the group's width and moves between them with the Up and Down arrows.</p>
+      <template>
+        <div style="width: 100%; max-width: 200px">
+          <eva-toggle-group orientation="vertical" value="pen" aria-label="Tool">
+            <button class="eva-toggle" value="pen">PEN</button>
+            <button class="eva-toggle" value="probe">PROBE</button>
+            <button class="eva-toggle" value="knife">PROG. KNIFE</button>
+          </eva-toggle-group>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Without script: checkboxes">
+      <p class="eva-example-desc">The classes alone on labels around native checkboxes give the same look with no module: the state is the checkbox's, each toggle is its own tab stop, and the values submit with a form.</p>
+      <template>
+        <div class="eva-toggle-group" role="group" aria-label="Channels (checkboxes)">
+          <label class="eva-toggle"><input type="checkbox" name="ch" value="01" checked>01 AMYGDALA</label>
+          <label class="eva-toggle"><input type="checkbox" name="ch" value="02">02 HIPPOCAMPUS</label>
+          <label class="eva-toggle"><input type="checkbox" name="ch" value="03" disabled>03 PARIETAL</label>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute of <code>&lt;eva-toggle-group&gt;</code> has a property of the same name.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>multiple</td><td>boolean</td><td>false</td><td>Allow multiple active toggles. Without it, pressing one releases the others.</td></tr>
+          <tr><td>value</td><td>string</td><td>—</td><td>Initial pressed values: a JSON array or a comma-separated list. Read once, when the element connects; it overrides <code>aria-pressed</code> in the markup.</td></tr>
+          <tr><td><small>value</small></td><td>string[]</td><td>[]</td><td>Property. The pressed values, in document order. Assign an array (or a list string) to set them; no event fires.</td></tr>
+          <tr><td>deselectable</td><td>"true" | "false"</td><td>"true"</td><td>In single mode, <code>"false"</code> keeps one toggle pressed: pressing the pressed one does nothing.</td></tr>
+          <tr><td>loop</td><td>"true" | "false"</td><td>"true"</td><td><code>"false"</code> stops the arrow keys at the first and last toggle instead of wrapping.</td></tr>
+          <tr><td>orientation</td><td>"horizontal" | "vertical"</td><td>"horizontal"</td><td>Layout, and which arrow keys move focus. Mirrored in <code>data-orientation</code>.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dim the group and refuse presses. Sets <code>aria-disabled</code> and <code>data-disabled</code> on the host.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>—</td><td>Accessible name of the group.</td></tr>
+          <tr><td><small>toggles</small></td><td>Element[]</td><td>—</td><td>Read-only property. The group's toggles, in document order.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Toggle</h3>
+      <p>The attributes of each <code>.eva-toggle</code> button.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>class</td><td>"eva-toggle"</td><td>—</td><td>Required. On a <code>&lt;button&gt;</code>; without a <code>type</code> it is given <code>type="button"</code>.</td></tr>
+            <tr><td>value</td><td>string</td><td>its text</td><td>What the toggle adds to the group's value.</td></tr>
+            <tr><td>aria-pressed</td><td>"true" | "false"</td><td>"false"</td><td>The state. The group writes it on every toggle, and <code>data-pressed</code> on the pressed ones.</td></tr>
+            <tr><td>aria-disabled</td><td>"true"</td><td>—</td><td>Dimmed and ignores presses, but still reachable with the arrow keys.</td></tr>
+            <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed and skipped by the keyboard.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>toggle(value)</td><td>boolean</td><td>Press the toggle with this value, or release it if it is pressed, as a user would: the mode's rules apply and <code>eva-change</code> is emitted. Returns <code>false</code> when the press was refused.</td></tr>
+          <tr><td>focus(value?)</td><td>void</td><td>Focus the toggle with this value, or the one holding the tab stop.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-change</td><td>{ value: string[] }</td><td>The user pressed or released a toggle, or <code>toggle()</code> was called. Not fired when <code>value</code> is assigned. Bubbles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <p>The group is one tab stop. Tab enters it on the toggle that was focused last, else the first pressed one, else the first.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ArrowRight, ArrowLeft</td><td>Focus the next and previous toggle without pressing it. Wraps unless <code>loop="false"</code>. Reversed in right-to-left text.</td></tr>
+          <tr><td>ArrowDown, ArrowUp</td><td>The same, when <code>orientation="vertical"</code>.</td></tr>
+          <tr><td>Home, End</td><td>Focus the first and last toggle.</td></tr>
+          <tr><td>Space, Enter</td><td>Press or release the focused toggle.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The host takes <code>role="group"</code> unless you set a role. Name it with <code>aria-label</code>.</li>
+      <li>Each toggle is a button with <code>aria-pressed</code>, announced as a toggle button that is pressed or not.</li>
+      <li>Toggles added or removed later join the roving tab order on their own.</li>
+      <li>For a choice of exactly one that reads as a radio group, use the <a href="segmented-control.html">Segmented Control</a>.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/toggle-group.js</code> registers <code>&lt;eva-toggle-group&gt;</code> and exports two names.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaToggleGroup</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+          <tr><td>parseValues</td><td>(raw) =&gt; string[]</td><td>Parse a value attribute: a JSON array, or a comma-separated list. An array is returned as strings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

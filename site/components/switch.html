@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch · eva-ui</title>
+<meta name="description" content="Switch: one class on a native checkbox with role=switch, alone or in a labelled row.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Binary toggle switch. One class on a native checkbox with <code>role="switch"</code>, alone or in a row with a label and a Japanese sub-label. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-sm" style="width: 100%; max-width: 440px">
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">DUMMY PLUG OVERRIDE</span><span class="eva-check-jp">ダミーシステム</span></span>
+          <input type="checkbox" role="switch" class="eva-switch">
+        </label>
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">RESTRAINT PYLON LOCKS</span><span class="eva-check-jp">拘束翼固定</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" checked>
+        </label>
+        <label class="eva-switch-row">
+          <span><span class="eva-check-label">TERMINAL BULKHEAD SEAL</span><span class="eva-check-jp">隔壁閉鎖</span></span>
+          <input type="checkbox" role="switch" class="eva-switch" checked>
+        </label>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Add <code>eva-switch</code> and <code>role="switch"</code> to a checkbox inside an <code>.eva-shell</code>. The <code>checked</code> state, the keyboard, form submission and the <code>change</code> event are the browser's. Wrapping it in a <code>&lt;label class="eva-switch-row"&gt;</code> makes the whole row the click target and names the switch from the row's text.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <label class="eva-switch-row">
+          <span>
+            <span class="eva-check-label">RESTRAINT PYLON LOCKS</span>
+            <span class="eva-check-jp">拘束翼固定</span>
+          </span>
+          <input type="checkbox" role="switch" class="eva-switch" checked>
+        </label>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const locks = document.querySelector(".eva-switch");
+        locks.addEventListener("change", () => console.log(locks.checked));
+        locks.checked = false;   // set it from script; no event fires
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc">The native <code>disabled</code> attribute, on or off. A row that holds a disabled switch dims as a whole.</p>
+      <template>
+        <div class="eva-stack-sm" style="width: 100%; max-width: 440px">
+          <label class="eva-switch-row">
+            <span><span class="eva-check-label">S2 ENGINE INTERLOCK</span><span class="eva-check-jp">機関封印</span></span>
+            <input type="checkbox" role="switch" class="eva-switch" checked disabled>
+          </label>
+          <label class="eva-switch-row">
+            <span><span class="eva-check-label">AUXILIARY FEED</span><span class="eva-check-jp">補助給電</span></span>
+            <input type="checkbox" role="switch" class="eva-switch" disabled>
+          </label>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Without a row">
+      <p class="eva-example-desc">The switch works on its own. Without a label around it, name it with <code>aria-label</code>.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <input type="checkbox" role="switch" class="eva-switch" aria-label="Off">
+          <input type="checkbox" role="switch" class="eva-switch" aria-label="On" checked>
+          <input type="checkbox" role="switch" class="eva-switch" aria-label="Disabled" checked disabled>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Switch is a class, not an element. These are the attributes of the input that carries <code>eva-switch</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-switch"</td><td>—</td><td>Required. On an <code>&lt;input type="checkbox"&gt;</code>.</td></tr>
+          <tr><td>role</td><td>"switch"</td><td>—</td><td>Makes assistive technology announce on and off instead of checked and unchecked.</td></tr>
+          <tr><td>checked</td><td>boolean</td><td>false</td><td>The starting state. Read and write the current one through the <code>checked</code> property.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed, not focusable, not submitted.</td></tr>
+          <tr><td>name, value</td><td>string</td><td>—</td><td>Form submission, as for any checkbox.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>—</td><td>Accessible name when the switch is not inside a label.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Row classes</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Class</th><th>On</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>eva-switch-row</td><td>label</td><td>A bordered row: text on the left, the switch on the right. Dims when its switch is disabled.</td></tr>
+            <tr><td>eva-check-label</td><td>span</td><td>The main label text.</td></tr>
+            <tr><td>eva-check-jp</td><td>span</td><td>The secondary line under it, in the mincho face.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A label may only hold phrasing content, so the text block is a plain <code>&lt;span&gt;</code> around the two text spans; the stylesheet lays it out as a block.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None of its own. The input fires the native <code>change</code> event (and <code>input</code>) when the user toggles it; read <code>event.target.checked</code>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Space</td><td>Toggles the focused switch.</td></tr>
+          <tr><td>Tab</td><td>Moves to the next control. Each switch is its own tab stop.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li><code>role="switch"</code> on a checkbox is announced as a switch that is on or off; the browser keeps the state in step with <code>checked</code>.</li>
+      <li>In a row, the label's text is the switch's name, sub-label included. On its own, give the switch an <code>aria-label</code>.</li>
+      <li>The thumb slides in 120 ms; under reduced motion it jumps.</li>
+    </ul>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

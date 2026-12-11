@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Dialog · eva-ui</title>
+<meta name="description" content="A confirmation modal for destructive actions: a native dialog with role alertdialog that a press outside does not close.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Confirmation modal for destructive actions. The <a href="dialog.html">Dialog</a> element with <code>role="alertdialog"</code>: it interrupts, asks for an answer, and a press outside does not dismiss it.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-inline-meta">CABLE STATE: <strong id="adlg-state" class="eva-txt-mint">EXTERNAL UMBILICAL LINKED</strong></div>
+        <button type="button" id="adlg-trigger" class="eva-btn" data-variant="emergency"
+                commandfor="adlg-sever" command="show-modal" aria-haspopup="dialog">SEVER UMBILICAL CABLE</button>
+
+        <!-- role="alertdialog" and no closedby: Escape closes it, a press outside does not -->
+        <dialog id="adlg-sever" class="eva-dialog" data-variant="emergency" role="alertdialog"
+                aria-labelledby="adlg-title" aria-describedby="adlg-desc">
+          <div class="eva-dialog-hazard" aria-hidden="true"></div>
+          <form method="dialog" class="eva-dialog-inner">
+            <div id="adlg-jp" class="eva-dialog-jp" aria-hidden="true">電源供給切断確認</div>
+            <h2 id="adlg-title" class="eva-dialog-title">CONFIRM UMBILICAL CABLE SEVERANCE?</h2>
+            <p id="adlg-desc" class="eva-dialog-desc">Unit KESTREL-04 will drop immediately to internal battery reserve (05:00 standard / 01:00 max output).</p>
+            <div class="eva-dialog-actions">
+              <button type="submit" class="eva-btn" data-variant="secondary" value="">ABORT</button>
+              <button type="submit" id="adlg-confirm" class="eva-btn" data-variant="emergency" value="confirm">CONFIRM SEVER</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+
+      <script type="module">
+        const dialog = document.getElementById("adlg-sever");
+        const $ = (id) => document.getElementById(id);
+        let state = "linked";
+        const TEXT = {
+          linked: {
+            state: "EXTERNAL UMBILICAL LINKED", trigger: "SEVER UMBILICAL CABLE", jp: "電源供給切断確認",
+            title: "CONFIRM UMBILICAL CABLE SEVERANCE?",
+            desc: "Unit KESTREL-04 will drop immediately to internal battery reserve (05:00 standard / 01:00 max output).",
+            confirm: "CONFIRM SEVER",
+          },
+          severed: {
+            state: "SEVERED (INTERNAL 05:00)", trigger: "RECONNECT UMBILICAL", jp: "外部電源復旧確認",
+            title: "RESTORE EXTERNAL POWER CONDUIT?",
+            desc: "Re-engaging GeoFront external conduits terminates internal reserve countdown.",
+            confirm: "CONFIRM LINK",
+          },
+        };
+        function paint() {
+          const t = TEXT[state];
+          $("adlg-state").textContent = t.state;
+          $("adlg-state").className = state === "severed" ? "eva-txt-alert" : "eva-txt-mint";
+          $("adlg-trigger").textContent = t.trigger;
+          $("adlg-jp").textContent = t.jp;
+          $("adlg-title").textContent = t.title;
+          $("adlg-desc").textContent = t.desc;
+          $("adlg-confirm").textContent = t.confirm;
+        }
+        // a submit button closes the dialog and its value becomes returnValue
+        dialog.addEventListener("close", () => {
+          if (dialog.returnValue === "confirm") {
+            state = state === "severed" ? "linked" : "severed";
+            paint();
+          }
+          dialog.returnValue = "";
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/dialog.js">
+      The same files as <a href="dialog.html">Dialog</a>. The module registers no element: it runs invoker commands in browsers that lack them and adds the <code>data-eva-open</code> and <code>data-eva-close</code> triggers.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write a <code>&lt;dialog class="eva-dialog" role="alertdialog"&gt;</code> and leave <code>closedby</code> off. Name it with <code>aria-labelledby</code> and describe it with <code>aria-describedby</code>; a screen reader reads both when it opens. Make the body a <code>&lt;form method="dialog"&gt;</code> with one submit button per answer: the pressed button's <code>value</code> becomes the dialog's <code>returnValue</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" data-variant="emergency"
+                commandfor="sever" command="show-modal">SEVER CABLE</button>
+
+        <dialog id="sever" class="eva-dialog" data-variant="emergency" role="alertdialog"
+                aria-labelledby="sever-title" aria-describedby="sever-desc">
+          <div class="eva-dialog-hazard" aria-hidden="true"></div>
+          <form method="dialog" class="eva-dialog-inner">
+            <h2 id="sever-title" class="eva-dialog-title">CONFIRM CABLE SEVERANCE?</h2>
+            <p id="sever-desc" class="eva-dialog-desc">The unit will drop to battery reserve.</p>
+            <div class="eva-dialog-actions">
+              <button type="submit" class="eva-btn" value="">ABORT</button>
+              <button type="submit" class="eva-btn" data-variant="emergency"
+                      value="confirm">CONFIRM</button>
+            </div>
+          </form>
+        </dialog>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const dialog = document.getElementById("sever");
+        dialog.addEventListener("close", () => {
+          if (dialog.returnValue === "confirm") severCable();
+          dialog.returnValue = "";   // it persists between openings
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Default variant">
+      <p class="eva-example-desc">Without <code>data-variant="emergency"</code> and the hazard stripe, the alert dialog has the plain dialog frame. The behaviour is the same.</p>
+      <template>
+        <div class="eva-stack-md eva-center">
+          <button type="button" class="eva-btn" data-variant="secondary"
+                  commandfor="adlg-purge" command="show-modal" aria-haspopup="dialog">PURGE OPERATOR LOG</button>
+          <div class="eva-inline-meta">ANSWER: <strong id="adlg-purge-out">NONE</strong></div>
+
+          <dialog id="adlg-purge" class="eva-dialog" role="alertdialog"
+                  aria-labelledby="adlg-purge-title" aria-describedby="adlg-purge-desc">
+            <form method="dialog" class="eva-dialog-inner">
+              <h2 id="adlg-purge-title" class="eva-dialog-title">PURGE OPERATOR LOG?</h2>
+              <p id="adlg-purge-desc" class="eva-dialog-desc">All 418 entries of the bridge operator log will be erased. This cannot be undone.</p>
+              <div class="eva-dialog-actions">
+                <button type="submit" class="eva-btn" data-variant="secondary" value="keep">KEEP</button>
+                <button type="submit" class="eva-btn" data-variant="primary" value="purge">PURGE</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+
+        <script type="module">
+          const dialog = document.getElementById("adlg-purge");
+          dialog.addEventListener("close", () => {
+            document.getElementById("adlg-purge-out").textContent = (dialog.returnValue || "dismissed").toUpperCase();
+            dialog.returnValue = "";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="An answer is required">
+      <p class="eva-example-desc"><code>closedby="none"</code> takes Escape away as well: the only way out is one of the buttons. Use it sparingly.</p>
+      <template>
+        <div>
+          <button type="button" class="eva-btn" data-variant="emergency"
+                  commandfor="adlg-forced" command="show-modal" aria-haspopup="dialog">EJECT ENTRY PLUG</button>
+
+          <dialog id="adlg-forced" class="eva-dialog" data-variant="emergency" role="alertdialog" closedby="none"
+                  aria-labelledby="adlg-forced-title" aria-describedby="adlg-forced-desc">
+            <div class="eva-dialog-hazard" aria-hidden="true"></div>
+            <form method="dialog" class="eva-dialog-inner">
+              <div class="eva-dialog-jp" aria-hidden="true">強制射出</div>
+              <h2 id="adlg-forced-title" class="eva-dialog-title">EJECT ENTRY PLUG?</h2>
+              <p id="adlg-forced-desc" class="eva-dialog-desc">Escape is disabled for this dialog. Choose one.</p>
+              <div class="eva-dialog-actions">
+                <button type="submit" class="eva-btn" data-variant="secondary" value="">HOLD</button>
+                <button type="submit" class="eva-btn" data-variant="emergency" value="eject">EJECT</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>What sets an alert dialog apart from a dialog. Triggers, content classes and the module's functions are on the <a href="dialog.html#api-reference">Dialog</a> page and apply unchanged.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-dialog"</td><td>—</td><td>Required.</td></tr>
+          <tr><td>role</td><td>"alertdialog"</td><td>—</td><td>Required. Announces the dialog as one that needs a response.</td></tr>
+          <tr><td>data-variant</td><td>"emergency"</td><td>—</td><td>Red border and glow. Pair it with an <code>eva-dialog-hazard</code> stripe as the dialog's first child. Without it, the default frame.</td></tr>
+          <tr><td>closedby</td><td>"closerequest" | "none"</td><td>"closerequest"</td><td>Native. Leave it off and Escape closes the dialog while a press outside does not. <code>none</code> disables Escape too. Do not use <code>any</code> here.</td></tr>
+          <tr><td>aria-labelledby</td><td>id</td><td>—</td><td>The id of the title.</td></tr>
+          <tr><td>aria-describedby</td><td>id</td><td>—</td><td>The id of the description. An alert dialog should have one.</td></tr>
+          <tr><td><small>returnValue</small></td><td>string</td><td>""</td><td>Property. The <code>value</code> of the submit button that closed the dialog. Unchanged when Escape closed it, so reset it after reading.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on the dialog. None of them bubbles.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>toggle</td><td>ToggleEvent: oldState, newState</td><td>After the dialog opened or closed.</td></tr>
+          <tr><td>cancel</td><td>—</td><td>Escape asked the dialog to close. Cancelable: <code>preventDefault()</code> keeps it open.</td></tr>
+          <tr><td>close</td><td>—</td><td>The dialog has closed. Read <code>dialog.returnValue</code> for the answer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Enter / Space</td><td>On the trigger: open the dialog. On a button in it: give that answer.</td></tr>
+          <tr><td>Tab / Shift+Tab</td><td>Move between the dialog's buttons. Focus cannot reach the page behind.</td></tr>
+          <tr><td>Escape</td><td>Close without an answer: <code>returnValue</code> is not set. Disabled by <code>closedby="none"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>When the dialog opens, focus goes to its first focusable element. Put the safe answer first in the markup, as ABORT is above, or mark it with <code>autofocus</code>, so that a stray Enter does not confirm the destructive one. Focus returns to the trigger on close. The hazard stripe and the Japanese heading are decoration and carry <code>aria-hidden="true"</code>; the title and description have to state the consequence in words.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

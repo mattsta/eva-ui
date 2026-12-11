@@ -1,0 +1,20 @@
+{
+  "name": "eva-ui",
+  "version": "0.1.0",
+  "description": "A framework-free UI kit: plain CSS and plain ES modules, no build step. Ported from EVA-UI.",
+  "license": "MIT",
+  "type": "module",
+  "main": "js/eva.js",
+  "style": "css/eva.css",
+  "exports": {
+    ".": "./js/eva.js",
+    "./css/*": "./css/*",
+    "./js/*": "./js/*"
+  },
+  "files": ["css", "js", "docs", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "node --test test/",
+    "serve": "python3 -m http.server 4173",
+    "api": "node tools/api-reference.mjs"
+  }
+}

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation · eva-ui</title>
+<meta name="description" content="Add eva-ui to a page: two files, a wrapper element, and optional fonts and opt-ins.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Add eva-ui to a page: two files, one wrapper element, and optional fonts and opt-ins. There is nothing to compile.</p>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Quick start</h2>
+    <p>eva-ui is a directory of static files. Copy the <code>eva-ui</code> directory next to your pages (you need <code>css/</code> and <code>js/</code>), then link the stylesheet and the module and wrap your markup in an <code>.eva-shell</code>.</p>
+    <eva-site-code label="index.html">
+      <script type="text/plain">
+        <!doctype html>
+        <html lang="en">
+        <head>
+          <meta charset="utf-8">
+          <link rel="stylesheet" href="eva-ui/css/fonts-google.css">
+          <link rel="stylesheet" href="eva-ui/css/eva.css">
+          <script type="module" src="eva-ui/js/eva.js"><\/script>
+        </head>
+        <body class="eva-page">
+          <div class="eva-shell">
+            <button class="eva-btn" data-variant="primary">ENGAGE</button>
+            <eva-progress label="UPLOAD" value="62" show-value tone="amber"></eva-progress>
+          </div>
+        </body>
+        </html>
+      </script>
+    </eva-site-code>
+    <p><code>css/eva.css</code> and <code>js/eva.js</code> load every component except the two opt-ins described below. The module is an ES module, so the page has to be served over HTTP; a <code>file://</code> URL will not load it. Any static server will do.</p>
+    <eva-site-code compact>
+      <script type="text/plain">
+        python3 -m http.server 4173
+      </script>
+    </eva-site-code>
+    <p>That is the whole installation. Here is the markup above, running:</p>
+    <eva-site-example height="180">
+      <template>
+        <div class="eva-stack-md eva-center" style="width: 100%; max-width: 360px">
+          <button class="eva-btn" data-variant="primary">ENGAGE</button>
+          <eva-progress label="UPLOAD" value="62" show-value tone="amber"></eva-progress>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">The shell</h2>
+    <p>Everything is scoped to <code>.eva-shell</code>. The class carries the tokens, the fonts and the theme, and nothing outside it is touched, so a shell can be the whole page or one panel in an existing application.</p>
+    <ul>
+      <li><strong>One panel.</strong> A <code>&lt;div class="eva-shell"&gt;</code> is an ordinary block. Put it anywhere.</li>
+      <li><strong>A full page.</strong> Add <code>class="eva-page"</code> to <code>&lt;body&gt;</code>: the page takes the theme's background and the shell fills the viewport. <code>class="eva-shell eva-fill"</code> gives one shell a full-height box without the body class.</li>
+      <li><strong>A theme.</strong> Set <code>data-theme</code> on the shell: <code>original</code> (the default; the attribute may be absent), <code>red</code>, <code>episode-bw</code>, <code>sound-only</code>, <code>modern</code> or <code>mono</code>. See <a href="theming.html">Theming</a>.</li>
+    </ul>
+    <p>Dialogs, popovers, tooltips and toasts render in the browser's top layer but still take their tokens from their DOM ancestors, so write them inside the shell too.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-shell" data-theme="modern">
+          <button class="eva-btn" popovertarget="k4">INSPECT</button>
+          <div id="k4" popover class="eva-popover">Inside the shell, so it is themed.</div>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Fonts</h2>
+    <p>The faces are not bundled. The stylesheets only read nine font variables, <code>--eva-font-*</code>, each with a system fallback, so the kit works with no web font at all, just less in character.</p>
+    <p>The quick way is <code>css/fonts-google.css</code>, which loads all nine families from Google Fonts. To avoid the third-party request, leave that file out, self-host the faces with your own <code>@font-face</code> rules, and point the variables at them if your family names differ.</p>
+    <eva-site-code label="css">
+      <script type="text/plain">
+        .eva-shell {
+          --eva-font-mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;  /* kanji */
+          --eva-font-telop: "Barlow Condensed", "Arial Narrow", sans-serif;                    /* labels, buttons, headings */
+          --eva-font-display: "League Gothic", "Impact", sans-serif;                           /* big numerals */
+          --eva-font-serif: "Newsreader", Georgia, serif;                                      /* monolith variants */
+          --eva-font-mono: "Share Tech Mono", ui-monospace, monospace;                         /* readouts, body text */
+          --eva-font-wide: "Archivo", system-ui, sans-serif;                                   /* instrument labels */
+          --eva-font-type: "Courier Prime", "Courier New", monospace;                          /* typewriter text */
+          --eva-font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;                     /* Modern and Mono */
+          --eva-font-geist-mono: "Geist Mono", ui-monospace, monospace;                        /* Modern and Mono */
+        }
+      </script>
+    </eva-site-code>
+    <p>If you only use the Original family of themes you can skip Geist and Geist Mono, and the other way round for Modern and Mono (which still use the Mincho face for kanji).</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Loading less</h2>
+    <p>The two entry points are convenient, not required. Every component page lists exactly which files that component needs under <strong>Installation → This component</strong>.</p>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Stylesheets</h3>
+      <p>Four base files are always needed: <code>reset.css</code>, <code>fonts.css</code>, <code>base.css</code> and <code>themes.css</code>. <code>base.css</code> holds the tokens and the classic primitives; add <code>primitives/forms.css</code> and <code>primitives/overlays.css</code> for the native-element controls, and one file from <code>components/</code> per component family. Import them into the <code>eva</code> layer, as <code>eva.css</code> does, so your own rules keep winning.</p>
+      <eva-site-code label="html">
+        <script type="text/plain">
+          <style>
+            @layer eva;
+            @import url("eva-ui/css/reset.css") layer(eva);
+            @import url("eva-ui/css/fonts.css") layer(eva);
+            @import url("eva-ui/css/base.css") layer(eva);
+            @import url("eva-ui/css/themes.css") layer(eva);
+            @import url("eva-ui/css/components/meter.css") layer(eva);
+          </style>
+        </script>
+      </eva-site-code>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Modules</h3>
+      <p>Each file in <code>js/components/</code> registers its own element or behaviour when it is imported, and pulls in only what it needs from <code>js/core/</code> and <code>js/lib/</code>. Load the ones you use, from a script tag or from your own module.</p>
+      <eva-site-code label="html">
+        <script type="text/plain">
+          <script type="module" src="eva-ui/js/components/progress.js"><\/script>
+          <script type="module" src="eva-ui/js/components/dialog.js"><\/script>
+        </script>
+      </eva-site-code>
+      <eva-site-code label="app.js">
+        <script type="text/plain">
+          import "./eva-ui/js/components/progress.js";
+          import { showToast } from "./eva-ui/js/components/toast.js";
+
+          showToast({ jp: "冷却完了", message: "COOLANT FLOOD COMPLETE", variant: "mint" });
+        </script>
+      </eva-site-code>
+      <p>CSS-only components need no module. A bundler is optional: the files are standard ES modules with relative imports, so any bundler can take <code>js/eva.js</code> as an entry if you want one file.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Opt-ins</h2>
+    <p>Two parts are left out of <code>eva.css</code> and <code>eva.js</code> because of their size or their requirements. Load them only on the pages that use them.</p>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Logic Flow</h3>
+      <p><a href="../components/flow.html">Logic Flow</a> has its own stylesheet and module. The stylesheet wraps its rules in the <code>eva</code> layer itself, so a plain link is enough.</p>
+      <eva-site-code label="html">
+        <script type="text/plain">
+          <link rel="stylesheet" href="eva-ui/css/components/flow.css">
+          <script type="module" src="eva-ui/js/components/flow.js"><\/script>
+        </script>
+      </eva-site-code>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Post-processing</h3>
+      <p>Modern and Mono support an optional WebGPU layer: film grain, a light vignette and bloom from marked instruments. Import the module and put the element directly inside the shell. Without WebGPU nothing is mounted and the page is unchanged. The FX button in the top bar of this site loads it on demand in just this way.</p>
+      <eva-site-code label="html">
+        <script type="text/plain">
+          <script type="module" src="eva-ui/js/components/post-layer.js"><\/script>
+
+          <div class="eva-shell" data-theme="modern">
+            ...
+            <eva-post-layer></eva-post-layer>
+          </div>
+        </script>
+      </eva-site-code>
+      <p>More on what it draws and how elements opt in to the glow is under <a href="theming.html#post-processing">Theming → Post-processing</a>.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">From script</h2>
+    <p><code>js/eva.js</code> also exports the helpers most pages want. Import them from the same file your page loads; the browser evaluates a module once however many times it is imported.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import {
+          EVA_THEMES, themeOf, onThemeChange,    // themes
+          playSfx, setSfxEnabled, isSfxEnabled,  // sound
+          showToast, openDialog, closeDialog,    // overlays
+          EvaElement, define,                    // write your own element
+        } from "./eva-ui/js/eva.js";
+      </script>
+    </eva-site-code>
+    <p>Elements take scalar inputs as attributes and reflect them as properties. Structured data is a property, a JSON attribute, or a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>. Events are DOM events named <code>eva-*</code> that bubble. Each component page has the details.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-bar-chart heading="Energy output" x-key="hour"
+            series='[{ "key": "core", "label": "CORE", "tone": "mint" }]'>
+          <script type="application/json" data-prop="data">
+            [{ "hour": "00", "core": 62 }, { "hour": "01", "core": 71 }]
+          <\/script>
+        </eva-bar-chart>
+      </script>
+    </eva-site-code>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog · eva-ui</title>
+<meta name="description" content="A modal dialog window on the native dialog element, opened by invoker commands, attribute triggers or script.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Modal dialog window. A native <code>&lt;dialog&gt;</code> with a class: the top layer, the backdrop, the focus trap and Escape are the browser's. A small module adds attribute triggers and covers older browsers.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-inline-meta">ACTIVE DESIGNATION: <strong id="dlg-designation">KESTREL-04</strong></div>
+        <button type="button" class="eva-btn" data-variant="primary"
+                commandfor="dlg-config" command="show-modal" aria-haspopup="dialog">OPEN PLUG CONFIG</button>
+
+        <dialog id="dlg-config" class="eva-dialog" closedby="any" aria-labelledby="dlg-config-title" aria-describedby="dlg-config-desc">
+          <form method="dialog" class="eva-dialog-inner">
+            <div class="eva-dialog-jp" aria-hidden="true">挿入管設定</div>
+            <h2 id="dlg-config-title" class="eva-dialog-title">ENTRY PLUG CONFIGURATION</h2>
+            <p id="dlg-config-desc" class="eva-dialog-desc">Update unit callsign and neural dampening offset before launch confirmation.</p>
+            <div class="eva-stack-sm" style="margin-bottom: 18px">
+              <label class="eva-field-label" for="dlg-unit">UNIT DESIGNATION</label>
+              <input id="dlg-unit" class="eva-input" value="KESTREL-04" autocomplete="off">
+            </div>
+            <div class="eva-dialog-actions">
+              <button type="button" class="eva-btn" data-variant="secondary"
+                      commandfor="dlg-config" command="close">CLOSE</button>
+              <button type="submit" class="eva-btn" data-variant="primary" value="commit">COMMIT</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+
+      <script type="module">
+        const dialog = document.getElementById("dlg-config");
+        const input = document.getElementById("dlg-unit");
+        const designation = document.getElementById("dlg-designation");
+        // COMMIT submits the form, which closes the dialog with returnValue "commit"
+        dialog.addEventListener("close", () => {
+          if (dialog.returnValue === "commit") designation.textContent = input.value;
+          else input.value = designation.textContent;
+          dialog.returnValue = "";
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/dialog.js">
+      The module registers no element. Where invoker commands (<code>commandfor</code>) and <code>closedby</code> are supported, the markup works without it; importing it makes both work everywhere and adds the <code>data-eva-open</code> and <code>data-eva-close</code> triggers.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write a <code>&lt;dialog class="eva-dialog"&gt;</code> inside the <code>.eva-shell</code>, so it inherits the theme, and point a button at it with <code>commandfor</code> and <code>command="show-modal"</code>. <code>closedby="any"</code> lets Escape or a press on the backdrop close it. Name it with <code>aria-labelledby</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" commandfor="cfg" command="show-modal">OPEN</button>
+
+        <dialog id="cfg" class="eva-dialog" closedby="any" aria-labelledby="cfg-title">
+          <div class="eva-dialog-inner">
+            <div class="eva-dialog-jp" aria-hidden="true">挿入管設定</div>
+            <h2 id="cfg-title" class="eva-dialog-title">CONFIGURATION</h2>
+            <p class="eva-dialog-desc">Update unit callsign before launch.</p>
+            <div class="eva-dialog-actions">
+              <button class="eva-btn" commandfor="cfg" command="close">CLOSE</button>
+            </div>
+          </div>
+        </dialog>
+      </script>
+    </eva-site-code>
+    <p>To collect an answer, make the inner element a <code>&lt;form method="dialog"&gt;</code>. A submit button closes the dialog and its <code>value</code> becomes the dialog's <code>returnValue</code>, which the <code>close</code> listener reads. Escape and the backdrop leave <code>returnValue</code> as it was.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const dialog = document.getElementById("cfg");
+        dialog.addEventListener("close", () => {
+          if (dialog.returnValue === "commit") save();
+          dialog.returnValue = "";
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Attribute triggers">
+      <p class="eva-example-desc"><code>data-eva-open="#id"</code> opens a dialog and a bare <code>data-eva-close</code> closes the one it sits in. They are handled by the module, so they do not depend on invoker commands, and they work on any element, not only buttons.</p>
+      <template>
+        <div>
+          <button type="button" class="eva-btn" data-variant="secondary" data-eva-open="#dlg-plain" aria-haspopup="dialog">OPEN TELEMETRY LINK</button>
+
+          <dialog id="dlg-plain" class="eva-dialog" closedby="any" aria-labelledby="dlg-plain-title">
+            <div class="eva-dialog-inner">
+              <h2 id="dlg-plain-title" class="eva-dialog-title">TELEMETRY LINK</h2>
+              <p class="eva-dialog-desc">Opened with data-eva-open and closed with data-eva-close: no invoker commands involved.</p>
+              <div class="eva-dialog-actions">
+                <button type="button" class="eva-btn" data-variant="secondary" data-eva-close>CLOSE</button>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="From script">
+      <p class="eva-example-desc"><code>openDialog</code> and <code>closeDialog</code> take an element or a selector. Here the dialog opens from script and closes itself after three seconds, unless it is closed first. It has no <code>closedby</code>, so the backdrop does nothing; Escape still closes it.</p>
+      <template>
+        <div class="eva-stack-md eva-center">
+          <button type="button" class="eva-btn" data-variant="primary" id="dlg-script-open" aria-haspopup="dialog">RUN SELF-TEST</button>
+          <div class="eva-inline-meta">LAST RESULT: <strong id="dlg-script-out">NONE</strong></div>
+
+          <dialog id="dlg-script" class="eva-dialog" aria-labelledby="dlg-script-title">
+            <div class="eva-dialog-inner">
+              <h2 id="dlg-script-title" class="eva-dialog-title">SELF-TEST RUNNING</h2>
+              <p class="eva-dialog-desc">Checking all 3 cortex nodes. This window closes when the test completes.</p>
+              <div class="eva-dialog-actions">
+                <button type="button" class="eva-btn" data-variant="secondary" data-eva-close value="aborted">ABORT</button>
+              </div>
+            </div>
+          </dialog>
+        </div>
+
+        <script type="module">
+          import { openDialog, closeDialog } from "../../js/eva.js";
+
+          const out = document.getElementById("dlg-script-out");
+          let timer;
+          document.getElementById("dlg-script-open").addEventListener("click", () => {
+            const dialog = openDialog("#dlg-script");
+            dialog.returnValue = "";
+            timer = setTimeout(() => closeDialog(dialog, "passed"), 3000);
+          });
+          document.getElementById("dlg-script").addEventListener("close", (event) => {
+            clearTimeout(timer);
+            out.textContent = (event.target.returnValue || "dismissed").toUpperCase();
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Attributes on the <code>&lt;dialog&gt;</code>. All but the class and <code>data-variant</code> are native.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-dialog"</td><td>—</td><td>Required. Centres the dialog, frames it and animates it in and out.</td></tr>
+          <tr><td>closedby</td><td>"any" | "closerequest" | "none"</td><td>"closerequest"</td><td>What may close a modal dialog besides its own buttons. <code>any</code>: Escape or a press on the backdrop. <code>closerequest</code>: Escape only. <code>none</code>: neither.</td></tr>
+          <tr><td>data-variant</td><td>"emergency"</td><td>—</td><td>Red border and glow, for an <a href="alert-dialog.html">alert dialog</a>.</td></tr>
+          <tr><td>aria-labelledby</td><td>id</td><td>—</td><td>The id of the title. Add <code>aria-describedby</code> for the description.</td></tr>
+          <tr><td>open</td><td>boolean</td><td>false</td><td>Present while the dialog is showing. Read it; do not write it. A dialog opened by setting the attribute is not modal.</td></tr>
+          <tr><td><small>returnValue</small></td><td>string</td><td>""</td><td>Property. Set by the submit button of a <code>method="dialog"</code> form, by <code>command="close"</code> or <code>data-eva-close</code> on a button with a <code>value</code>, or by <code>closeDialog()</code>. It persists between openings: reset it when you have read it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Attributes on the elements that open and close it.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>commandfor</td><td>id</td><td>—</td><td>Native, on a <code>&lt;button&gt;</code>: the id of the dialog the command is for.</td></tr>
+          <tr><td>command</td><td>"show-modal" | "close" | "request-close"</td><td>—</td><td>Native, with <code>commandfor</code>. <code>close</code> closes at once; <code>request-close</code> fires <code>cancel</code> first, as Escape does. The button's <code>value</code>, if any, becomes the <code>returnValue</code>. The module runs these in browsers that do not.</td></tr>
+          <tr><td>data-eva-open</td><td>selector</td><td>—</td><td>On any element: a press opens the dialog the selector points at, as a modal.</td></tr>
+          <tr><td>data-eva-modal</td><td>"false"</td><td>—</td><td>With <code>data-eva-open</code>: open with <code>show()</code>, without backdrop or focus trap.</td></tr>
+          <tr><td>data-eva-close</td><td>selector | ""</td><td>""</td><td>On any element: a press closes the nearest dialog around it, or the one the selector points at. On a button, its <code>value</code> becomes the <code>returnValue</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Classes for the content.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-dialog-inner</td><td>div | form</td><td>The padded body.</td></tr>
+          <tr><td>eva-dialog-jp</td><td>div</td><td>Optional Japanese heading above the title. Decorative: <code>aria-hidden="true"</code>.</td></tr>
+          <tr><td>eva-dialog-title</td><td>h2</td><td>The title.</td></tr>
+          <tr><td>eva-dialog-desc</td><td>p</td><td>The description.</td></tr>
+          <tr><td>eva-dialog-actions</td><td>div</td><td>The button row, aligned to the right.</td></tr>
+          <tr><td>eva-dialog-hazard</td><td>div</td><td>A hazard stripe across the top, before the inner element. See <a href="alert-dialog.html">Alert Dialog</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on the dialog. None of them bubbles.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>toggle</td><td>ToggleEvent: oldState, newState</td><td>After the dialog opened or closed. <code>beforetoggle</code> fires before it does.</td></tr>
+          <tr><td>cancel</td><td>—</td><td>Escape, a press on the backdrop or <code>request-close</code> asked the dialog to close. Cancelable: <code>preventDefault()</code> keeps it open.</td></tr>
+          <tr><td>close</td><td>—</td><td>The dialog has closed, by any route. Read <code>dialog.returnValue</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Enter / Space</td><td>On the trigger: open the dialog.</td></tr>
+          <tr><td>Tab / Shift+Tab</td><td>Move through the controls of the dialog. The page behind a modal dialog is inert.</td></tr>
+          <tr><td>Escape</td><td>Close the dialog, unless <code>closedby="none"</code> or a <code>cancel</code> listener prevents it.</td></tr>
+          <tr><td>Enter</td><td>In a field of a <code>method="dialog"</code> form: submit it, which closes the dialog with the submit button's value.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/dialog.js</code> listens on the document for the triggers above. It exports two functions, also available from <code>js/eva.js</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>openDialog</td><td>(target, { modal = true }?) =&gt; HTMLDialogElement | null</td><td>Open a dialog given as an element or a selector, with <code>showModal()</code>, or <code>show()</code> when <code>modal</code> is false. Does nothing to one that is already open. Returns the dialog, or <code>null</code> when the target is not a dialog.</td></tr>
+          <tr><td>closeDialog</td><td>(target, returnValue?) =&gt; HTMLDialogElement | null</td><td>Close a dialog, setting its <code>returnValue</code> when one is given. Returns <code>null</code> when the target is not an open dialog.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>A <code>&lt;dialog&gt;</code> opened as a modal has the dialog role, makes the rest of the page inert, moves focus to its first focusable element (or the one with <code>autofocus</code>) and returns focus to the trigger when it closes. The page behind does not scroll while it is open. Name every dialog with <code>aria-labelledby</code>, and put <code>aria-haspopup="dialog"</code> on the trigger. The open and close transitions are dropped under reduced motion. A dialog takes its theme from its DOM ancestors even in the top layer: keep it inside the <code>.eva-shell</code>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

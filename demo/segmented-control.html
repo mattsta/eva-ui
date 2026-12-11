@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmented Control · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+<script type="module">
+const out = document.getElementById("seg-out");
+document.getElementById("seg-alert").addEventListener("change", (event) => {
+  out.textContent = event.target.value;
+});
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Segmented Control</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Tones</h2>
+      <div class="eva-stack-md" style="align-items: flex-start">
+        <div class="eva-stack-xs" style="align-items: flex-start">
+          <span class="eva-field-label" id="seg-alert-lbl">ALERT CONDITION // 戦闘態勢</span>
+          <div class="eva-seg" role="radiogroup" aria-labelledby="seg-alert-lbl" id="seg-alert">
+            <label class="eva-seg-item" data-tone="mint"><input type="radio" name="alert" value="standby">STANDBY</label>
+            <label class="eva-seg-item"><input type="radio" name="alert" value="contact">PATTERN BLUE</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="alert" value="critical" checked>CRITICAL</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="alert" value="berserk">BERSERK 400%</label>
+          </div>
+        </div>
+        <div class="eva-stack-xs" style="align-items: flex-start">
+          <span class="eva-field-label" id="seg-triad-lbl">TRIAD CONSENSUS ORDER // 三層決議</span>
+          <div class="eva-seg" role="radiogroup" aria-labelledby="seg-triad-lbl">
+            <label class="eva-seg-item"><input type="radio" name="triad" value="lock" checked>LOCK</label>
+            <label class="eva-seg-item"><input type="radio" name="triad" value="release">RELEASE</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="triad" value="purge">PURGE</label>
+          </div>
+        </div>
+        <div class="eva-inline-meta">ALERT CONDITION: <strong id="seg-out">critical</strong></div>
+      </div>
+    </section>
+    <section>
+      <h2>Each tone selected</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <div class="eva-seg" role="radiogroup" aria-label="Default tone">
+          <label class="eva-seg-item"><input type="radio" name="t1" value="a" checked>DEFAULT</label>
+          <label class="eva-seg-item"><input type="radio" name="t1" value="b">OTHER</label>
+        </div>
+        <div class="eva-seg" role="radiogroup" aria-label="Mint tone">
+          <label class="eva-seg-item" data-tone="mint"><input type="radio" name="t2" value="a" checked>MINT</label>
+          <label class="eva-seg-item"><input type="radio" name="t2" value="b">OTHER</label>
+        </div>
+        <div class="eva-seg" role="radiogroup" aria-label="Alert tone">
+          <label class="eva-seg-item" data-tone="alert"><input type="radio" name="t3" value="a" checked>ALERT</label>
+          <label class="eva-seg-item"><input type="radio" name="t3" value="b">OTHER</label>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Disabled item and disabled control</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <div class="eva-seg" role="radiogroup" aria-label="Billing period">
+          <label class="eva-seg-item"><input type="radio" name="bill" value="monthly" checked>MONTHLY</label>
+          <label class="eva-seg-item"><input type="radio" name="bill" value="yearly">YEARLY</label>
+          <label class="eva-seg-item"><input type="radio" name="bill" value="lifetime" disabled>LIFETIME</label>
+        </div>
+        <fieldset class="eva-seg" role="radiogroup" aria-label="Sealed" disabled style="margin: 0; padding: 0; min-width: 0">
+          <label class="eva-seg-item"><input type="radio" name="sealed" value="a" checked>SEALED</label>
+          <label class="eva-seg-item"><input type="radio" name="sealed" value="b">LOCKED</label>
+        </fieldset>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

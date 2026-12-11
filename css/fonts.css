@@ -1,0 +1,14 @@
+/* eva-ui font tokens. The stylesheets read only these variables, so any face
+   can be swapped by overriding one. The families are not bundled: load them
+   yourself (self-hosted @font-face, or link css/fonts-google.css). */
+.eva-shell {
+  --eva-font-mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --eva-font-telop: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --eva-font-display: "League Gothic", "Impact", sans-serif;
+  --eva-font-serif: "Newsreader", Georgia, serif;
+  --eva-font-mono: "Share Tech Mono", ui-monospace, monospace;
+  --eva-font-wide: "Archivo", system-ui, sans-serif;
+  --eva-font-type: "Courier Prime", "Courier New", monospace;
+  --eva-font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --eva-font-geist-mono: "Geist Mono", ui-monospace, monospace;
+}

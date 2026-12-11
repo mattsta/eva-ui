@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase Plot · eva-ui</title>
+<meta name="description" content="eva-phase-plot: one lead per channel bending down to its phase offset on a signed scale, against a limit band.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Phase convergence: one lead per channel bending down to its offset on a signed scale. In step, every line meets at ±0; out of step, they fan out past the limit band.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 560px">
+        <div class="eva-seg" role="radiogroup" aria-label="Sync scenario" id="pp-demo-scenarios">
+          <label class="eva-seg-item" data-tone="mint"><input type="radio" name="pp-demo-scenario" value="locked">LOCKED</label>
+          <label class="eva-seg-item"><input type="radio" name="pp-demo-scenario" value="drifting" checked>DRIFTING</label>
+          <label class="eva-seg-item" data-tone="alert"><input type="radio" name="pp-demo-scenario" value="lost">LOST</label>
+        </div>
+        <eva-phase-plot id="pp-demo"></eva-phase-plot>
+      </div>
+
+      <script type="module">
+        import { syncPreset } from "../../js/lib/sync-model.js";
+
+        // six links, the "drifting" scenario and a ±30° limit
+        const plot = document.getElementById("pp-demo");
+        Object.assign(plot, syncPreset("critical"));
+
+        document.getElementById("pp-demo-scenarios").addEventListener("change", (event) => {
+          plot.scenario = event.target.value;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/sync.css" js="components/phase-plot.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element its <code>channels</code> and a <code>scenario</code>. Alone, the plot runs its own clock: every scenario change eases the channels from where they are now, over <code>duration</code> ms. The clock stops while the plot is off screen or the tab is hidden.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-phase-plot scenario="drifting" threshold="30"
+          channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},
+                     {"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},
+                     {"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-phase-plot>
+      </script>
+    </eva-site-code>
+    <p><code>channels</code> (and <code>offsets</code>) are structured data. Pass them as a JSON attribute as above, as a property, or in a child <code>&lt;script type="application/json" data-prop="channels"&gt;</code>, which keeps long lists readable.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-phase-plot scenario="drifting">
+          <script type="application/json" data-prop="channels">
+            [
+              { "id": "a", "label": "LINK 01", "target": 9, "drift": 8 },
+              { "id": "b", "label": "LINK 02", "target": -17, "drift": -12, "noise": 2 }
+            ]
+          <\/script>
+        </eva-phase-plot>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { SyncModel, syncPreset } from "eva-ui/js/lib/sync-model.js";
+
+        const plot = document.querySelector("eva-phase-plot");
+        plot.channels = [{ id: "a", label: "LINK 01", target: 9 }];
+        plot.scenario = "lost";
+
+        // by alert level: channels, scenario, threshold and duration at once
+        Object.assign(plot, syncPreset("critical"));
+
+        // shared: one model drives several parts on the same clock
+        const model = new SyncModel(plot.channels, { scenario: "drifting" });
+        plot.model = model;
+        document.querySelector("eva-scope").model = model;
+      </script>
+    </eva-site-code>
+    <p>With a <code>model</code>, the plot ignores its own <code>channels</code> and model options and draws what the model says. <code>SyncModel</code> is documented under <a href="../blocks/sync-block.html#syncmodel">Sync Block</a>.</p>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare: leads and axis only">
+      <p class="eva-example-desc">Caption, unit, scale and labels are off, leaving the leads on the offset axis. An empty string hides a text; <code>show-*="false"</code> drops a part.</p>
+      <template>
+        <div style="width: 100%; max-width: 420px">
+          <eva-phase-plot id="pp-bare" caption="" unit="" show-scale="false" show-labels="false"></eva-phase-plot>
+        </div>
+
+        <script type="module">
+          import { syncPreset } from "../../js/lib/sync-model.js";
+
+          Object.assign(document.getElementById("pp-bare"), syncPreset("critical"));
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Shared model with a tile and a plate">
+      <p class="eva-example-desc">One <code>SyncModel</code> clock drives a <a href="stat-tile.html">stat tile</a>, a <a href="status-plate.html">status plate</a> and a plot from the same reading. The plot starts the clock; the script only listens for <code>reading</code>.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 560px">
+          <div class="eva-wrap-row" style="gap: 28px">
+            <eva-stat-tile id="pp-shared-tile" label="WORST" unit="°" caption=""></eva-stat-tile>
+            <eva-status-plate id="pp-shared-plate"></eva-status-plate>
+          </div>
+          <eva-phase-plot id="pp-shared-plot"></eva-phase-plot>
+        </div>
+
+        <script type="module">
+          import { SyncModel, signed } from "../../js/lib/sync-model.js";
+
+          const channels = [
+            { id: "a", label: "LINK 01", target: 9, drift: 8 },
+            { id: "b", label: "LINK 02", target: -17, drift: -12, noise: 2 },
+            { id: "c", label: "LINK 03", target: 47, drift: 18 },
+          ];
+          const model = new SyncModel(channels, { scenario: "drifting" });
+          const tile = document.getElementById("pp-shared-tile");
+          const plate = document.getElementById("pp-shared-plate");
+          const tones = { lock: "ok", drift: "warn", out: "alert" };
+
+          const show = () => {
+            const r = model.reading;
+            tile.value = signed(r.worst.offset);
+            tile.caption = r.worst.label;
+            tile.tone = r.state === "out" ? "alert" : r.state === "drift" ? "warn" : "default";
+            plate.tone = tones[r.state];
+            plate.label = r.state.toUpperCase();
+          };
+          model.addEventListener("reading", show);
+          show();
+
+          document.getElementById("pp-shared-plot").model = model;
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. The first group is the source: a shared <code>model</code>, or <code>channels</code> with the options of the plot's own model.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><small>model</small></td><td>SyncModel</td><td>—</td><td>Property only. A model shared with other parts. When set, <code>channels</code> and the model options below are ignored.</td></tr>
+          <tr><td>channels</td><td>SyncChannel[] (JSON)</td><td>[]</td><td>Without a model the plot runs its own. One lead per channel; shape below.</td></tr>
+          <tr><td>scenario</td><td>"locked" | "drifting" | "lost"</td><td>"locked"</td><td>Where the channels are heading. A change eases from the current state.</td></tr>
+          <tr><td>duration</td><td>number</td><td>6000</td><td>How long a scenario change takes, ms. 0 under reduced motion.</td></tr>
+          <tr><td>offsets</td><td>Record&lt;id, number&gt; (JSON)</td><td>null</td><td>Controlled mode: the exact offset of each channel, degrees. Overrides scenario and noise.</td></tr>
+          <tr><td>threshold</td><td>number</td><td>30</td><td>The limit, degrees. Past it a channel is out; past half of it, drifting. It sets the width of the limit band.</td></tr>
+          <tr><td>range</td><td>number</td><td>90</td><td>The axis runs from −range to +range degrees. Offsets beyond it pin to the edge.</td></tr>
+          <tr><td>frequency</td><td>number</td><td>1</td><td>Reference frequency, Hz.</td></tr>
+          <tr><td>history</td><td>number</td><td>12</td><td>Seconds of offset history the model keeps. The plot does not draw it.</td></tr>
+          <tr><td>paused</td><td>boolean</td><td>false</td><td>Hold the current frame.</td></tr>
+          <tr><td>spread</td><td>number</td><td>1</td><td>Scales how far the channels fan apart (their targets and slip).</td></tr>
+          <tr><td><small>onStateChange</small></td><td>(reading) =&gt; void</td><td>—</td><td>Property only. Called when a stepped state changes. The <code>eva-statechange</code> event carries the same reading.</td></tr>
+          <tr><td>caption</td><td>string</td><td>"PHASE CONVERGENCE"</td><td>Caption at the top left. <code>caption=""</code> hides it, with its Japanese part.</td></tr>
+          <tr><td>caption-jp<small>captionJp</small></td><td>string</td><td>"位相収束"</td><td>Japanese part of the caption. <code>""</code> hides it.</td></tr>
+          <tr><td>unit</td><td>string</td><td>"OFFSET Δφ °"</td><td>Unit at the top right. <code>""</code> hides it.</td></tr>
+          <tr><td>show-labels<small>showLabels</small></td><td>boolean</td><td>true</td><td>Channel labels at the left of each lead. <code>"false"</code> turns it off, and the leads start at the left edge.</td></tr>
+          <tr><td>show-scale<small>showScale</small></td><td>boolean</td><td>true</td><td>Ticks and numbers under the axis.</td></tr>
+          <tr><td>show-limit<small>showLimit</small></td><td>boolean</td><td>true</td><td>The limit band and its edges.</td></tr>
+          <tr><td>aria-label<small>ariaLabel</small></td><td>string</td><td>—</td><td>Accessible name of the drawing. Defaults to a sentence from the caption, the channel count and the limit.</td></tr>
+          <tr><td><small>activeModel</small></td><td>SyncModel | null</td><td>—</td><td>Read-only property. The model the plot is drawing from: the one it was given, or its own.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // channels: SyncChannel[]
+          {
+            id: string,
+            label: string,        // at the left of its lead, e.g. "LINK 03"
+            frequency?: number,   // Hz; defaults to the reference frequency
+            amplitude?: number,   // 0..1 of the scope's half height; default 1
+            phase?: number,       // fixed offset in every scenario, degrees; default 0
+            noise?: number,       // jitter on the offset, degrees; default 1.2
+            target?: number,      // offset it eases to when "drifting" or "lost", degrees; default 0
+            drift?: number,       // slip rate once "lost", degrees per second; default 0
+          }
+
+          // offsets: exact offsets by channel id, degrees (wrapped to ±180)
+          { a: 2, b: -4, c: 36 }
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-statechange</td><td>SyncReading</td><td>A channel's stepped state, or the aggregate, changed. Fired only by a plot running its own model; with a shared <code>model</code>, listen for <code>statechange</code> on the model. The reading is described under <a href="../blocks/sync-block.html#syncmodel">Sync Block</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The host and its <code>&lt;svg&gt;</code> carry <code>data-state</code> (<code>lock</code>, <code>drift</code> or <code>out</code>: the worst channel), and each row has its own, for styling.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The drawing is one <code>&lt;svg role="img"&gt;</code> with an accessible name: <code>aria-label</code>, or a generated sentence such as "PHASE CONVERGENCE: 6 channels, limit ±30 degrees".</li>
+      <li>The moving leads are not announced. Put the state in text beside the plot when it matters: a <a href="status-plate.html">status plate</a> fed from the same model announces changes politely.</li>
+      <li>State is drawn in colour and in position against the band. Mono keeps the position only.</li>
+      <li>Under <code>prefers-reduced-motion</code> the plot draws still frames and a scenario change jumps to its end.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/phase-plot.js</code> registers <code>&lt;eva-phase-plot&gt;</code>. The model, the presets and the formatting helpers come from <code>js/lib/sync-model.js</code>, listed under <a href="../blocks/sync-block.html#module">Sync Block</a>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaPhasePlot</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>PHASE_PLOT_W, PHASE_PLOT_H</td><td>number</td><td>The drawing's viewBox: 470 × 266.</td></tr>
+          <tr><td>phaseTicks</td><td>(range) =&gt; { v, major }[]</td><td>Tick values across ±range: every 10° up to a range of 60, every 15° up to 120, then every 30°. Every other one is major and numbered.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

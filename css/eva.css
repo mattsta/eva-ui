@@ -1,0 +1,21 @@
+/* eva-ui: everything except the opt-in parts (components/flow.css,
+   typeset.css and fonts-google.css). All rules land in one cascade layer, so any unlayered
+   rule on the host page overrides them without a specificity fight. */
+@layer eva;
+@import url("reset.css") layer(eva);
+@import url("fonts.css") layer(eva);
+@import url("base.css") layer(eva);
+@import url("themes.css") layer(eva);
+@import url("primitives/forms.css") layer(eva);
+@import url("primitives/overlays.css") layer(eva);
+@import url("components/meter.css") layer(eva);
+@import url("components/countdown.css") layer(eva);
+@import url("components/area-chart.css") layer(eva);
+@import url("components/charts.css") layer(eva);
+@import url("components/hex-field.css") layer(eva);
+@import url("components/waveform.css") layer(eva);
+@import url("components/sync.css") layer(eva);
+@import url("components/alert-flash.css") layer(eva);
+@import url("components/connectors.css") layer(eva);
+@import url("components/emergency.css") layer(eva);
+@import url("components/system-map.css") layer(eva);

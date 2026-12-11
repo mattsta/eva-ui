@@ -1,0 +1,457 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-system-map.css by tools/import-upstream-css.py. */
+
+/* EvaSystemMap: the extendable system diagram. Original look first, then :is([data-theme="modern"], [data-theme="mono"]) overrides. */
+
+/* EVA-UI · SYSTEM MAP (components/evangelion/system-map.tsx)
+   After the show's three-computer decision screen: flat cel slabs with
+   thick orange frames, black bars with orange edges, a centre plate, a file
+   block in the corner, kanji verdict plates. One SVG for every theme; only
+   colour, type and line weight change here.
+
+   1 original · 2 FUI (modern + mono, --fx-* only) · 3 mono tweaks. */
+
+/* ============================================================================
+   1 · ORIGINAL
+   ============================================================================ */
+.eva-sysmap {
+  --sm-frame: #f08724;
+  --sm-ink: #060405;
+  --sm-ok: #5ee39b;
+  --sm-ok-ink: #04140a;
+  --sm-warn: #f2b01e;
+  --sm-warn-ink: #1d1200;
+  --sm-fail: #d6221a;
+  --sm-fail-ink: #2c0402;
+  --sm-fail-block: #7d0c07;
+  --sm-idle: #9cc8f2;
+  --sm-idle-ink: #0a1a33;
+  --sm-off: #140b09;
+  --sm-off-line: #6b3a14;
+  --sm-off-ink: rgba(244, 232, 220, 0.42);
+  --sm-select: #f4e8dc;
+
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+/* the custom element is the root; custom elements are inline by default */
+eva-system-map {
+  display: block;
+}
+
+.eva-sysmap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--eva-font-telop), "Barlow Condensed", sans-serif;
+  user-select: none;
+}
+
+.eva-sysmap text {
+  font-size: calc(var(--fs, 12) * 1px);
+}
+
+/* ---- group frames ------------------------------------------------------- */
+.eva-sm-group-frame {
+  fill: none;
+  stroke: rgba(240, 135, 36, 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+.eva-sm-group-label {
+  fill: var(--sm-frame);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  --fs: 11;
+}
+
+/* ---- bars --------------------------------------------------------------- */
+.eva-sm-bar,
+.eva-sm-bar polygon {
+  fill: #5a2a06;
+  stroke: var(--sm-frame);
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+}
+.eva-sm-bar[data-state="warn"] {
+  fill: #2e2000;
+  stroke: var(--sm-warn);
+}
+.eva-sm-bar[data-state="severed"] polygon {
+  fill: var(--sm-fail);
+  stroke: #ff5a3c;
+}
+/* outside the triad the bars run thinner: solid flat orange, not hollow */
+.eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="ok"] {
+  fill: var(--sm-frame);
+  stroke: none;
+}
+.eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="warn"] {
+  fill: var(--sm-warn);
+  stroke: none;
+}
+.eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="severed"] polygon {
+  stroke: none;
+}
+.eva-sysmap:not([data-layout="triad"]) .eva-sm-packet {
+  fill: var(--sm-ink);
+}
+.eva-sm-trace {
+  stroke: var(--sm-off-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.eva-sm-packet {
+  fill: var(--sm-ok);
+}
+.eva-sm-packet[data-state="warn"] {
+  fill: var(--sm-warn);
+}
+.eva-sm-link-label rect {
+  fill: var(--sm-ink);
+  stroke: var(--sm-frame);
+  stroke-width: 1;
+}
+.eva-sm-link-label text {
+  fill: var(--sm-frame);
+  font-family: var(--eva-font-mono), monospace;
+  letter-spacing: 0.06em;
+}
+.eva-sm-link-label[data-state="severed"] rect { stroke: var(--sm-fail); }
+.eva-sm-link-label[data-state="severed"] text { fill: var(--sm-fail); }
+.eva-sm-link-label[data-state="offline"] rect { stroke: var(--sm-off-line); }
+.eva-sm-link-label[data-state="offline"] text { fill: var(--sm-off-ink); }
+
+/* ---- slabs -------------------------------------------------------------- */
+.eva-sm-slab,
+.eva-sm-core {
+  cursor: pointer;
+  outline: none;
+}
+.eva-sm-slab-shape {
+  fill: var(--sm-ok);
+  stroke: var(--sm-frame);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+}
+.eva-sysmap:not([data-layout="triad"]) .eva-sm-slab-shape { stroke-width: 2; }
+.eva-sm-slab-label {
+  fill: var(--sm-ok-ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.eva-sm-slab-value {
+  fill: var(--sm-ok-ink);
+  font-family: var(--eva-font-mono), monospace;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.eva-sm-slab[data-status="warn"] .eva-sm-slab-shape { fill: var(--sm-warn); }
+.eva-sm-slab[data-status="warn"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--sm-warn-ink); }
+.eva-sm-slab[data-status="fail"] .eva-sm-slab-shape { fill: var(--sm-fail); }
+.eva-sm-slab[data-status="fail"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--sm-fail-ink); }
+.eva-sm-slab[data-status="idle"] .eva-sm-slab-shape { fill: var(--sm-idle); }
+.eva-sm-slab[data-status="idle"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--sm-idle-ink); }
+.eva-sm-slab[data-status="offline"] .eva-sm-slab-shape {
+  fill: var(--sm-off);
+  stroke: var(--sm-off-line);
+  stroke-dasharray: 6 4;
+}
+.eva-sm-slab[data-status="offline"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--sm-off-ink); }
+.eva-sm-breach rect { fill: var(--sm-fail-block); }
+/* the breach blocks belong to the failed fill; hide them mid-flicker */
+.eva-sm-slab:not([data-status="fail"]) .eva-sm-breach { display: none; }
+
+.eva-sm-slab[data-selected] .eva-sm-slab-shape,
+.eva-sm-slab:focus-visible .eva-sm-slab-shape {
+  stroke: var(--sm-select);
+  stroke-width: 4;
+}
+@media (hover: hover) {
+  .eva-sm-slab:hover .eva-sm-slab-shape { stroke: var(--sm-select); }
+  .eva-sm-core:hover .eva-sm-core-shape { stroke: var(--sm-select); }
+}
+
+/* ---- centre plate ------------------------------------------------------- */
+.eva-sm-core-shape {
+  fill: var(--sm-ink);
+  stroke: var(--sm-frame);
+  stroke-width: 3;
+}
+.eva-sm-core-label {
+  fill: var(--sm-frame);
+  font-family: var(--eva-font-serif), serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.eva-sm-core[data-selected] .eva-sm-core-shape,
+.eva-sm-core:focus-visible .eva-sm-core-shape { stroke: var(--sm-select); }
+.eva-sm-core[data-status="fail"] .eva-sm-core-shape { fill: var(--sm-fail); }
+.eva-sm-core[data-status="fail"] .eva-sm-core-label { fill: var(--sm-fail-ink); }
+
+/* ---- verdict plates ----------------------------------------------------- */
+.eva-sm-verdict rect {
+  fill: var(--sm-ink);
+  stroke: var(--sm-frame);
+  stroke-width: 2;
+}
+.eva-sm-verdict text,
+.eva-sm-verdict-mark {
+  fill: var(--sm-ok);
+  font-family: var(--eva-font-mincho), serif;
+  font-weight: 800;
+}
+.eva-sm-verdict[data-verdict="reject"] rect { fill: var(--sm-fail); stroke: var(--sm-fail); }
+.eva-sm-verdict[data-verdict="reject"] text { fill: var(--sm-fail-ink); }
+.eva-sm-verdict[data-verdict="pending"] text { fill: var(--sm-warn); }
+.eva-sm-verdict-mark[data-verdict="reject"] { fill: var(--sm-fail); }
+.eva-sm-verdict-mark[data-verdict="pending"] { fill: var(--sm-warn); }
+
+/* ---- file block, title -------------------------------------------------- */
+.eva-sm-file text {
+  fill: var(--sm-frame);
+  font-family: var(--eva-font-mono), monospace;
+  letter-spacing: 0.06em;
+}
+.eva-sm-file text[data-strong] {
+  font-family: var(--eva-font-telop), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.eva-sm-title-jp {
+  fill: var(--sm-frame);
+  font-family: var(--eva-font-mincho), serif;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.eva-sm-result rect {
+  fill: var(--sm-ink);
+  stroke: var(--sm-ok);
+  stroke-width: 2;
+}
+.eva-sm-result text {
+  fill: var(--sm-ok);
+  font-family: var(--eva-font-mincho), serif;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.eva-sm-result[data-tone="fail"] rect { fill: var(--sm-fail); stroke: var(--sm-fail); }
+.eva-sm-result[data-tone="fail"] text { fill: var(--sm-fail-ink); }
+.eva-sm-result[data-tone="warn"] rect { stroke: var(--sm-warn); }
+.eva-sm-result[data-tone="warn"] text { fill: var(--sm-warn); }
+
+/* ---- the overview card -------------------------------------------------- */
+.eva-dash-sysmap {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px 8px;
+}
+
+/* ---- the docs demo ------------------------------------------------------ */
+.eva-sysmap-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+.eva-sysmap-demo-meta {
+  font: 700 12px/1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.08em;
+  color: var(--eva-muted);
+}
+.eva-sysmap-demo-meta strong {
+  color: var(--eva-ink);
+}
+.eva-sysmap-demo-meta[data-hot] strong {
+  color: var(--eva-alert);
+}
+
+/* ============================================================================
+   2 · FUI (modern, mono)
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap {
+  --sm-select: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap-svg {
+  font-family: var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+/* Geist runs wider than the condensed original: the same boxes, smaller type */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap text {
+  font-size: calc(var(--fs, 12) * 0.84px);
+}
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-group-frame {
+  stroke: var(--fx-line-2);
+  stroke-dasharray: 3 4;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-group-label {
+  fill: var(--fx-grey);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-sm-bar, .eva-sm-bar polygon) {
+  fill: var(--fx-card-2);
+  stroke: var(--fx-line-2);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-bar[data-state="warn"] {
+  fill: var(--fx-yellow-dim);
+  stroke: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-bar[data-state="severed"] polygon {
+  fill: var(--fx-red-fill);
+  stroke: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="ok"] {
+  fill: var(--fx-grey-mid);
+  stroke: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="warn"] {
+  fill: var(--fx-yellow-mid);
+  stroke: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap:not([data-layout="triad"]) .eva-sm-bar[data-state="severed"] polygon {
+  fill: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap:not([data-layout="triad"]) .eva-sm-packet { fill: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-trace {
+  stroke: var(--fx-grey-mid);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-packet { fill: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-packet[data-state="warn"] { fill: var(--fx-yellow-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label rect { fill: var(--fx-ink); stroke: var(--fx-line-2); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label text { fill: var(--fx-grey); font-family: var(--eva-font-geist-mono), monospace; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label[data-state="severed"] rect { stroke: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label[data-state="severed"] text { fill: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label[data-state="offline"] rect { stroke: var(--fx-grey-dim); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-link-label[data-state="offline"] text { fill: var(--fx-grey-mid); }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab-shape {
+  fill: var(--fx-card-2);
+  stroke: var(--fx-line-2);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap:not([data-layout="triad"]) .eva-sm-slab-shape { stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab-label {
+  fill: var(--fx-white);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab-value {
+  fill: var(--fx-grey);
+  font-family: var(--eva-font-geist-mono), monospace;
+  opacity: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="warn"] .eva-sm-slab-shape { fill: var(--fx-yellow-dim); stroke: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="warn"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="fail"] .eva-sm-slab-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="fail"] .eva-sm-slab-label { fill: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="fail"] .eva-sm-slab-value { fill: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="idle"] .eva-sm-slab-shape { fill: var(--fx-card); stroke: var(--fx-blue); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="idle"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--fx-blue-lit); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="offline"] .eva-sm-slab-shape {
+  fill: var(--fx-ink);
+  stroke: var(--fx-grey-dim);
+  stroke-dasharray: 4 3;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-status="offline"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-breach rect { fill: var(--fx-red); opacity: 0.35; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab[data-selected] .eva-sm-slab-shape,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-slab:focus-visible .eva-sm-slab-shape {
+  stroke: var(--fx-white);
+  stroke-width: 2;
+}
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core-shape {
+  fill: var(--fx-ink);
+  stroke: var(--fx-yellow);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core-label {
+  fill: var(--fx-yellow);
+  font-family: var(--eva-font-geist), sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core[data-selected] .eva-sm-core-shape,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core:focus-visible .eva-sm-core-shape { stroke: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core[data-status="fail"] .eva-sm-core-shape { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-core[data-status="fail"] .eva-sm-core-label { fill: var(--fx-white); }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict rect {
+  fill: var(--fx-card);
+  stroke: var(--fx-line-2);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-sm-verdict text, .eva-sm-verdict-mark) {
+  fill: var(--fx-white);
+  font-family: var(--eva-font-geist), sans-serif;
+  font-weight: 400;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict[data-verdict="reject"] rect { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict[data-verdict="reject"] text { fill: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict[data-verdict="pending"] text { fill: var(--fx-yellow); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict-mark[data-verdict="reject"] { fill: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-verdict-mark[data-verdict="pending"] { fill: var(--fx-yellow); }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-file text {
+  fill: var(--fx-grey);
+  font-family: var(--eva-font-geist-mono), monospace;
+  letter-spacing: 0.02em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-file text[data-strong] {
+  fill: var(--fx-white);
+  font-family: var(--eva-font-geist), sans-serif;
+  font-weight: 500;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-title-jp {
+  fill: var(--fx-white);
+  font-family: var(--eva-font-geist), sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result rect {
+  fill: var(--fx-ink);
+  stroke: var(--fx-line-2);
+  stroke-width: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result text {
+  fill: var(--fx-yellow);
+  font-family: var(--eva-font-geist), sans-serif;
+  font-weight: 500;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result[data-tone="fail"] rect { fill: var(--fx-red-fill); stroke: var(--fx-red); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result[data-tone="fail"] text { fill: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result[data-tone="warn"] rect { stroke: var(--fx-yellow-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sm-result[data-tone="warn"] text { fill: var(--fx-yellow); }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-sysmap {
+  padding: 12px 32px 24px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap-demo-meta {
+  font: 500 11px/1 var(--eva-font-geist-mono), monospace;
+  letter-spacing: 0.04em;
+  color: var(--fx-grey);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap-demo-meta strong { color: var(--fx-white); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sysmap-demo-meta[data-hot] strong { color: var(--fx-red); }
+
+/* ============================================================================
+   3 · MONO
+   ============================================================================ */
+/* greys only: a failed slab reads by its light fill and the snapped bars */
+.eva-shell[data-theme="mono"] .eva-sm-slab[data-status="fail"] .eva-sm-slab-shape { fill: #cfcfcf; stroke: #ffffff; }
+.eva-shell[data-theme="mono"] .eva-sm-slab[data-status="fail"] :is(.eva-sm-slab-label, .eva-sm-slab-value) { fill: #0a0a0a; }
+.eva-shell[data-theme="mono"] .eva-sm-breach rect { fill: #0a0a0a; opacity: 0.55; }
+.eva-shell[data-theme="mono"] .eva-sm-bar[data-state="severed"] polygon { fill: #cfcfcf; stroke: #ffffff; }
+.eva-shell[data-theme="mono"] .eva-sm-verdict[data-verdict="reject"] rect,
+.eva-shell[data-theme="mono"] .eva-sm-result[data-tone="fail"] rect { fill: #cfcfcf; stroke: #ffffff; }
+.eva-shell[data-theme="mono"] :is(.eva-sm-verdict[data-verdict="reject"] text, .eva-sm-result[data-tone="fail"] text) { fill: #0a0a0a; }

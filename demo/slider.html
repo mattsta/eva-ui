@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+<script type="module">
+document.addEventListener("input", (event) => {
+  const output = event.target.closest(".eva-ctrl-row")?.querySelector("output");
+  if (output) output.value = `${event.target.value}%`;
+});
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Slider</h1><span data-demo-themes></span></header>
+
+    <section style="max-width: 460px">
+      <h2>Slider rows</h2>
+      <div class="eva-stack-md" id="sliders">
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">A.T. FIELD</span>
+          <input type="range" class="eva-slider" aria-label="Counter A.T. Field output" min="0" max="100" step="1" value="74">
+          <output class="eva-ctrl-val">74%</output>
+        </div>
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">COOLANT</span>
+          <input type="range" class="eva-slider" aria-label="Bio-core coolant pressure" min="0" max="100" step="1" value="48">
+          <output class="eva-ctrl-val">48%</output>
+        </div>
+      </div>
+    </section>
+    <section style="max-width: 460px">
+      <h2>Ends, steps and disabled</h2>
+      <div class="eva-stack-md" id="more-sliders">
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">MINIMUM</span>
+          <input type="range" class="eva-slider" aria-label="Minimum" min="0" max="100" step="1" value="0">
+          <output class="eva-ctrl-val">0%</output>
+        </div>
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">MAXIMUM</span>
+          <input type="range" class="eva-slider" aria-label="Maximum" min="0" max="100" step="1" value="100">
+          <output class="eva-ctrl-val">100%</output>
+        </div>
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">STEP 25</span>
+          <input type="range" class="eva-slider" aria-label="Stepped" min="0" max="100" value="50" step="25">
+          <output class="eva-ctrl-val">50%</output>
+        </div>
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">SEALED</span>
+          <input type="range" class="eva-slider" aria-label="Sealed" min="0" max="100" step="1" value="30" disabled>
+          <output class="eva-ctrl-val">30%</output>
+        </div>
+      </div>
+    </section>
+    <section style="max-width: 320px">
+      <h2>Without a row</h2>
+      <input type="range" class="eva-slider" aria-label="Bare slider" value="62">
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post layer · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  /* demo scaffolding only */
+  .post-swatches { display: flex; flex-wrap: wrap; gap: 28px; }
+  .post-swatch { width: 120px; height: 44px; }
+  .post-rule { height: 0; border-top: 3px solid var(--eva-amber, #ff9a1f); border-bottom: 3px solid var(--eva-amber, #ff9a1f); padding: 10px 0; }
+  .post-big { font: 700 64px/1 var(--eva-font-display); letter-spacing: 0.04em; color: var(--eva-ink); }
+  .post-pip { position: relative; width: 120px; height: 44px; border: 1.5px solid var(--eva-border); }
+  .post-pip::before { content: ""; position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; background: var(--eva-alert); }
+  .post-status { font: 12px/1.5 var(--eva-font-mono); white-space: pre-wrap; margin: 0; }
+  .post-tall { height: 60vh; }
+</style>
+<script type="module" src="../js/components/progress.js"></script>
+<script type="module" src="../js/components/post-layer.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Post layer</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Status</h2>
+      <p class="post-status" id="post-status" role="status">POST: waiting for the component</p>
+      <p>Drawn for the MODERN and MONO themes only. Press P to switch it off and on; <code>?post=0</code> starts with it off.</p>
+    </section>
+
+    <section>
+      <h2>Boxes: data-bloom</h2>
+      <div class="post-swatches">
+        <div class="post-swatch" data-bloom style="background: var(--eva-amber, #ff9a1f)"></div>
+        <div class="post-swatch" data-bloom style="background: var(--eva-alert)"></div>
+        <div class="post-swatch" data-bloom style="background: var(--eva-blue)"></div>
+        <div class="post-swatch" data-bloom style="background: #ffffff"></div>
+        <div class="post-swatch" data-bloom style="background: #ffffff; transform: skewX(-20deg)"></div>
+        <div class="post-pip" data-bloom="::before"></div>
+        <div class="post-swatch" style="background: var(--eva-amber, #ff9a1f)" title="not marked: no glow"></div>
+      </div>
+      <div class="post-rule" data-bloom></div>
+    </section>
+
+    <section>
+      <h2>Text: data-bloom="text"</h2>
+      <div class="post-big" data-bloom="text"><span>MAGI 01</span> <span style="color: var(--eva-alert)">ALERT</span></div>
+    </section>
+
+    <section>
+      <h2>SVG and canvas</h2>
+      <div class="demo-row">
+        <svg data-bloom="text" width="320" height="120" viewBox="0 0 320 120" role="img" aria-label="Sample trace">
+          <polyline points="0,90 40,60 80,72 120,30 160,48 200,18 240,40 280,22 320,34" fill="none" stroke="var(--eva-amber, #ff9a1f)" stroke-width="3" />
+          <circle cx="200" cy="18" r="7" fill="var(--eva-alert)" />
+          <rect x="8" y="100" width="120" height="8" fill="var(--eva-blue)" />
+          <rect x="140" y="100" width="120" height="8" fill="#ffffff" data-bloom-skip />
+          <text x="216" y="14" fill="#ffffff" font-size="16">PEAK</text>
+        </svg>
+        <canvas id="post-scope" data-bloom width="320" height="120" aria-label="Sample scope"></canvas>
+      </div>
+    </section>
+
+    <section style="max-width: 420px">
+      <h2>Meters glow without markup</h2>
+      <eva-progress label="UPLOAD KESTREL-04" value="62" show-value tone="amber" box></eva-progress>
+      <eva-progress label="PRESSURE" value="88" show-value tone="red" size="lg"></eva-progress>
+    </section>
+
+    <div class="post-tall" aria-hidden="true"></div>
+    <section>
+      <h2>Below the fold</h2>
+      <div class="post-swatches">
+        <div class="post-swatch" data-bloom style="background: var(--eva-amber, #ff9a1f)"></div>
+        <div class="post-swatch" data-bloom style="background: #ffffff"></div>
+      </div>
+    </section>
+  </main>
+  <eva-post-layer quiet></eva-post-layer>
+</div>
+<script type="module">
+  // Status line, plus two switches for checking the GPU path from a script:
+  //   ?log=1    copy every state change and engine report to the console
+  //   ?probe=1  once running, read both canvases back and report their levels
+  const params = new URLSearchParams(location.search);
+  const layer = document.querySelector("eva-post-layer");
+  const status = document.getElementById("post-status");
+  const reports = [];
+  let probe = "";
+  const log = (...a) => params.has("log") && console.log("[post]", ...a);
+
+  const show = () => {
+    const head = `POST: ${(layer.state ?? "inactive").toUpperCase()}${layer.message ? ` (${layer.message})` : ""}`;
+    const gpu = `navigator.gpu: ${"gpu" in navigator ? "present" : "absent"}`;
+    status.textContent = [head, gpu, ...reports, probe].filter(Boolean).join("\n");
+  };
+  layer.addEventListener("eva-state", (e) => {
+    log("state", e.detail.state, e.detail.message);
+    if (e.detail.state === "starting") reports.length = 0;
+    show();
+    if (e.detail.state === "running" && params.has("probe")) setTimeout(runProbe, 600);
+  });
+  layer.addEventListener("eva-report", (e) => {
+    log(e.detail.kind, e.detail.message);
+    reports.push(`${e.detail.kind}: ${e.detail.message}`);
+    show();
+  });
+  customElements.whenDefined("eva-post-layer").then(show);
+
+  // a scope trace on a canvas: copied into the bloom raster as drawn
+  const scope = document.getElementById("post-scope");
+  const ctx = scope.getContext("2d");
+  const cs = getComputedStyle(scope);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 320, 120);
+  ctx.strokeStyle = cs.getPropertyValue("--eva-amber").trim() || "#ff9a1f";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let x = 0; x <= 320; x += 2) ctx.lineTo(x, 60 + Math.sin(x / 14) * 36 * Math.cos(x / 90));
+  ctx.stroke();
+  ctx.fillStyle = "#9a9a9a";
+  ctx.font = "12px monospace";
+  ctx.fillText("GREY LABEL", 8, 14);
+
+  /** Read back both canvases right after a frame and summarise what is in them. */
+  function runProbe() {
+    const light = layer.querySelector(".eva-post-light");
+    const shade = layer.querySelector(".eva-post-shade");
+    if (!light || !layer.renderNow()) {
+      probe = "probe: no frame";
+      return show();
+    }
+    const stats = (canvas) => {
+      const c = document.createElement("canvas");
+      c.width = canvas.width;
+      c.height = canvas.height;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(canvas, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let maxRgb = 0;
+      let lit = 0;
+      let sumA = 0;
+      let maxA = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const m = Math.max(d[i], d[i + 1], d[i + 2]);
+        if (m > maxRgb) maxRgb = m;
+        if (m > 64) lit += 1;
+        sumA += d[i + 3];
+        if (d[i + 3] > maxA) maxA = d[i + 3];
+      }
+      const n = d.length / 4;
+      return { size: `${c.width}x${c.height}`, maxRgb, litPct: ((lit / n) * 100).toFixed(2), meanA: (sumA / n).toFixed(1), maxA };
+    };
+    const l = stats(light);
+    const s = stats(shade);
+    probe =
+      `probe light ${l.size}: max rgb ${l.maxRgb}, ${l.litPct}% of pixels above 64, mean alpha ${l.meanA}\n` +
+      `probe shade ${s.size}: max rgb ${s.maxRgb}, mean alpha ${s.meanA}, max alpha ${s.maxA}`;
+    log(probe);
+    show();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typeset · eva-ui</title>
+<meta name="description" content="A playground for eva-ui prose typography: pick the measure, the faces, the size, the leading and the flow, then copy the CSS.">
+<link rel="icon" href="favicon.svg">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="../css/typeset.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="typeset.css">
+<script type="module" src="../js/eva.js"></script>
+<script type="module" src="site.js"></script>
+<script type="module" src="typeset.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="wide">
+
+  <div class="eva-ts-layout">
+
+    <aside class="eva-ts-panel eva-ts-controls" aria-label="Type controls">
+      <div class="eva-ts-head"><span>Typeset</span><span data-ts-theme>ORIGINAL</span></div>
+      <div class="eva-ts-rows">
+        <button type="button" class="eva-ts-row" data-ts-control="measure" aria-label="Measure: 70ch. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Measure</span><span class="eva-ts-row-value">70ch</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">↔</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="heading" aria-label="Heading font: Barlow Condensed. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Heading font</span><span class="eva-ts-row-value">Barlow Condensed</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">H</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="body" aria-label="Body font: Newsreader. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Body font</span><span class="eva-ts-row-value">Newsreader</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">Aa</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="mono" aria-label="Mono font: Share Tech Mono. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Mono font</span><span class="eva-ts-row-value">Share Tech Mono</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">{}</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="size" aria-label="Size: 15px. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Size</span><span class="eva-ts-row-value">15px</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">↕</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="leading" aria-label="Leading: 1.65. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Leading</span><span class="eva-ts-row-value">1.65</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">≡</span>
+        </button>
+        <button type="button" class="eva-ts-row" data-ts-control="flow" aria-label="Flow: 1.25em. Press to change.">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Flow</span><span class="eva-ts-row-value">1.25em</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">¶</span>
+        </button>
+        <button type="button" class="eva-ts-row eva-ts-shuffle" data-ts-control="shuffle" aria-label="Shuffle: random combination">
+          <span class="eva-ts-row-text"><span class="eva-ts-row-label">Shuffle</span><span class="eva-ts-row-value">Random combo</span></span>
+          <span class="eva-ts-glyph" aria-hidden="true">⤮</span>
+        </button>
+      </div>
+      <p class="eva-ts-status" role="status" aria-live="polite"></p>
+    </aside>
+
+    <section class="eva-ts-panel eva-ts-stage" aria-label="Preview">
+      <div class="eva-ts-scroll" tabindex="0" role="region" aria-label="Sample article">
+        <article class="eva-typeset" data-ts-article></article>
+      </div>
+      <div class="eva-ts-switch-wrap">
+        <div class="eva-ts-switch" role="group" aria-label="Sample">
+          <button type="button" class="eva-seg-item" data-ts-sample-btn="01" aria-label="Sample 01" aria-pressed="true" data-selected>01</button>
+          <button type="button" class="eva-seg-item" data-ts-sample-btn="02" aria-label="Sample 02" aria-pressed="false">02</button>
+          <button type="button" class="eva-seg-item" data-ts-sample-btn="03" aria-label="Sample 03" aria-pressed="false">03</button>
+          <button type="button" class="eva-seg-item" data-ts-sample-btn="04" aria-label="Sample 04" aria-pressed="false">04</button>
+          <button type="button" class="eva-seg-item" data-ts-sample-btn="05" aria-label="Sample 05" aria-pressed="false">05</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="eva-ts-panel eva-ts-setup" aria-label="Setup">
+      <div class="eva-ts-head"><span>Use it</span><span>3 steps</span></div>
+      <div class="eva-ts-setup-body">
+        <div class="eva-ts-step" data-ts-step="css"></div>
+        <div class="eva-ts-step" data-ts-step="faces"></div>
+        <div class="eva-ts-step" data-ts-step="wrap"></div>
+        <div class="eva-ts-step">
+          <div class="eva-ts-step-head"><span>Scale</span></div>
+          <table class="eva-ts-scale">
+            <thead>
+              <tr><th>Role</th><th>Face</th><th>Size / wt</th><th>Track</th></tr>
+            </thead>
+            <tbody data-ts-scale></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- The sample articles: ordinary HTML, styled by css/typeset.css alone. -->
+  <div hidden>
+    <template data-ts-sample="01">
+      <p class="eva-ts-kicker">Station HALCYON-2 / Bay 04</p>
+      <h1>Cold start of the relay array</h1>
+      <p class="eva-ts-kanji" lang="ja">起動手順</p>
+      <p class="eva-ts-lead">The array came up on the third attempt, eleven minutes behind the plan. Nothing failed; two breakers were simply closed in the wrong order.</p>
+      <div class="eva-ts-labels" aria-hidden="true"><span>RELAY</span><span>COOLANT</span><span>TRACE</span><span>LOG</span></div>
+      <h2>Before the first breaker</h2>
+      <p>Bring the bus to standby first. Leave <code>relay.arm = false</code> until every bay reports ready, or the array will start with whatever it finds.</p>
+      <pre><code>array.start({ bays: 4, ramp: 0.25, armed: false })</code></pre>
+      <h3>What the board showed</h3>
+      <ul>
+        <li>Bus voltage steady at 398 V</li>
+        <li>Bay 2 answered eight seconds late</li>
+        <li>Fan speed climbed without being asked</li>
+      </ul>
+      <ol>
+        <li>Close the bay breakers from the far end inwards.</li>
+        <li>Wait for four green lamps, not three.</li>
+        <li>Arm the relay, then note the time.</li>
+      </ol>
+      <blockquote>A lamp that is green too early deserves a second look.</blockquote>
+      <div class="eva-ts-readout"><span class="eva-ts-big">398</span><span class="eva-ts-unit">BUS VOLTAGE V</span></div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BUS</td><td>398</td><td>V</td></tr>
+          <tr><td>RAMP</td><td>0.25</td><td>/s</td></tr>
+          <tr><td>DELAY</td><td>8.0</td><td>s</td></tr>
+        </tbody>
+      </table>
+      <pre><code>array.arm()
+array.on("ready", (bay) =&gt; log(bay.id))</code></pre>
+      <p>The next start is planned for the morning watch. <kbd>Esc</kbd> drops the array back to standby at any point, and the breaker order is now printed on the panel door, next to the <a href="docs/installation.html">installation notes</a>.</p>
+    </template>
+    <template data-ts-sample="02">
+      <p class="eva-ts-kicker">Station HALCYON-2 / Bay 11</p>
+      <h1>Coolant loop, a maintenance note</h1>
+      <p class="eva-ts-kanji" lang="ja">冷却系統</p>
+      <p class="eva-ts-lead">The loop holds ninety litres and forgives very little. Most of the work is knowing how warm is normal before anything goes wrong.</p>
+      <div class="eva-ts-labels" aria-hidden="true"><span>RELAY</span><span>COOLANT</span><span>TRACE</span><span>LOG</span></div>
+      <h2>Flow and return</h2>
+      <p>Return temperature trails flow by a steady margin, so <code>delta = flow - back</code> tells you more than either reading on its own.</p>
+      <pre><code>const delta = (flow, back) =&gt; Math.abs(flow - back)</code></pre>
+      <h3>Where the heat goes</h3>
+      <ul>
+        <li>The pumps add a little of their own</li>
+        <li>The exchanger sheds most of it</li>
+        <li>The pipe run loses the rest</li>
+      </ul>
+      <ol>
+        <li>Note both temperatures at the top of the hour.</li>
+        <li>Compare the gap with yesterday's.</li>
+        <li>Bleed the loop when the gap passes six degrees.</li>
+      </ol>
+      <blockquote>The loop is a slow instrument. Read it slowly.</blockquote>
+      <div class="eva-ts-readout"><span class="eva-ts-big">90</span><span class="eva-ts-unit">LITRES IN CIRCUIT</span></div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VOLUME</td><td>90</td><td>l</td></tr>
+          <tr><td>DELTA</td><td>4.5</td><td>K</td></tr>
+          <tr><td>BLEED</td><td>6.0</td><td>K</td></tr>
+        </tbody>
+      </table>
+      <pre><code>loop.every("1h", read)
+if (delta &gt; 6) loop.bleed()</code></pre>
+      <p>A loop bled an hour early wastes a little coolant. A loop bled an hour late costs a pump, and the note in the log should say which of the two happened.</p>
+    </template>
+    <template data-ts-sample="03">
+      <p class="eva-ts-kicker">Station HALCYON-2 / Bay 02</p>
+      <h1>Watching the pressure trace</h1>
+      <p class="eva-ts-kanji" lang="ja">圧力監視</p>
+      <p class="eva-ts-lead">A trace means little until you have seen it do nothing. Give the first few minutes to the flat line and remember its texture.</p>
+      <div class="eva-ts-labels" aria-hidden="true"><span>RELAY</span><span>COOLANT</span><span>TRACE</span><span>LOG</span></div>
+      <h2>Sampling</h2>
+      <p>The sensor writes four samples a second. <code>trace.last(12)</code> returns three seconds of them, which is enough to tell a drift from a twitch.</p>
+      <pre><code>trace.last(12).map((p) =&gt; p.toFixed(2))</code></pre>
+      <h3>Alarms that earn their place</h3>
+      <ul>
+        <li>Pressure over the limit for three samples</li>
+        <li>A gap of more than one second</li>
+        <li>Two sensors that disagree</li>
+      </ul>
+      <ol>
+        <li>Choose the two sensors you believe.</li>
+        <li>Give each of them a single alarm.</li>
+        <li>Silence everything else for the shift.</li>
+      </ol>
+      <blockquote>Ten alarms are no louder than one. They are only harder to believe.</blockquote>
+      <div class="eva-ts-readout"><span class="eva-ts-big">1.04</span><span class="eva-ts-unit">BAR, HOLDING</span></div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PRESSURE</td><td>1.04</td><td>bar</td></tr>
+          <tr><td>RATE</td><td>4</td><td>/s</td></tr>
+          <tr><td>LIMIT</td><td>1.20</td><td>bar</td></tr>
+        </tbody>
+      </table>
+      <pre><code>trace.alarm("pressure", { over: 1.2, samples: 3 })</code></pre>
+      <p>If the line is flat and the figures are dull, leave the board alone. Boredom is the reading you were hoping for.</p>
+    </template>
+    <template data-ts-sample="04">
+      <p class="eva-ts-kicker">Station HALCYON-2 / Bay 19</p>
+      <h1>Writing the night log</h1>
+      <p class="eva-ts-kanji" lang="ja">夜間記録</p>
+      <p class="eva-ts-lead">The night log is read at six in the morning by someone who has not had coffee yet. Write for that reader and no other.</p>
+      <div class="eva-ts-labels" aria-hidden="true"><span>RELAY</span><span>COOLANT</span><span>TRACE</span><span>LOG</span></div>
+      <h2>What belongs in it</h2>
+      <p>Lead with what is true now, and keep guesses for the end. Anything the day watch must not touch goes on the <code>KEEP</code> line, alone.</p>
+      <pre><code>log.entry({ keep: "bay 3 isolated", pending: 2 })</code></pre>
+      <h3>The order of an entry</h3>
+      <ul>
+        <li>The state of the floor, in a line</li>
+        <li>Pending work, earliest first</li>
+        <li>The thing you nearly forgot</li>
+      </ul>
+      <ol>
+        <li>Set down the state.</li>
+        <li>Add the pending work.</li>
+        <li>Read it back once and initial it.</li>
+      </ol>
+      <blockquote>A log that needs explaining was written for its author.</blockquote>
+      <div class="eva-ts-readout"><span class="eva-ts-big">02</span><span class="eva-ts-unit">ITEMS PENDING</span></div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PENDING</td><td>2</td><td>items</td></tr>
+          <tr><td>KEEP</td><td>1</td><td>line</td></tr>
+          <tr><td>WATCH</td><td>3</td><td>crew</td></tr>
+        </tbody>
+      </table>
+      <pre><code>log.initial(watch)
+log.close()</code></pre>
+      <p>Nobody on the day watch should have to ask what you meant. Underline the line that matters and go home.</p>
+    </template>
+    <template data-ts-sample="05">
+      <p class="eva-ts-kicker">Station HALCYON-2 / Bay 27</p>
+      <h1>Drills for a silent board</h1>
+      <p class="eva-ts-kanji" lang="ja">無音訓練</p>
+      <p class="eva-ts-lead">A drill exists to use up decisions in advance. When the real call comes, the only thing left to do should be the thing you practised.</p>
+      <div class="eva-ts-labels" aria-hidden="true"><span>RELAY</span><span>COOLANT</span><span>TRACE</span><span>LOG</span></div>
+      <h2>How a drill runs</h2>
+      <p>Walk the checklist three times in a row. When <code>drill.delta()</code> comes back empty on the last pass, the checklist has stopped changing and can be trusted.</p>
+      <pre><code>drill.walk(list).delta(last).length === 0</code></pre>
+      <h3>Marks of a clean pass</h3>
+      <ul>
+        <li>No one improvises a step</li>
+        <li>The notes get shorter each time</li>
+        <li>It ends a little early</li>
+      </ul>
+      <ol>
+        <li>Read the checklist aloud.</li>
+        <li>Walk it with nobody prompting.</li>
+        <li>Cut what was not needed, and go again.</li>
+      </ol>
+      <blockquote>You will know the drill worked when nobody can recall it.</blockquote>
+      <div class="eva-ts-readout"><span class="eva-ts-big">12</span><span class="eva-ts-unit">MINUTES PER PASS</span></div>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Value</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PASSES</td><td>3</td><td>of 3</td></tr>
+          <tr><td>DELTA</td><td>0</td><td>steps</td></tr>
+          <tr><td>LENGTH</td><td>12</td><td>min</td></tr>
+        </tbody>
+      </table>
+      <pre><code>for (const n of [1, 2, 3]) drill.walk(list)</code></pre>
+      <p>A checklist that fits on one card will be followed. One that needs a binder will be admired and ignored.</p>
+    </template>
+  </div>
+
+</eva-site-page>
+</div>
+</body>
+</html>

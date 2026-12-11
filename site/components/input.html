@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input &amp; Textarea · eva-ui</title>
+<meta name="description" content="Text fields on native input, textarea and select elements, with a labelled field wrapper and an optional clear button.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Text input with clear button and textarea. Classes on the native <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code> and <code>&lt;select&gt;</code>; a small module runs the clear button.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 440px">
+        <div class="eva-field">
+          <label class="eva-field-label" for="in-code">DIRECTIVE ACCESS CODE</label>
+          <div class="eva-input-group">
+            <input id="in-code" class="eva-input" placeholder="ENTER CODE..." value="CODE: 418-AAA">
+            <button type="button" class="eva-input-clear" aria-label="Clear access code">CLR</button>
+          </div>
+        </div>
+        <div class="eva-field">
+          <label class="eva-field-label" for="in-report">BRIDGE OPERATOR LOG</label>
+          <textarea id="in-report" class="eva-textarea" rows="3">Pattern Blue detected at 380m. Counter-field standing by.</textarea>
+        </div>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css" js="components/input.js">
+      The module is only for the clear button, and registers no element: importing it once covers every input group in the document, including ones added later. Fields without a clear button need the stylesheets alone.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put <code>eva-input</code> on an input and <code>eva-textarea</code> on a textarea. <code>eva-field</code> stacks a label over a control. The value, validation and events are the browser's.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-field">
+          <label class="eva-field-label" for="pilot">PILOT DESIGNATION</label>
+          <input id="pilot" class="eva-input" placeholder="ENTER DESIGNATION...">
+        </div>
+      </script>
+    </eva-site-code>
+    <p>For a clear button, wrap the input in an <code>eva-input-group</code> and add a <code>&lt;button class="eva-input-clear"&gt;</code> after it. The group draws the frame. Give the input a <code>placeholder</code>: the stylesheet uses it to hide the button while the input is empty.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-input-group">
+          <input class="eva-input" aria-label="Access code" placeholder="ENTER CODE...">
+          <button type="button" class="eva-input-clear" aria-label="Clear access code">CLR</button>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Plain input">
+      <p class="eva-example-desc">An input with a placeholder and no group.</p>
+      <template>
+        <div class="eva-field" style="max-width: 440px">
+          <label class="eva-field-label" for="in-plain">PILOT DESIGNATION</label>
+          <input id="in-plain" class="eva-input" placeholder="ENTER DESIGNATION...">
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Clear button">
+      <p class="eva-example-desc">CLR, or Escape in the input, empties it and keeps focus there. The input fires <code>eva-clear</code> first; cancel it to keep the text. Here the sealed code refuses.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 440px">
+          <div class="eva-field">
+            <label class="eva-field-label" for="in-clr">ACCESS CODE</label>
+            <div class="eva-input-group">
+              <input id="in-clr" class="eva-input" placeholder="ENTER CODE..." value="CODE: 418-AAA">
+              <button type="button" class="eva-input-clear" aria-label="Clear access code">CLR</button>
+            </div>
+          </div>
+          <div class="eva-field">
+            <label class="eva-field-label" for="in-keep">SEALED CODE (CLEAR IS CANCELLED)</label>
+            <div class="eva-input-group">
+              <input id="in-keep" class="eva-input" placeholder="ENTER CODE..." value="MAGI-00">
+              <button type="button" class="eva-input-clear" aria-label="Clear sealed code">CLR</button>
+            </div>
+          </div>
+          <div class="eva-inline-meta">LAST EVENT: <strong id="in-clr-out">NONE</strong></div>
+        </div>
+
+        <script type="module">
+          const out = document.getElementById("in-clr-out");
+          document.getElementById("in-clr").addEventListener("eva-clear", () => {
+            out.textContent = "ACCESS CODE CLEARED";
+          });
+          document.getElementById("in-keep").addEventListener("eva-clear", (event) => {
+            event.preventDefault();
+            out.textContent = "CLEAR REFUSED";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Textarea">
+      <p class="eva-example-desc"><code>eva-textarea</code> is a block that resizes vertically. <code>rows</code> sets its starting height.</p>
+      <template>
+        <div class="eva-field" style="max-width: 440px">
+          <label class="eva-field-label" for="in-log">BRIDGE OPERATOR LOG</label>
+          <textarea id="in-log" class="eva-textarea" rows="4" placeholder="ENTER LOG..."></textarea>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Native select">
+      <p class="eva-example-desc"><code>eva-input</code> on a <code>&lt;select&gt;</code> frames it like an input and draws the arrow. The list is the browser's own; for a styled list see <a href="select.html">Select</a>.</p>
+      <template>
+        <div class="eva-field" style="max-width: 440px">
+          <label class="eva-field-label" for="in-unit">UNIT</label>
+          <select id="in-unit" class="eva-input">
+            <option>UNIT-00 · PROTOTYPE</option>
+            <option selected>UNIT-01 · TEST TYPE</option>
+            <option>UNIT-02 · PRODUCTION MODEL</option>
+          </select>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc">The native <code>disabled</code> attribute dims an input, a textarea or a whole input group.</p>
+      <template>
+        <div class="eva-stack-md" style="width: 100%; max-width: 440px">
+          <div class="eva-field">
+            <label class="eva-field-label" for="in-locked">SEALED RECORD</label>
+            <input id="in-locked" class="eva-input" value="ACCESS DENIED" disabled>
+          </div>
+          <div class="eva-field">
+            <label class="eva-field-label" for="in-locked-ta">SEALED LOG</label>
+            <textarea id="in-locked-ta" class="eva-textarea" rows="2" placeholder="NO ENTRY" disabled></textarea>
+          </div>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Input is a set of classes on native form controls.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-input</td><td>input | select</td><td>A single-line field. On a <code>&lt;select&gt;</code>, the same frame with an arrow.</td></tr>
+          <tr><td>eva-textarea</td><td>textarea</td><td>A multi-line field, resizable vertically.</td></tr>
+          <tr><td>eva-field</td><td>div</td><td>A label stacked over a control, full width.</td></tr>
+          <tr><td>eva-field-label</td><td>label</td><td>The field's label. Point its <code>for</code> at the control's <code>id</code>.</td></tr>
+          <tr><td>eva-input-group</td><td>div</td><td>An input and a clear button in one frame. The input inside loses its own border.</td></tr>
+          <tr><td>eva-input-clear</td><td>button</td><td>The clear button of a group. Hidden while the input is empty, disabled or read-only.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The native attributes the stylesheet and the module read:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>value</td><td>string</td><td>""</td><td>The initial text. The live text is the <code>value</code> property.</td></tr>
+          <tr><td>placeholder</td><td>string</td><td>—</td><td>Hint text, at half strength. In an input group it is also what lets the clear button hide on an empty input; without one the button always shows.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed, not focusable, not submitted. In a group, the whole group dims and the clear button goes.</td></tr>
+          <tr><td>readonly</td><td>boolean</td><td>false</td><td>Focusable but not editable. The clear button is hidden and Escape does not clear.</td></tr>
+          <tr><td>rows</td><td>number</td><td>2</td><td>On a textarea: its starting height in lines.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>On the input or textarea. All three bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>input</td><td>—</td><td>Native: on every edit. Also fired when the field is cleared.</td></tr>
+          <tr><td>change</td><td>—</td><td>Native: when an edit is committed, on blur or Enter. Also fired when the field is cleared.</td></tr>
+          <tr><td>eva-clear</td><td>—</td><td>Before the clear button, Escape or <code>clearInput()</code> empties the field. Cancelable: <code>preventDefault()</code> keeps the text, and then no <code>input</code> or <code>change</code> follows.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Escape</td><td>In a filled input of a group that has a clear button: clear it. With nothing to clear, the key is left alone, so it can still close a dialog around the field.</td></tr>
+          <tr><td>Tab</td><td>From the input to its clear button, when the button is showing.</td></tr>
+          <tr><td>Enter / Space</td><td>On the clear button: clear the input and return focus to it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/input.js</code> listens on the document for presses on <code>.eva-input-clear</code> and for Escape. It exports one function.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>clearInput</td><td>(field) =&gt; boolean</td><td>Empty an input or textarea as its clear button would, events included. Returns <code>false</code> when the field was empty, disabled or read-only, or a listener cancelled <code>eva-clear</code>. It does not move focus.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { clearInput } from "eva-ui/js/components/input.js";
+
+        clearInput(document.getElementById("pilot"));
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>Every control needs a name: a <code>&lt;label class="eva-field-label" for="…"&gt;</code>, or an <code>aria-label</code> where there is no visible label. A placeholder is not a name. The clear button shows three letters, so give it an <code>aria-label</code> that says what it clears.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

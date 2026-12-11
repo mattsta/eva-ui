@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks · eva-ui</title>
+<meta name="description" content="Larger assemblies built from eva-ui components, ready to drop into a screen.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../directory.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc" heading="Blocks">
+
+  <p class="eva-doc-desc">Larger assemblies built from the components, ready to drop into a screen.</p>
+
+  <section class="eva-doc-section" id="all-blocks">
+    <h2 class="eva-doc-h2">All blocks</h2>
+    <div class="eva-dir-grid">
+      <div class="eva-dir-card">
+        <div class="eva-site-dir-preview" aria-hidden="true" inert>
+          <div style="width: 1100px; zoom: 0.2">
+            <eva-sync-block id="blocks-sync" source="KESTREL-04 · PHASE MONITOR" show-strips="false"></eva-sync-block>
+          </div>
+        </div>
+        <div class="eva-dir-top"><span class="eva-dir-num">42</span><span class="eva-dir-cat">Blocks</span></div>
+        <a class="eva-dir-name" href="sync-block.html">Sync Block</a>
+        <div class="eva-dir-jp" lang="ja">同期</div>
+      </div>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+<script type="module">
+  import { syncPreset } from "../../js/lib/sync-model.js";
+
+  await customElements.whenDefined("eva-sync-block");
+  Object.assign(document.getElementById("blocks-sync"), syncPreset("critical"));
+</script>
+</body>
+</html>

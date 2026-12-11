@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+<script type="module">
+let n = 0;
+const count = document.getElementById("count");
+document.getElementById("actions").addEventListener("click", (event) => {
+  if (event.target.closest(".eva-btn")) count.textContent = String(++n).padStart(3, "0");
+});
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Button</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Variants</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start" id="actions">
+        <button type="button" class="eva-btn" data-variant="primary">EXECUTE DIRECTIVE</button>
+        <button type="button" class="eva-btn" data-variant="secondary">STANDBY MODE</button>
+        <button type="button" class="eva-btn" data-variant="nominal">INVERT A.T. FIELD</button>
+        <button type="button" class="eva-btn" data-variant="emergency">EMERGENCY OVERRIDE</button>
+        <button type="button" class="eva-btn" data-variant="monolith">EPISODE: 01</button>
+        <button type="button" class="eva-btn" data-variant="secondary" disabled>LOCKED</button>
+      </div>
+      <div class="eva-inline-meta">ACTIVATIONS LOGGED: <strong id="count">000</strong></div>
+    </section>
+    <section>
+      <h2>Disabled</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <button type="button" class="eva-btn" data-variant="primary" disabled>PRIMARY</button>
+        <button type="button" class="eva-btn" disabled>SECONDARY</button>
+        <button type="button" class="eva-btn" data-variant="nominal" disabled>NOMINAL</button>
+        <button type="button" class="eva-btn" data-variant="emergency" disabled>EMERGENCY</button>
+        <button type="button" class="eva-btn" data-variant="monolith" disabled>MONOLITH</button>
+      </div>
+    </section>
+    <section>
+      <h2>Links and form buttons</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <a class="eva-btn" data-variant="primary" href="#actions">LINK AS BUTTON</a>
+        <a class="eva-btn" href="#actions">SECONDARY LINK</a>
+        <input type="submit" class="eva-btn" data-variant="nominal" value="INPUT TYPE=SUBMIT">
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

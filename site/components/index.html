@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components · eva-ui</title>
+<meta name="description" content="Every eva-ui component, each with a live preview, its code, examples and an API reference.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../../css/components/flow.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../directory.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../../js/components/flow.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc" heading="Components">
+
+  <p class="eva-doc-desc"><span id="dir-count">41</span> components, each with a live preview, its code, examples and an API reference.</p>
+
+  <!-- the cards are built from site/nav.js by the script below -->
+  <section class="eva-doc-section" id="inputs">
+    <h2 class="eva-doc-h2">Inputs</h2>
+    <div class="eva-dir-grid" data-dir="Inputs"></div>
+  </section>
+  <section class="eva-doc-section" id="display">
+    <h2 class="eva-doc-h2">Display</h2>
+    <div class="eva-dir-grid" data-dir="Display"></div>
+  </section>
+  <section class="eva-doc-section" id="overlay">
+    <h2 class="eva-doc-h2">Overlay</h2>
+    <div class="eva-dir-grid" data-dir="Overlay"></div>
+  </section>
+  <section class="eva-doc-section" id="navigation">
+    <h2 class="eva-doc-h2">Navigation</h2>
+    <div class="eva-dir-grid" data-dir="Navigation"></div>
+  </section>
+  <section class="eva-doc-section" id="telemetry">
+    <h2 class="eva-doc-h2">Telemetry</h2>
+    <div class="eva-dir-grid" data-dir="Telemetry"></div>
+  </section>
+
+</eva-site-page>
+</div>
+
+<script type="module">
+  import { SECTIONS } from "../nav.js";
+  import { syncPreset } from "../../js/lib/sync-model.js";
+  import { systemMapTriad } from "../../js/lib/system-map.js";
+  import { connectorsPreset } from "../../js/lib/connectors.js";
+  import { BAR_SHIFT, AREA_MONTHS, lineTrace } from "../../js/lib/charts.js";
+  import { EVA_FLOW_SAMPLE } from "../../js/components/flow.js";
+
+  // which heading a component is listed under; anything unlisted goes to Telemetry
+  const CATEGORY = {
+    Inputs: ["button", "checkbox", "input", "radio", "segmented-control", "select", "slider", "switch", "toggle-group"],
+    Display: ["accordion", "alert", "badge", "card", "collapsible", "stat-tile", "status-plate"],
+    Overlay: ["alert-dialog", "alert-flash", "dialog", "emergency-hex", "emergency", "popover", "toast", "tooltip"],
+    Navigation: ["tabs"],
+  };
+  const categoryOf = (slug) => Object.keys(CATEGORY).find((name) => CATEGORY[name].includes(slug)) || "Telemetry";
+
+  // a preview: markup drawn `width` px wide and scaled by `zoom` to fit the window
+  const box = (width, zoom, html) => `<div style="width: ${width}px; zoom: ${zoom}">${html}</div>`;
+  const row = (html) => `<div class="eva-wrap-row" style="justify-content: center; flex-wrap: nowrap">${html}</div>`;
+  const PREVIEW = {
+    button: row(`<button class="eva-btn" data-variant="primary">ENGAGE</button><button class="eva-btn" data-variant="secondary">ABORT</button>`),
+    checkbox: box(260, 0.8, `<div class="eva-check-group">
+      <label class="eva-check-row"><input type="checkbox" class="eva-check-box" checked><span class="eva-check-label">Plug Pressurized</span></label>
+      <label class="eva-check-row"><input type="checkbox" class="eva-check-box"><span class="eva-check-label">Release Bolts</span></label></div>`),
+    input: box(220, 0.9, `<div class="eva-field"><label class="eva-field-label">ACCESS CODE</label><input class="eva-input" value="CODE: 418-AAA" tabindex="-1"></div>`),
+    radio: box(260, 0.8, `<div class="eva-radio-group">
+      <label class="eva-radio-row"><input type="radio" class="eva-radio-btn" name="dir-radio"><span class="eva-check-label">External Umbilical</span></label>
+      <label class="eva-radio-row"><input type="radio" class="eva-radio-btn" name="dir-radio" checked><span class="eva-check-label">Internal Battery</span></label></div>`),
+    "segmented-control": `<div class="eva-seg">
+      <label class="eva-seg-item" data-tone="mint"><input type="radio" name="dir-seg">STANDBY</label>
+      <label class="eva-seg-item"><input type="radio" name="dir-seg" checked>CONTACT</label>
+      <label class="eva-seg-item" data-tone="alert"><input type="radio" name="dir-seg">CRITICAL</label></div>`,
+    select: box(250, 0.85, `<select class="eva-select-trigger" tabindex="-1"><button><selectedcontent></selectedcontent></button>
+      <option class="eva-select-item" selected><span class="eva-select-text">UNIT KESTREL-04</span> <span class="eva-select-jp">四号機</span></option></select>`),
+    slider: box(200, 1, `<div class="eva-ctrl-row"><input type="range" class="eva-slider" value="64" tabindex="-1"><output class="eva-ctrl-val">64%</output></div>`),
+    switch: row(`<input type="checkbox" role="switch" class="eva-switch" checked><input type="checkbox" role="switch" class="eva-switch">`),
+    "toggle-group": `<eva-toggle-group multiple>
+      <button type="button" class="eva-toggle" value="01" aria-pressed="true">01</button>
+      <button type="button" class="eva-toggle" value="02">02</button>
+      <button type="button" class="eva-toggle" value="03" aria-pressed="true">03</button>
+      <button type="button" class="eva-toggle" value="04">04</button></eva-toggle-group>`,
+
+    accordion: box(400, 0.55, `<div class="eva-accordion">
+      <details class="eva-acc-item" open><summary class="eva-acc-trigger"><span class="eva-acc-num">01</span><span class="eva-acc-title">A.T. Field Neutralization</span><span class="eva-acc-jp">絶対恐怖領域</span><span class="eva-acc-chevron">▸</span></summary>
+        <div class="eva-acc-panel">Deploy opposing phase barrier to erode the hostile field.</div></details>
+      <details class="eva-acc-item"><summary class="eva-acc-trigger"><span class="eva-acc-num">02</span><span class="eva-acc-title">Umbilical Power Routing</span><span class="eva-acc-jp">電源供給</span><span class="eva-acc-chevron">▸</span></summary></details></div>`),
+    alert: box(400, 0.56, `<div class="eva-alert" data-variant="warning"><div class="eva-alert-rail"></div><div class="eva-alert-body">
+      <div class="eva-alert-head"><span class="eva-alert-jp">警戒態勢</span><span class="eva-alert-title">PATTERN BLUE DETECTED</span></div>
+      <p class="eva-alert-desc">Unidentified bio-signature confirmed at 380 m. Counter-field standing by.</p></div></div>`),
+    badge: `<div class="eva-wrap-row" style="justify-content: center; max-width: 210px"><span class="eva-badge" data-variant="amber">PRIORITY: AAA</span><span class="eva-badge" data-variant="blue">PATTERN: BLUE</span><span class="eva-badge" data-variant="mint">NOMINAL</span><span class="eva-badge" data-variant="emergency">LIMIT</span></div>`,
+    card: box(260, 0.5, `<article class="eva-episode-card"><div class="eva-ep-kicker">EPISODE: 01</div><div class="eva-ep-jp"><span>使</span><span>徒、襲来</span></div><div class="eva-ep-sub">ANGEL ATTACK</div></article>`),
+    collapsible: box(400, 0.55, `<details class="eva-collapsible" open><summary class="eva-coll-head"><div><div class="eva-coll-jp">機密記録 · FILE 4088</div><div class="eva-coll-title">ENTRY PLUG BIO-METRICS</div></div><span class="eva-btn" data-variant="secondary">CONCEAL</span></summary>
+      <div class="eva-coll-panel"><div class="eva-kv-row"><span>PLUG DEPTH</span><strong class="eva-txt-alert">−14.6</strong></div><div class="eva-kv-row"><span>LCL OXYGENATION</span><strong class="eva-txt-mint">99.9984%</strong></div></div></details>`),
+    "stat-tile": box(220, 0.8, `<eva-stat-tile label="P99 LATENCY" label-jp="遅延" value="482" unit="ms" caption="BUDGET 400 ms" tone="warn"></eva-stat-tile>`),
+    "status-plate": `<div class="eva-stack-sm" style="align-items: center; zoom: 0.8"><eva-status-plate tone="ok" live="false"></eva-status-plate><eva-status-plate tone="alert" live="false"></eva-status-plate></div>`,
+
+    "alert-dialog": box(460, 0.42, `<dialog open class="eva-dialog" data-variant="emergency"><div class="eva-dialog-hazard"></div><div class="eva-dialog-inner">
+      <div class="eva-dialog-jp">電源供給切断確認</div><h2 class="eva-dialog-title">CONFIRM UMBILICAL CABLE SEVERANCE?</h2>
+      <div class="eva-dialog-actions"><button class="eva-btn" data-variant="secondary">ABORT</button><button class="eva-btn" data-variant="emergency">CONFIRM SEVER</button></div></div></dialog>`),
+    "alert-flash": box(520, 0.32, `<div class="eva-af-stage"><eva-alert-flash variant="emergency" align="center" contained></eva-alert-flash></div>`),
+    dialog: box(460, 0.42, `<dialog open class="eva-dialog"><div class="eva-dialog-inner">
+      <div class="eva-dialog-jp">挿入管設定</div><h2 class="eva-dialog-title">ENTRY PLUG CONFIGURATION</h2>
+      <p class="eva-dialog-desc">Update unit callsign before launch confirmation.</p>
+      <div class="eva-dialog-actions"><button class="eva-btn" data-variant="secondary">CLOSE</button><button class="eva-btn" data-variant="primary">COMMIT</button></div></div></dialog>`),
+    "emergency-hex": `<div class="eva-wrap-row" style="flex-wrap: nowrap"><eva-emergency-hex size="84" decorative></eva-emergency-hex><eva-emergency-hex size="84" tone="amber" word="EVACUATE" decorative></eva-emergency-hex></div>`,
+    emergency: `<div class="eva-wrap-row" style="flex-wrap: nowrap; gap: 2px"><eva-emergency-hex size="64" lit decorative></eva-emergency-hex><eva-emergency-hex size="64" lit decorative></eva-emergency-hex><eva-emergency-hex size="64" lit decorative></eva-emergency-hex></div>`,
+    popover: box(360, 0.58, `<div class="eva-popover"><div class="eva-pop-jp">胸部核隔壁</div><h3 class="eva-pop-title">K4-05 · STERNAL BIO-CORE</h3><p class="eva-pop-desc">Core containment integrity at 41%. Thermal load 138.4°C.</p></div>`),
+    toast: box(380, 0.56, `<div class="eva-toast-stack"><div class="eva-toast" data-variant="amber"><span class="eva-toast-jp">使徒識別</span><span class="eva-toast-msg">BLOOD TYPE CONFIRMED: PATTERN BLUE</span><button class="eva-toast-x">×</button></div>
+      <div class="eva-toast" data-variant="mint"><span class="eva-toast-jp">同調完了</span><span class="eva-toast-msg">SYNCHRONIZATION NOMINAL</span><button class="eva-toast-x">×</button></div></div>`),
+    tooltip: `<div class="eva-stack-sm" style="align-items: center; zoom: 0.8"><div class="eva-tooltip" style="max-width: 250px">Mesolimbic neural pathway linking pilot to core.</div><button class="eva-btn" data-variant="secondary">A10 NERVE</button></div>`,
+
+    tabs: box(420, 0.54, `<eva-tabs class="eva-tabs" value="a"><div class="eva-tablist"><button class="eva-tab" data-value="a">01 ANATOMY</button><button class="eva-tab" data-value="b">02 HARMONICS</button><button class="eva-tab" data-value="c">03 CORE HEX</button></div>
+      <div class="eva-tabpanel" data-value="a"><strong>機体診断 // UNIT KESTREL-04:</strong> Port shoulder pylon integrity 34%. Sternal bio-core temperature 139.6°C.</div>
+      <div class="eva-tabpanel" data-value="b" hidden></div><div class="eva-tabpanel" data-value="c" hidden></div></eva-tabs>`),
+
+    "area-chart": box(520, 0.41, `<eva-area-chart data-months x-key="month" height="170" stacked series='[{"key":"sync","label":"SYNC","tone":"amber"},{"key":"field","label":"FIELD","tone":"blue"}]'></eva-area-chart>`),
+    "bar-chart": box(520, 0.41, `<eva-bar-chart data-shift x-key="hour" height="170" highlight="[3,10]" series='[{"key":"core","label":"CORE","tone":"mint"}]'></eva-bar-chart>`),
+    "line-chart": box(520, 0.41, `<eva-line-chart data-trace x-key="t" curve="linear" max="12" ticks="4" limit="10.5" height="170" series='[{"key":"link","label":"LINK A","tone":"amber"}]'></eva-line-chart>`),
+    "hex-field": box(640, 0.34, `<eva-hex-field label="false" bands="false" interactive="false" intensity="74"></eva-hex-field>`),
+    connectors: box(860, 0.21, `<eva-connectors data-wall interactive="false" labels="codes"></eva-connectors>`),
+    countdown: box(206, 1, `<eva-countdown-digits mins="4" secs="54" centis="08"></eva-countdown-digits>`),
+    flow: box(760, 0.3, `<eva-flow data-flow interactive="false" height="360" aria-label="Program logic"></eva-flow>`),
+    waveform: `<div style="width: 100%; height: 96px"><eva-waveform phase="14" axis="false" grid="false"></eva-waveform></div>`,
+    progress: box(200, 1, `<eva-progress label="UPLOAD" value="62" show-value tone="amber"></eva-progress>`),
+    meter: box(200, 1, `<eva-meter label="CPU LOAD" value="64" low="60" high="85" optimum="20" show-value ticks></eva-meter>`),
+    "level-bars": box(240, 0.85, `<eva-level-bars threshold="55" columns='[{"key":"a","label":"CRAN","value":90},{"key":"b","label":"PYL-L","value":49},{"key":"c","label":"CORE","value":55},{"key":"d","label":"THOR","value":75}]'></eva-level-bars>`),
+    "phase-plot": box(1000, 0.22, `<eva-phase-plot data-sync></eva-phase-plot>`),
+    scope: box(700, 0.32, `<eva-scope data-sync></eva-scope>`),
+    "offset-strips": box(900, 0.25, `<eva-offset-strips data-sync></eva-offset-strips>`),
+    "system-map": box(520, 0.41, `<eva-system-map data-triad layout="triad" compact animate="false"></eva-system-map>`),
+    table: box(420, 0.54, `<div class="eva-table-wrap"><table class="eva-table"><thead><tr><th>CODE</th><th>SECTOR</th><th>INT</th><th>STATUS</th></tr></thead><tbody>
+      <tr><td class="eva-td-mono">K4-01</td><td>CRANIAL / A10 LINK</td><td class="eva-td-mono">90%</td><td><span class="eva-badge" data-variant="mint">NOMINAL</span></td></tr>
+      <tr><td class="eva-td-mono">K4-03</td><td>PORT RESTRAINT PYLON</td><td class="eva-td-mono">49%</td><td><span class="eva-badge" data-variant="emergency">CRITICAL</span></td></tr>
+      <tr><td class="eva-td-mono">K4-05</td><td>STERNAL BIO-CORE</td><td class="eva-td-mono">55%</td><td><span class="eva-badge" data-variant="amber">ALERT</span></td></tr></tbody></table></div>`),
+  };
+
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  const pages = SECTIONS.find((section) => section.id === "components").pages;
+  document.getElementById("dir-count").textContent = pages.length;
+
+  for (const page of pages) {
+    const slug = page.path.split("/").pop();
+    const category = categoryOf(slug);
+    const preview = el("div", { className: "eva-site-dir-preview", inert: true, innerHTML: PREVIEW[slug] || "" });
+    preview.setAttribute("aria-hidden", "true");
+    const jp = el("div", { className: "eva-dir-jp", textContent: page.jp || "" });
+    jp.lang = "ja";
+    document.querySelector(`[data-dir="${category}"]`).append(
+      el(
+        "div",
+        { className: "eva-dir-card" },
+        preview,
+        el("div", { className: "eva-dir-top" }, el("span", { className: "eva-dir-num", textContent: page.num }), el("span", { className: "eva-dir-cat", textContent: category })),
+        el("a", { className: "eva-dir-name", href: `${slug}.html`, textContent: page.name }),
+        jp,
+      ),
+    );
+  }
+
+  // data for the live previews
+  const each = (selector, fn) => document.querySelectorAll(selector).forEach(fn);
+  each("[data-months]", (chart) => (chart.data = AREA_MONTHS));
+  each("[data-shift]", (chart) => (chart.data = BAR_SHIFT));
+  each("[data-trace]", (chart) => (chart.data = lineTrace()));
+  each("[data-sync]", (part) => Object.assign(part, syncPreset("critical")));
+  each("[data-triad]", (map) => (map.data = systemMapTriad("critical")));
+  each("[data-wall]", (wall) => (wall.value = connectorsPreset("critical")));
+  each("[data-flow]", (flow) => (flow.graph = EVA_FLOW_SAMPLE));
+</script>
+</body>
+</html>

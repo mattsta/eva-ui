@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input &amp; Textarea · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/input.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Input &amp; Textarea</h1><span data-demo-themes></span></header>
+
+    <section style="max-width: 440px">
+      <h2>Field, input group and textarea</h2>
+      <div class="eva-stack-md">
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-code-in">DIRECTIVE ACCESS CODE</label>
+          <div class="eva-input-group">
+            <input id="eva-code-in" class="eva-input" placeholder="ENTER CODE..." value="CODE: 418-AAA">
+            <button type="button" class="eva-input-clear" aria-label="Clear access code">CLR</button>
+          </div>
+        </div>
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-report-ta">BRIDGE OPERATOR LOG</label>
+          <textarea id="eva-report-ta" class="eva-textarea" rows="3">Pattern Blue detected at 380m. Counter-field standing by.</textarea>
+        </div>
+      </div>
+    </section>
+    <section style="max-width: 440px">
+      <h2>Plain, placeholder, select, disabled</h2>
+      <div class="eva-stack-md">
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-plain-in">PILOT DESIGNATION</label>
+          <input id="eva-plain-in" class="eva-input" placeholder="ENTER DESIGNATION...">
+        </div>
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-unit-sel">UNIT</label>
+          <select id="eva-unit-sel" class="eva-input">
+            <option>UNIT-00 · PROTOTYPE</option>
+            <option selected>UNIT-01 · TEST TYPE</option>
+            <option>UNIT-02 · PRODUCTION MODEL</option>
+          </select>
+        </div>
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-locked-in">SEALED RECORD</label>
+          <input id="eva-locked-in" class="eva-input" value="ACCESS DENIED" disabled>
+        </div>
+        <div class="eva-field">
+          <label class="eva-field-label" for="eva-locked-ta">SEALED LOG</label>
+          <textarea id="eva-locked-ta" class="eva-textarea" rows="2" placeholder="NO ENTRY" disabled></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

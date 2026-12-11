@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert Flash · eva-ui</title>
+<meta name="description" content="eva-alert-flash: a full-screen alarm card with a scrolling word band, in emergency, danger and alert looks.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A full-screen alarm card: a huge word scrolls through a band while chevron tapes, kanji plates and tags blink. Three looks: emergency, danger and alert.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%">
+        <div class="eva-wrap-row" style="justify-content: space-between; gap: 10px">
+          <div class="eva-seg" role="radiogroup" aria-label="Alert flash look" id="af-demo-variant">
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="af-demo-variant" value="emergency" checked>EMERGENCY</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="af-demo-variant" value="danger">DANGER</label>
+            <label class="eva-seg-item"><input type="radio" name="af-demo-variant" value="alert">ALERT</label>
+          </div>
+          <div class="eva-seg" role="radiogroup" aria-label="Word layout" id="af-demo-align">
+            <label class="eva-seg-item"><input type="radio" name="af-demo-align" value="center" checked>CENTER</label>
+            <label class="eva-seg-item"><input type="radio" name="af-demo-align" value="marquee">MARQUEE</label>
+          </div>
+          <button type="button" class="eva-btn" data-variant="emergency" id="af-demo-fire">FIRE FULL SCREEN · 3 S</button>
+        </div>
+
+        <!-- the preview: drawn inside its positioned parent -->
+        <div class="eva-af-stage">
+          <eva-alert-flash id="af-demo-preview" variant="emergency" align="center" contained></eva-alert-flash>
+        </div>
+
+        <!-- the real thing: closed until fired, closes itself after 3 s or on Escape -->
+        <eva-alert-flash id="af-demo-full" open="false" align="center" duration="3000"></eva-alert-flash>
+      </div>
+
+      <script type="module">
+        const preview = document.getElementById("af-demo-preview");
+        const full = document.getElementById("af-demo-full");
+
+        document.getElementById("af-demo-variant").addEventListener("change", (event) => {
+          preview.variant = full.variant = event.target.value;
+        });
+        document.getElementById("af-demo-align").addEventListener("change", (event) => {
+          preview.align = full.align = event.target.value;
+        });
+        document.getElementById("af-demo-fire").addEventListener("click", () => {
+          full.open = true;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/alert-flash.css" js="components/alert-flash.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>The card is shown unless <code>open</code> is <code>"false"</code>, so a card that waits for a trigger is written with <code>open="false"</code>. Without <code>contained</code> it covers the whole screen: it goes to the top layer, the page behind stops scrolling and Escape dismisses it. Give it a <code>duration</code> and it closes itself. Each change of <code>open</code> to true restarts the card.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <!-- full screen, closed until tripped, closes itself -->
+        <eva-alert-flash id="trip" open="false" duration="2400"></eva-alert-flash>
+
+        <!-- your own words; danger corners and the alert caution bar use tag -->
+        <eva-alert-flash variant="danger" word="OVERHEAT" jp="過熱" tag="CORE"></eva-alert-flash>
+
+        <!-- inside a positioned box instead of over the screen -->
+        <div style="position: relative; aspect-ratio: 16 / 9; overflow: hidden">
+          <eva-alert-flash variant="alert" align="center" contained></eva-alert-flash>
+        </div>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const trip = document.getElementById("trip");
+        trip.open = true;
+
+        trip.addEventListener("eva-done", (event) => {
+          console.log(event.detail.reason);   // "duration" or "escape"
+          // event.preventDefault() keeps the card up
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Danger with a tag">
+      <p class="eva-example-desc">The danger variant takes a custom word, kanji and corner tag, drawn inside its positioned parent with <code>contained</code>.</p>
+      <template>
+        <div style="position: relative; width: 100%; height: 220px; overflow: hidden">
+          <eva-alert-flash variant="danger" word="OVERHEAT" jp="過熱" tag="CORE" contained></eva-alert-flash>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Alert, slow and centred">
+      <p class="eva-example-desc">The alert variant with <code>align="center"</code> sets the word once, with a slow blink rate.</p>
+      <template>
+        <div style="position: relative; width: 100%; height: 220px; overflow: hidden">
+          <eva-alert-flash variant="alert" word="LOCKDOWN" tag="SECTOR 7" align="center" rate="1" contained></eva-alert-flash>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Emergency marquee">
+      <p class="eva-example-desc">The default emergency variant scrolls its word across the band, here at a slower speed.</p>
+      <template>
+        <div style="position: relative; width: 100%; height: 220px; overflow: hidden">
+          <eva-alert-flash variant="emergency" word="KESTREL-04" speed="0.3" contained></eva-alert-flash>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>variant</td><td>"emergency" | "danger" | "alert"</td><td>"emergency"</td><td><code>emergency</code>: black field, red chevron tapes that blink, kanji plates, an orange word band scrolling left. <code>danger</code>: flat red field, a black band with the word in red, kanji plates above and below, outlined corner tags that blink with the word. <code>alert</code>: orange-red field, black arrow tapes running inward, a black word that fades out while a caution bar takes its place.</td></tr>
+          <tr><td>open</td><td>boolean</td><td>true</td><td>Shown or not. On by default: write <code>open="false"</code> to start closed. A change to true restarts the card.</td></tr>
+          <tr><td>word</td><td>string</td><td>—</td><td>The big word. Defaults to the variant name in capitals.</td></tr>
+          <tr><td>jp</td><td>string</td><td>—</td><td>Kanji on the plates. Defaults: 非常事態, 危険, 警報.</td></tr>
+          <tr><td>tag</td><td>string</td><td>—</td><td>Small label: the danger corner tags and the alert caution bar. Defaults: EMERGENCY, ALERT, CAUTION.</td></tr>
+          <tr><td>speed</td><td>number</td><td>—</td><td>Word band scroll speed in word lengths per second; 0 holds it still. Defaults 0.55, 0.18, 0.3.</td></tr>
+          <tr><td>align</td><td>"marquee" | "center"</td><td>"marquee"</td><td><code>marquee</code> repeats the word across the band; <code>center</code> sets it once, centred and still. It still blinks at <code>rate</code>.</td></tr>
+          <tr><td>rate</td><td>number</td><td>—</td><td>Blinks per second, clamped to 0.2 … 3. Defaults 2, 2 and 1.</td></tr>
+          <tr><td>duration</td><td>number</td><td>—</td><td>Milliseconds before <code>eva-done</code> fires and the card closes. Omit to stay up until <code>open</code> is false.</td></tr>
+          <tr><td>contained</td><td>boolean</td><td>false</td><td>Draw inside the nearest positioned parent instead of over the whole screen. A contained card does not lock scrolling or listen for Escape.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-done</td><td>{ reason: "duration" | "escape" }</td><td>After <code>duration</code>, or when Escape dismisses a full-screen card. The card then sets <code>open</code> to false itself, unless the event is cancelled with <code>preventDefault()</code>. Bubbles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Theming</h2>
+    <p>Themes recolour the card through custom properties only. Set them on the element or an ancestor to make your own.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>--af-ground</td><td>color</td><td>The emergency field.</td></tr>
+          <tr><td>--af-red</td><td>color</td><td>Chevron tapes and the danger word.</td></tr>
+          <tr><td>--af-red-deep</td><td>color</td><td>The dark step of the tapes and the kanji plate frames.</td></tr>
+          <tr><td>--af-word</td><td>color</td><td>The emergency word band.</td></tr>
+          <tr><td>--af-rule</td><td>color</td><td>The rules above and below the emergency band.</td></tr>
+          <tr><td>--af-field</td><td>color</td><td>The danger field, and the marks cut out of its black band.</td></tr>
+          <tr><td>--af-field-alert</td><td>color</td><td>The alert field.</td></tr>
+          <tr><td>--af-ink</td><td>color</td><td>Black marks: bands, plates, the alert word and tapes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>--af-blink</code> and <code>--af-scroll</code> are written by the element from <code>rate</code> and <code>speed</code>; do not set them.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Escape</td><td>Dismisses a full-screen card (<code>eva-done</code> with reason <code>"escape"</code>). A contained card ignores it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>While shown, the element has <code>role="alert"</code> and the name <code>"{word} {jp}"</code>, so it is announced once when it opens. The alert caution bar is hidden from assistive technology.</li>
+      <li>Blinking is capped at 3 per second, in line with photosensitivity guidance, whatever <code>rate</code> asks for.</li>
+      <li>Under reduced motion the blinking and the scrolling stop; the card is a still plate.</li>
+      <li>A full-screen card does not trap focus, has no button and lets pointer events through (<code>pointer-events: none</code>). Give it a <code>duration</code>, or your own way to close it, so nobody is left behind it.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/alert-flash.js</code> registers <code>&lt;eva-alert-flash&gt;</code> and exports four names.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaAlertFlash</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>ALERT_FLASH_MAX_RATE</td><td>number</td><td>3: the fastest the card may blink, per second.</td></tr>
+          <tr><td>ALERT_FLASH_DEFAULTS</td><td>Record&lt;variant, { word, jp, tag, speed, rate }&gt;</td><td>What each variant uses when an attribute is not given.</td></tr>
+          <tr><td>alertFlashTiming</td><td>(variant, speed, rate) =&gt; { speed, hz, blink, scroll }</td><td>The clamped speed and blink rate, and the two durations the stylesheet reads.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Bars · eva-ui</title>
+<meta name="description" content="eva-level-bars: several levels side by side as segmented columns, with an optional threshold line.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Several levels side by side as segmented columns, with an optional threshold line. Columns below the threshold turn red.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 480px">
+        <eva-level-bars id="lb-demo" box label="KESTREL-04 // FREE SPACE" threshold="55" threshold-label="MIN 55%"
+          columns='[{"key":"d1","label":"DISK 1","value":86},{"key":"d2","label":"DISK 2","value":34},{"key":"d3","label":"DISK 3","value":44},{"key":"d4","label":"DISK 4","value":72},{"key":"d5","label":"DISK 5","value":92}]'></eva-level-bars>
+
+        <div class="eva-ctrl-row">
+          <input type="range" class="eva-slider" id="lb-demo-threshold" aria-label="Threshold" min="0" max="100" value="55">
+          <output class="eva-ctrl-val" id="lb-demo-out" for="lb-demo-threshold">55</output>
+        </div>
+
+        <div class="eva-wrap-row">
+          <label class="eva-toggle"><input type="checkbox" id="lb-demo-line" checked>LINE</label>
+          <label class="eva-toggle"><input type="checkbox" id="lb-demo-labels" checked>LABELS</label>
+          <label class="eva-toggle"><input type="checkbox" id="lb-demo-heading" checked>HEADING</label>
+          <label class="eva-toggle"><input type="checkbox" id="lb-demo-box" checked>BOX</label>
+        </div>
+      </div>
+
+      <script type="module">
+        const bars = document.getElementById("lb-demo");
+        const slider = document.getElementById("lb-demo-threshold");
+        const out = document.getElementById("lb-demo-out");
+        const part = (name) => document.getElementById(`lb-demo-${name}`);
+
+        function update() {
+          const heading = part("heading").checked;
+          bars.threshold = slider.valueAsNumber;
+          bars.thresholdLine = part("line").checked;
+          bars.labels = part("labels").checked;
+          bars.label = heading ? "KESTREL-04 // FREE SPACE" : "";
+          bars.thresholdLabel = heading ? `MIN ${slider.value}%` : "";
+          bars.box = part("box").checked;
+          out.value = slider.value;
+        }
+        slider.addEventListener("input", update);
+        for (const name of ["line", "labels", "heading", "box"]) part(name).addEventListener("change", update);
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/meter.css" js="components/level-bars.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element its <code>columns</code>: an array of <code>{ key, label?, value, max?, tone? }</code>. Each column lights cells from the bottom in proportion to its value, and at least one whenever the value is above zero. The array can be written three ways: as a JSON attribute, as a JSON child script, or assigned as a property.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-level-bars label="FREE SPACE" threshold="55" threshold-label="MIN 55%"
+          columns='[{"key":"d1","label":"DISK 1","value":86},{"key":"d2","label":"DISK 2","value":34}]'>
+        </eva-level-bars>
+
+        <!-- or, easier to read for longer data -->
+        <eva-level-bars label="FREE SPACE">
+          <script type="application/json" data-prop="columns">
+            [
+              { "key": "d1", "label": "DISK 1", "value": 86 },
+              { "key": "d2", "label": "DISK 2", "value": 34 }
+            ]
+          <\/script>
+        </eva-level-bars>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const bars = document.querySelector("eva-level-bars");
+        bars.columns = [
+          { key: "d1", label: "DISK 1", value: 86 },
+          { key: "d2", label: "DISK 2", value: 34 },
+        ];
+        bars.threshold = 40;
+      </script>
+    </eva-site-code>
+    <p>Assign a new array to update: the element does not see changes made inside the array it already has.</p>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare">
+      <p class="eva-example-desc">Four columns with only values and an accessible name. Without labels the row under the columns is left out.</p>
+      <template>
+        <div style="width: 100%; max-width: 240px">
+          <eva-level-bars aria-label="Queue depth"
+            columns='[{"key":"q1","value":70},{"key":"q2","value":45},{"key":"q3","value":90},{"key":"q4","value":20}]'></eva-level-bars>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Threshold without the line, custom tones">
+      <p class="eva-example-desc"><code>threshold</code> turns low columns red, here without a line (<code>threshold-line="false"</code>), and <code>tone</code> overrides a single column. <code>segments="6"</code> makes the columns six cells tall. The data is in a child script.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-level-bars aria-label="Sector levels" segments="6" threshold="40" threshold-line="false">
+            <script type="application/json" data-prop="columns">
+              [
+                { "key": "n", "label": "NORTH", "value": 80 },
+                { "key": "e", "label": "EAST", "value": 52, "tone": "amber" },
+                { "key": "s", "label": "SOUTH", "value": 30 },
+                { "key": "w", "label": "WEST", "value": 64, "tone": "grey" }
+              ]
+            </script>
+          </eva-level-bars>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Fully dressed">
+      <p class="eva-example-desc">A heading, a threshold line with its label, and the frame box around five disks. The columns are set as a property.</p>
+      <template>
+        <div style="width: 100%; max-width: 360px">
+          <eva-level-bars id="lb-disks" box label="KESTREL-04 // FREE SPACE" threshold="55" threshold-label="MIN 55%"></eva-level-bars>
+        </div>
+
+        <script type="module">
+          document.getElementById("lb-disks").columns = [
+            { key: "d1", label: "DISK 1", value: 86 },
+            { key: "d2", label: "DISK 2", value: 34 },
+            { key: "d3", label: "DISK 3", value: 44 },
+            { key: "d4", label: "DISK 4", value: 72 },
+            { key: "d5", label: "DISK 5", value: 92 },
+          ];
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>columns</td><td>{ key: string, label?: string | number, value: number, max?: number, tone?: "amber" | "grey" | "red" }[]</td><td>[]</td><td>One column each. JSON in the attribute or in a child <code>&lt;script type="application/json" data-prop="columns"&gt;</code>, or an array on the property. A label is also the column's accessible name (else the key).</td></tr>
+          <tr><td>segments</td><td>number</td><td>8</td><td>Cells per column.</td></tr>
+          <tr><td>max</td><td>number</td><td>100</td><td>Scale for columns without their own <code>max</code>.</td></tr>
+          <tr><td>threshold</td><td>number | null</td><td>null</td><td>Level in <code>max</code> units. Columns below it turn red and a line marks it.</td></tr>
+          <tr><td>threshold-line<small>thresholdLine</small></td><td>boolean</td><td>true</td><td>Draw the threshold line. <code>threshold-line="false"</code> keeps the red columns only.</td></tr>
+          <tr><td>threshold-label<small>thresholdLabel</small></td><td>string</td><td>""</td><td>Text at the right of the heading row.</td></tr>
+          <tr><td>label</td><td>string</td><td>""</td><td>Heading at the top left, and the group's accessible name. Omit it and nothing is reserved.</td></tr>
+          <tr><td>labels</td><td>boolean</td><td>true</td><td>Show the column labels row (only if any column has a label). <code>labels="false"</code> hides it.</td></tr>
+          <tr><td>box</td><td>boolean</td><td>false</td><td>Draw the framed box.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>—</td><td>Group name when there is no <code>label</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Column</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>key</td><td>string</td><td>—</td><td>Required. Identifies the column, and names it when there is no label.</td></tr>
+            <tr><td>value</td><td>number</td><td>—</td><td>Required. The level, on the column's scale.</td></tr>
+            <tr><td>label</td><td>string | number</td><td>—</td><td>Text under the column.</td></tr>
+            <tr><td>max</td><td>number</td><td>the element's max</td><td>This column's own scale. The threshold is compared as a fraction, so columns on different scales share one line.</td></tr>
+            <tr><td>tone</td><td>"amber" | "grey" | "red"</td><td>—</td><td>Fixed colour. A column with a tone ignores the threshold colouring; <code>"red"</code> draws it as a column below the threshold.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. The columns only display.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The host is a <code>role="group"</code> named by its <code>label</code>, or by your <code>aria-label</code> when there is none.</li>
+      <li>Each column is a <code>role="meter"</code> named by its label (else its key), with <code>aria-valuenow</code> and <code>aria-valuemax</code>. Its <code>aria-valuetext</code> is the percentage, with ", below threshold" added when it is: the red is not the only signal.</li>
+      <li>The visible heading, the threshold line and the labels row are hidden from assistive technology, since the group and the meters already carry them.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/level-bars.js</code> registers <code>&lt;eva-level-bars&gt;</code> and exports its class. The layout is worked out by pure functions in <code>js/lib/gauges.js</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaLevelBars</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">js/lib/gauges.js</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>levelBarsModel</td><td>({ columns, segments, max, threshold }) =&gt; { segments, limit, columns }</td><td>Everything the element draws. <code>limit</code> is the threshold as a 0 to 1 fraction; each column gets <code>name</code>, <code>fraction</code>, <code>lit</code>, <code>below</code>, <code>bad</code>, <code>tone</code> and <code>valueText</code>.</td></tr>
+            <tr><td>levelBarsCells</td><td>(lit, segments) =&gt; boolean[]</td><td>Which cells of a column are lit, top to bottom.</td></tr>
+            <tr><td>percentText</td><td>(fraction) =&gt; string</td><td>A CSS percentage with three decimals, as the line is positioned.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The same file holds the <a href="meter.html">Meter</a> helpers.</p>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

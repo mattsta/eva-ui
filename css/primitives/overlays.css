@@ -1,0 +1,458 @@
+/* eva-ui: overlay and disclosure primitives on native elements.
+   Derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+
+   base.css and themes.css style these classes for markup that carried
+   data-open / data-selected / data-starting-style attributes. The rules here
+   give the same look to the native equivalents: <dialog>, [popover],
+   <details>, role="tab" and the customizable <select>.
+
+   Top-layer elements (dialog, popover, the select picker) still inherit
+   custom properties from their DOM ancestors, so keep them inside .eva-shell. */
+
+/* The geometry in base.css assumes border-box sizing. Zero specificity, so
+   any rule overrides it. */
+:where(
+  .eva-dialog, .eva-popover, .eva-tooltip, .eva-accordion, .eva-collapsible, .eva-tabs, .eva-toast-stack,
+  .eva-toast, .eva-select-trigger
+),
+:where(
+  .eva-dialog, .eva-popover, .eva-tooltip, .eva-accordion, .eva-collapsible, .eva-tabs, .eva-toast-stack,
+  .eva-toast, .eva-select-trigger
+) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+:where(button):where(.eva-tab, .eva-toast-x) {
+  margin: 0;
+}
+:where(.eva-toast-x) {
+  font: inherit;
+  font-size: 14px;
+}
+
+/* ============================================================================
+   Dialog and alert dialog: <dialog class="eva-dialog">
+   ============================================================================ */
+dialog.eva-dialog {
+  /* centred by the UA's inset + auto margins, which leaves transform free */
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    transform 140ms var(--eva-ease-out),
+    opacity 140ms var(--eva-ease-out),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+dialog.eva-dialog[open] {
+  opacity: 1;
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+dialog.eva-dialog::backdrop {
+  background: rgba(4, 2, 3, 0.84);
+  opacity: 0;
+  transition:
+    opacity 140ms var(--eva-ease-out),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+dialog.eva-dialog[open]::backdrop {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+}
+/* the page behind a modal dialog does not scroll */
+:root:has(dialog.eva-dialog:modal) {
+  overflow: hidden;
+}
+
+/* ============================================================================
+   Popover and tooltip: <div popover class="eva-popover">,
+   <div popover="hint" role="tooltip" class="eva-tooltip">
+   ============================================================================ */
+:is(.eva-popover, .eva-tooltip)[popover] {
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    transform 130ms var(--eva-ease-out),
+    opacity 130ms var(--eva-ease-out),
+    overlay 130ms allow-discrete,
+    display 130ms allow-discrete;
+}
+:is(.eva-popover, .eva-tooltip)[popover]:popover-open {
+  opacity: 1;
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* Placement against the invoking element (the implicit anchor of
+   popovertarget / commandfor, or the anchor the tooltip module names).
+   data-side: top | bottom | left | right. data-align: start | center | end.
+   --eva-side-offset is the gap to the anchor. Without anchor positioning the
+   popover stays centred in the viewport unless js/components/popover.js is
+   loaded, which places it instead. */
+@supports (position-area: bottom) {
+  :is(.eva-popover, .eva-tooltip)[popover] {
+    inset: auto;
+    margin: var(--eva-side-offset, 8px) 0;
+    position-area: bottom;
+    position-try-fallbacks: flip-block, flip-inline;
+    transform-origin: top center;
+  }
+  .eva-tooltip[popover]:not([data-side]),
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="top"] {
+    position-area: top;
+    transform-origin: bottom center;
+  }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="bottom"] {
+    position-area: bottom;
+    transform-origin: top center;
+  }
+  :is(.eva-popover, .eva-tooltip)[popover]:is([data-side="left"], [data-side="right"]) {
+    margin: 0 var(--eva-side-offset, 8px);
+  }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="left"] {
+    position-area: left;
+    transform-origin: right center;
+  }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="right"] {
+    position-area: right;
+    transform-origin: left center;
+  }
+  :is(.eva-popover, .eva-tooltip)[popover][data-align="start"] { position-area: bottom span-right; transform-origin: top left; }
+  :is(.eva-popover, .eva-tooltip)[popover][data-align="end"] { position-area: bottom span-left; transform-origin: top right; }
+  .eva-tooltip[popover][data-align="start"]:not([data-side]),
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="top"][data-align="start"] { position-area: top span-right; transform-origin: bottom left; }
+  .eva-tooltip[popover][data-align="end"]:not([data-side]),
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="top"][data-align="end"] { position-area: top span-left; transform-origin: bottom right; }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="left"][data-align="start"] { position-area: left span-bottom; }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="left"][data-align="end"] { position-area: left span-top; }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="right"][data-align="start"] { position-area: right span-bottom; }
+  :is(.eva-popover, .eva-tooltip)[popover][data-side="right"][data-align="end"] { position-area: right span-top; }
+}
+
+/* ============================================================================
+   Accordion and collapsible: <details> / <summary>
+   ============================================================================ */
+summary:is(.eva-acc-trigger, .eva-coll-head) {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+summary:is(.eva-acc-trigger, .eva-coll-head)::-webkit-details-marker {
+  display: none;
+}
+.eva-shell summary:focus-visible {
+  outline: 2px solid var(--eva-ink);
+  outline-offset: 2px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(summary, select.eva-select-trigger):focus-visible {
+  outline: 1px solid var(--fx-yellow);
+}
+.eva-shell summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+details[open] > .eva-acc-trigger {
+  background: var(--eva-surface-2);
+  color: var(--eva-accent);
+}
+details[open] > .eva-acc-trigger .eva-acc-chevron {
+  transform: rotate(90deg);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) details[open] > .eva-acc-trigger {
+  background: transparent;
+  color: var(--fx-yellow);
+  box-shadow: inset 2px 0 0 var(--fx-yellow);
+}
+
+/* the collapsible head is the summary, but only the button in it takes the
+   press, the hover and the focus ring: the rest of the head is inert */
+summary.eva-coll-head {
+  cursor: auto;
+  pointer-events: none;
+}
+summary.eva-coll-head > .eva-btn {
+  pointer-events: auto;
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.eva-shell summary.eva-coll-head:focus-visible,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) summary.eva-coll-head:focus-visible {
+  outline: none;
+}
+.eva-shell summary.eva-coll-head:focus-visible > .eva-btn {
+  outline: 2px solid var(--eva-ink);
+  outline-offset: 2px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) summary.eva-coll-head:focus-visible > .eva-btn {
+  outline: 1px solid var(--fx-yellow);
+}
+/* swap text with the state: <span data-eva-when="open">CONCEAL</span> */
+details:not([open]) > summary [data-eva-when="open"],
+details[open] > summary [data-eva-when="closed"] {
+  display: none;
+}
+
+/* open and close are a hard cut. Set --eva-disclosure-duration (160ms, say)
+   on an item or an ancestor to slide instead, where the browser can
+   interpolate to height: auto. */
+details:is(.eva-acc-item, .eva-collapsible) {
+  interpolate-size: allow-keywords;
+}
+details:is(.eva-acc-item, .eva-collapsible)::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size var(--eva-disclosure-duration, 0s) var(--eva-ease-out),
+    content-visibility var(--eva-disclosure-duration, 0s) allow-discrete;
+}
+details:is(.eva-acc-item, .eva-collapsible)[open]::details-content {
+  block-size: auto;
+}
+
+/* ============================================================================
+   Tabs: <eva-tabs class="eva-tabs">
+   ============================================================================ */
+eva-tabs {
+  display: block;
+}
+.eva-tabpanel[hidden] {
+  display: none;
+}
+.eva-tab:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.eva-tabs[orientation="vertical"] {
+  display: flex;
+}
+.eva-tabs[orientation="vertical"] > .eva-tablist {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  border-bottom: 0;
+  border-right: 1.5px solid var(--eva-border);
+}
+.eva-tabs[orientation="vertical"] > .eva-tablist > .eva-tab {
+  border-right: 0;
+  border-bottom: 1px solid var(--eva-border-soft);
+  text-align: left;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-tabs[orientation="vertical"] > .eva-tablist {
+  border-right-color: var(--fx-line);
+}
+
+/* ============================================================================
+   Select: a customizable native select.
+     <select class="eva-select-trigger">
+       <button><selectedcontent></selectedcontent></button>
+       <option class="eva-select-item" value="a">
+         <span class="eva-select-text">LABEL</span><span class="eva-select-jp">四号機</span>
+       </option>
+     </select>
+   Browsers without appearance: base-select show their own select, framed
+   like the trigger.
+   ============================================================================ */
+select.eva-select-trigger {
+  border-radius: 0;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+select.eva-select-trigger:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.eva-shell select.eva-select-trigger:focus-visible {
+  outline: 2px solid var(--eva-ink);
+  outline-offset: 2px;
+}
+@supports (appearance: base-select) {
+  select.eva-select-trigger,
+  select.eva-select-trigger::picker(select) {
+    appearance: base-select;
+  }
+  select.eva-select-trigger {
+    min-block-size: 0;
+    min-inline-size: 0;
+    gap: 8px;
+  }
+  /* pressing an option must not shrink the trigger the picker hangs from */
+  .eva-shell select.eva-select-trigger:open:not(:disabled, [data-disabled]):active {
+    scale: none;
+  }
+  select.eva-select-trigger::picker-icon {
+    content: "▾";
+    margin: 0;
+  }
+  select.eva-select-trigger > button {
+    display: contents;
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  select.eva-select-trigger selectedcontent {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the trigger shows the label only */
+  select.eva-select-trigger selectedcontent > :is(.eva-select-jp, .eva-select-ind) {
+    display: none;
+  }
+
+  select.eva-select-trigger::picker(select) {
+    box-sizing: border-box;
+    margin: 6px 0;
+    padding: 4px;
+    min-width: max(230px, anchor-size(width));
+    border: 2px solid var(--eva-accent);
+    border-radius: 0;
+    background: var(--eva-surface);
+    color: var(--eva-ink);
+    box-shadow: var(--eva-glow);
+  }
+  select.eva-select-trigger > .eva-select-item {
+    min-block-size: 0;
+    outline: none;
+  }
+  select.eva-select-trigger > .eva-select-item + .eva-select-item {
+    margin-top: 2px;
+  }
+  select.eva-select-trigger > .eva-select-item::checkmark {
+    content: "▶";
+    grid-column: 1;
+    font-size: 9px;
+  }
+  select.eva-select-trigger > .eva-select-item:checked {
+    background: var(--eva-surface-2);
+    color: var(--eva-accent);
+  }
+  select.eva-select-trigger > .eva-select-item:is(:hover, :focus):not(:disabled) {
+    background: var(--eva-accent);
+    color: var(--eva-accent-ink);
+  }
+  /* one highlight at a time: while the pointer is over another option, the
+     option that merely holds focus (not from the keyboard) goes back to rest;
+     and while the arrow keys are in use (js/components/select.js marks the
+     select), so does the option under a resting pointer */
+  select.eva-select-trigger:has(> .eva-select-item:hover) > .eva-select-item:focus:not(:focus-visible, :hover),
+  select.eva-select-trigger[data-eva-keyboard] > .eva-select-item:hover:not(:focus) {
+    background: transparent;
+    color: var(--eva-ink);
+  }
+  select.eva-select-trigger:has(> .eva-select-item:hover) > .eva-select-item:checked:focus:not(:focus-visible, :hover),
+  select.eva-select-trigger[data-eva-keyboard] > .eva-select-item:checked:hover:not(:focus) {
+    background: var(--eva-surface-2);
+    color: var(--eva-accent);
+  }
+  select.eva-select-trigger > .eva-select-item[hidden] {
+    display: none;
+  }
+  select.eva-select-trigger > .eva-select-item:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger::picker(select) {
+    border-width: 1px;
+    border-color: var(--fx-line);
+    border-radius: max(0px, calc(var(--fx-radius-card) - 4px));
+    background: var(--fx-overlay);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger > .eva-select-item:checked {
+    background: transparent;
+    color: var(--fx-yellow);
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger > .eva-select-item:is(:hover, :focus):not(:disabled) {
+    background: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
+    color: var(--fx-yellow);
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger:has(> .eva-select-item:hover) > .eva-select-item:focus:not(:focus-visible, :hover),
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger[data-eva-keyboard] > .eva-select-item:hover:not(:focus) {
+    background: transparent;
+    color: var(--eva-ink);
+  }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger:has(> .eva-select-item:hover) > .eva-select-item:checked:focus:not(:focus-visible, :hover),
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger[data-eva-keyboard] > .eva-select-item:checked:hover:not(:focus) {
+    background: transparent;
+    color: var(--fx-yellow);
+  }
+  /* the tint is faint, so keyboard focus also gets the theme's hairline ring */
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) select.eva-select-trigger > .eva-select-item:focus-visible {
+    outline: 1px solid var(--fx-yellow);
+    outline-offset: -1px;
+  }
+}
+
+/* ============================================================================
+   Toast: static .eva-toast markup, plus the floating region showToast() fills
+   ============================================================================ */
+.eva-toast-region {
+  position: fixed;
+  inset: 16px 16px auto auto;
+  z-index: 110;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--eva-ink);
+  overflow: visible;
+  pointer-events: none;
+}
+.eva-toast-region[popover]:not(:popover-open) {
+  display: none;
+}
+.eva-toast-region > .eva-toast {
+  pointer-events: auto;
+}
+.eva-toast-region[data-position^="bottom"] {
+  inset-block: auto 16px;
+  flex-direction: column-reverse;
+}
+.eva-toast-region[data-position$="left"] {
+  inset-inline: 16px auto;
+}
+.eva-toast-region[data-position$="center"] {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+.eva-toast-region[data-position^="bottom"] > .eva-toast {
+  @starting-style {
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.eva-dialog,
+  dialog.eva-dialog::backdrop,
+  :is(.eva-popover, .eva-tooltip)[popover],
+  details:is(.eva-acc-item, .eva-collapsible)::details-content {
+    transition: none;
+  }
+  .eva-toast-region[data-position^="bottom"] > .eva-toast {
+    @starting-style {
+      transform: none;
+    }
+  }
+}

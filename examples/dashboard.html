@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service dashboard · eva-ui starter</title>
+<!-- A starter page: copy it, point the paths at your copy of eva-ui, and
+     replace the fake feed in the script with your own data source. -->
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<script type="module" src="../js/eva.js"></script>
+<style>
+  /* Page layout is yours: eva-ui styles components, not page grids. */
+  .dash { display: grid; gap: 16px; padding: 24px; max-width: 1280px; margin: 0 auto; }
+  .dash-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .dash-head h1 { margin: 0; font: 700 20px/1 var(--eva-font-telop); letter-spacing: 0.1em; text-transform: uppercase; }
+  .dash-tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: center; }
+  .dash-main { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .dash-side { display: grid; gap: 16px; }
+  @media (max-width: 900px) { .dash-main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body class="eva-page">
+<div class="eva-shell" id="shell" data-theme="modern">
+  <main class="dash">
+    <header class="dash-head">
+      <h1>Checkout service</h1>
+      <div class="eva-seg" role="radiogroup" aria-label="Theme" id="theme">
+        <label class="eva-seg-item"><input type="radio" name="theme" value="original">ORIGINAL</label>
+        <label class="eva-seg-item"><input type="radio" name="theme" value="modern" checked>MODERN</label>
+        <label class="eva-seg-item"><input type="radio" name="theme" value="mono">MONO</label>
+      </div>
+    </header>
+
+    <section class="dash-tiles" aria-label="Key figures">
+      <eva-stat-tile id="t-rps" label="REQUESTS" unit="/s" caption="LAST 5 s"></eva-stat-tile>
+      <eva-stat-tile id="t-p99" label="P99 LATENCY" unit="ms" caption="BUDGET 400 ms"></eva-stat-tile>
+      <eva-stat-tile id="t-err" label="ERROR RATE" unit="%" caption="BUDGET 1.0%"></eva-stat-tile>
+      <eva-status-plate id="plate" tone="ok" label="NOMINAL"></eva-status-plate>
+    </section>
+
+    <section class="dash-main">
+      <eva-line-chart id="latency" heading="Latency" description="p50 and p99, one sample a second"
+        x-key="t" curve="linear" limit="400" legend height="300"
+        series='[{"key":"p99","label":"P99","tone":"amber"},{"key":"p50","label":"P50","tone":"mint"}]'></eva-line-chart>
+
+      <div class="dash-side">
+        <eva-meter id="cpu" label="CPU" value="0" low="60" high="85" optimum="20" show-value ticks box></eva-meter>
+        <eva-progress id="deploy" label="ROLLOUT 4.12.0" value="0" show-value tone="amber" box></eva-progress>
+        <eva-system-map id="map" center="gw" compact label="Service topology">
+          <script type="application/json">
+          {
+            "nodes": [
+              { "id": "gw", "label": "GATEWAY" },
+              { "id": "api1", "label": "API", "code": "1", "group": "app", "hub": true },
+              { "id": "api2", "label": "API", "code": "2", "group": "app" },
+              { "id": "db1", "label": "DB", "code": "1", "group": "data", "hub": true, "value": "PRIMARY" },
+              { "id": "db2", "label": "DB", "code": "2", "group": "data", "value": "REPLICA" }
+            ],
+            "links": [
+              { "from": "gw", "to": "api1", "weight": 3 },
+              { "from": "gw", "to": "db1", "weight": 3 },
+              { "from": "api1", "to": "api2" },
+              { "from": "db1", "to": "db2", "label": "REPL" }
+            ],
+            "groups": [ { "id": "app", "label": "APP" }, { "id": "data", "label": "DATA" } ]
+          }
+          </script>
+        </eva-system-map>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import { showToast } from "../js/eva.js";
+
+  const $ = (id) => document.getElementById(id);
+
+  // Theme is one attribute on the shell.
+  $("theme").addEventListener("change", (e) => $("shell").setAttribute("data-theme", e.target.value));
+
+  // A stand-in for your data source. Replace with fetch, WebSocket or SSE and
+  // call update() with each reading.
+  let t = 0;
+  let wasOver = false;
+  const points = [];
+  function reading() {
+    t += 1;
+    const surge = t % 40 > 30 ? 180 : 0;
+    const p50 = 90 + Math.sin(t / 5) * 15 + Math.random() * 10;
+    return { t, p50, p99: p50 * 2.4 + surge + Math.random() * 30, rps: 820 + Math.sin(t / 8) * 120, cpu: 48 + Math.sin(t / 6) * 20 + surge / 6 };
+  }
+
+  function update(r) {
+    points.push({ t: `${r.t}s`, p50: Math.round(r.p50), p99: Math.round(r.p99) });
+    if (points.length > 60) points.shift();
+
+    // Structured data is a property: assign a new array to redraw.
+    $("latency").data = [...points];
+
+    // Scalars are attributes or properties, whichever is handier.
+    const over = r.p99 > 400;
+    $("t-rps").value = String(Math.round(r.rps));
+    $("t-p99").value = String(Math.round(r.p99));
+    $("t-p99").tone = over ? "alert" : "ok";
+    $("t-err").value = (over ? 1.8 : 0.3).toFixed(1);
+    $("t-err").tone = over ? "warn" : "ok";
+    $("cpu").value = Math.round(r.cpu);
+    $("deploy").value = Math.min(100, r.t * 2);
+    $("plate").tone = over ? "alert" : "ok";
+    $("plate").label = over ? "OVER BUDGET" : "NOMINAL";
+
+    // Raise a notification once, when the state changes.
+    if (over && !wasOver) showToast({ message: "P99 OVER BUDGET", variant: "emergency", role: "alert", position: "bottom-right" });
+    wasOver = over;
+  }
+
+  for (let i = 0; i < 30; i++) update(reading());
+  setInterval(() => update(reading()), 1000);
+</script>
+</body>
+</html>

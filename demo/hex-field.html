@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex Field · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/hex-field.js"></script>
+<script type="module" src="demo.js"></script>
+<script type="module">
+const field = document.getElementById("hero");
+const intensity = document.getElementById("hero-intensity");
+const out = document.getElementById("hero-intensity-out");
+
+// the plate, tags and alarm of each mode
+const COPY = {
+  operation: (n) => ({ heading: "SHIELD HOLDING", subtitle: `LOAD AT ${n}% OF LIMIT`, tags: [], alarm: null }),
+  breach: () => ({ heading: "SHIELD BREACHED", subtitle: "ISOLATE THE ZONE", tags: [], alarm: null }),
+  spread: () => ({
+    heading: "INCIDENT SPREADING",
+    subtitle: "EDGE CACHE, ZONE A-17",
+    tags: [{ code: "ZONE A-17", label: "EDGE CACHE" }],
+    alarm: { line: "AFFECTED AREA", word: "ALERT" },
+  }),
+};
+
+function update() {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const n = Number(intensity.value);
+  out.value = `${n}%`;
+  field.mode = mode;
+  field.intensity = n;
+  Object.assign(field, COPY[mode](n));
+  field.label = document.getElementById("hero-label").checked;
+  field.bands = document.getElementById("hero-bands").checked;
+}
+document.getElementById("hero-controls").addEventListener("input", update);
+
+// a curve can also be a function of time, set as a property
+document.getElementById("fn-curve").spreadCurve = (t) => Math.floor(t * 6) / 6;
+// ?only=<section id> keeps a single example on the page
+const only = new URLSearchParams(location.search).get("only");
+if (only) for (const section of document.querySelectorAll("main > section")) if (section.id !== only) section.remove();
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Hex Field</h1><span data-demo-themes></span></header>
+
+    <section id="ex-hero">
+      <div class="eva-stack-md" style="width: 100%; max-width: 448px">
+        <eva-hex-field id="hero" mode="operation" intensity="74" nameplate="防壁" eyebrow="KESTREL-04"
+          heading="SHIELD HOLDING" subtitle="LOAD AT 74% OF LIMIT" spread-loop></eva-hex-field>
+        <div class="eva-ctrl-row" id="hero-controls">
+          <div class="eva-seg" role="radiogroup" aria-label="Field mode">
+            <label class="eva-seg-item"><input type="radio" name="mode" value="operation" checked>OPERATION</label>
+            <label class="eva-seg-item"><input type="radio" name="mode" value="breach">BREACH</label>
+            <label class="eva-seg-item"><input type="radio" name="mode" value="spread">SPREAD</label>
+          </div>
+          <input type="range" class="eva-slider" id="hero-intensity" aria-label="Intensity" min="0" max="100" step="1" value="74" style="flex: 1 1 40px; min-width: 40px">
+          <output class="eva-ctrl-val" id="hero-intensity-out">74%</output>
+          <label class="eva-toggle"><input type="checkbox" id="hero-label" checked>LABEL</label>
+          <label class="eva-toggle"><input type="checkbox" id="hero-bands" checked>BANDS</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="ex-bare">
+      <h2>Bare</h2>
+      <p>Turn off the label, bands, frame and pointer to get only the hex pattern.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field label="false" bands="false" frame="false" interactive="false"></eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-title-only">
+      <h2>Title only, plain bands</h2>
+      <p>A heading and an intensity give a labelled field between the default caution bands.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field intensity="58" heading="QUOTA HOLDING"></eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-breach">
+      <h2>Breach, fully labelled</h2>
+      <p>Breach mode at high intensity, with an eyebrow, heading, subtitle and nameplate.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field mode="breach" intensity="86" nameplate="防壁" eyebrow="KESTREL-04"
+          heading="SHIELD BREACHED" subtitle="ISOLATE THE ZONE"></eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-spread">
+      <h2>Spread, exponential</h2>
+      <p>The front starts slowly from the seed and runs away across the field over 6 seconds, then starts again. No plate, a tag and an alarm.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field mode="spread" spread-duration="6" spread-curve="exponential" spread-loop bands="bottom" heading=""
+          tags='[{"code":"ZONE A-17","label":"EDGE CACHE"}]'
+          alarm='{"line":"AFFECTED AREA","word":"ALERT"}'></eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-progress">
+      <h2>Spread from real progress</h2>
+      <p>Set spread-progress to tie the front to your own data, such as the share of hosts affected. Here it is fixed at 40%.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field mode="spread" spread-progress="0.4" heading="40% OF HOSTS"></eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-curves">
+      <h2>Spread curves</h2>
+      <p>Logistic, ease-out, and a function set as the spreadCurve property (six steps), each over 5 seconds on a loop.</p>
+      <div class="demo-row">
+        <div style="width: 240px"><eva-hex-field mode="spread" spread-duration="5" spread-curve="logistic" spread-loop bands="false" heading="LOGISTIC"></eva-hex-field></div>
+        <div style="width: 240px"><eva-hex-field mode="spread" spread-duration="5" spread-curve="ease-out" spread-loop bands="false" heading="EASE-OUT"></eva-hex-field></div>
+        <div style="width: 240px"><eva-hex-field id="fn-curve" mode="spread" spread-duration="5" spread-loop bands="false" heading="STEPPED"></eva-hex-field></div>
+      </div>
+    </section>
+
+    <section id="ex-slots">
+      <h2>Slotted lines and one band</h2>
+      <p>Children with a slot attribute supply rich content for a line; bands="top" keeps only the upper band.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-hex-field mode="breach" intensity="40" bands="top" nameplate="警告">
+          <span slot="heading">ZONE <b>B-02</b></span>
+          <span slot="subtitle">CONTAINMENT AT <b>40%</b></span>
+        </eva-hex-field>
+      </div>
+    </section>
+
+    <section id="ex-monitor">
+      <h2>A.T. field monitor</h2>
+      <p>The same element under its earlier attribute names: unit-label, headline, subline, header-jp, show-overlay.</p>
+      <div style="width: 100%; max-width: 320px">
+        <eva-at-field-monitor mode="breach" intensity="80" header-jp="絶対領域" unit-label="UNIT-01"
+          headline="A.T. FIELD DEPLOYED" subline="PHASE SPACE NEUTRALIZED"></eva-at-field-monitor>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

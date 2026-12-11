@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Map · eva-ui</title>
+<meta name="description" content="eva-system-map: nodes, links and groups drawn as slabs and bars, from a three-node decision screen to a whole cluster or fleet.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Nodes, links and groups as slabs and bars, from the triad decision screen to a whole cluster or fleet. A failed node turns red and every bar that touches it snaps.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-sysmap-demo">
+        <div class="eva-wrap-row" style="justify-content: space-between; gap: 10px">
+          <div class="eva-seg" role="radiogroup" aria-label="Sample system" id="sm-demo-sample">
+            <label class="eva-seg-item"><input type="radio" name="sm-demo-sample" value="triad" checked>TRIAD</label>
+            <label class="eva-seg-item"><input type="radio" name="sm-demo-sample" value="cluster">CLUSTER</label>
+            <label class="eva-seg-item"><input type="radio" name="sm-demo-sample" value="fleet">FLEET</label>
+          </div>
+          <div class="eva-wrap-row" style="gap: 10px; align-items: center">
+            <span class="eva-sysmap-demo-meta" id="sm-demo-meta">FAILED <strong id="sm-demo-count">00</strong></span>
+            <button type="button" class="eva-btn" data-variant="emergency" id="sm-demo-fail"></button>
+          </div>
+        </div>
+        <eva-system-map id="sm-demo"></eva-system-map>
+      </div>
+
+      <script type="module">
+        import { SystemMapCascade, systemMapTriad, systemMapKubernetes, systemMapFleet } from "../../js/components/system-map.js";
+
+        // each sample: a builder that takes the failed ids, the ids failed at first, and
+        // the node the button fails while no slab is selected
+        const SAMPLES = {
+          triad: { build: (failed) => systemMapTriad("contact", failed), failed: [], target: "medulla" },
+          cluster: { build: (failed) => systemMapKubernetes(failed), failed: ["node-c"], target: "node-c" },
+          fleet: { build: (failed) => systemMapFleet(failed, { regions: 6, units: 40 }), failed: [], target: "relay-east" },
+        };
+        const map = document.getElementById("sm-demo");
+        const failBtn = document.getElementById("sm-demo-fail");
+        const cascadeBtn = document.createElement("button");
+        cascadeBtn.type = "button";
+        cascadeBtn.className = "eva-btn";
+        // the fleet can also fall on its own: a failure that spreads from the first relay
+        const cascade = new SystemMapCascade(SAMPLES.fleet.build([]));
+        let sample = "triad";
+        let picked = null;
+
+        function draw() {
+          const { build, failed, target } = SAMPLES[sample];
+          let data = build(failed);
+          if (sample === "fleet") {
+            if (cascade.source !== fleetSource) cascade.source = fleetSource;
+            data = cascade.data;
+          }
+          map.data = data;
+          map.selected = picked;
+          const id = picked ?? target;
+          const node = data.nodes.find((n) => n.id === id);
+          const down = failed.includes(id);
+          const count = data.nodes.filter((n) => n.status === "fail").length;
+          document.getElementById("sm-demo-count").textContent = String(count).padStart(2, "0");
+          document.getElementById("sm-demo-meta").toggleAttribute("data-hot", count > 0);
+          failBtn.dataset.variant = down ? "nominal" : "emergency";
+          failBtn.textContent = `${down ? "RESTORE" : "FAIL"} ${node.code ? `${node.label}·${node.code}` : node.label}`;
+          if (sample === "fleet") {
+            const ran = cascade.elapsed !== null;
+            cascadeBtn.dataset.variant = ran ? "nominal" : "emergency";
+            cascadeBtn.textContent = ran ? "RESET FLEET" : "CASCADE";
+            if (!cascadeBtn.isConnected) failBtn.before(cascadeBtn);
+          } else cascadeBtn.remove();
+        }
+
+        // the map the cascade runs over follows the failed list
+        let fleetSource = cascade.source;
+        function setFailed(next) {
+          SAMPLES[sample].failed = next;
+          if (sample === "fleet") fleetSource = SAMPLES.fleet.build(next);
+          draw();
+        }
+
+        document.getElementById("sm-demo-sample").addEventListener("change", (event) => {
+          sample = event.target.value;
+          picked = null;
+          draw();
+        });
+        failBtn.addEventListener("click", () => {
+          const { failed, target } = SAMPLES[sample];
+          const id = picked ?? target;
+          setFailed(failed.includes(id) ? failed.filter((x) => x !== id) : [...failed, id]);
+        });
+        cascadeBtn.addEventListener("click", () => (cascade.elapsed === null ? cascade.start() : cascade.reset()));
+        cascade.addEventListener("change", () => {
+          if (sample === "fleet") draw();
+        });
+        map.addEventListener("eva-select", (event) => {
+          picked = event.detail.id;
+          draw();
+        });
+        draw();
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/system-map.css" js="components/system-map.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>A map is nodes, links and, optionally, groups. A group is a cluster round its hub (the node with <code>hub: true</code>, else its first node), and the groups sit round the centre plate. The simplest way to pass them is one JSON object in a child <code>&lt;script type="application/json"&gt;</code>, which fills the <code>data</code> property.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-system-map center="gw">
+          <script type="application/json">
+          {
+            "nodes": [
+              { "id": "gw", "label": "GATEWAY" },
+              { "id": "db", "label": "DB", "code": "1", "group": "data", "hub": true, "value": "PRIMARY" },
+              { "id": "db2", "label": "DB", "code": "2", "group": "data", "value": "REPLICA" },
+              { "id": "api", "label": "API", "code": "1", "group": "app", "status": "warn" },
+              { "id": "api2", "label": "API", "code": "2", "group": "app", "status": "fail" }
+            ],
+            "links": [
+              { "from": "gw", "to": "db", "weight": 3 },
+              { "from": "gw", "to": "api", "weight": 3 },
+              { "from": "db", "to": "db2", "label": "REPL" },
+              { "from": "api", "to": "api2" }
+            ],
+            "groups": [{ "id": "data", "label": "DATA" }, { "id": "app", "label": "APP" }]
+          }
+          <\/script>
+        </eva-system-map>
+      </script>
+    </eva-site-code>
+    <p>From script, assign the same object to <code>data</code>. Assigning a new object redraws the map; slabs whose status changed flicker, and a focused slab keeps focus.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { systemMapKubernetes } from "eva-ui/js/components/system-map.js";
+
+        const map = document.querySelector("eva-system-map");
+        map.data = systemMapKubernetes();     // a sample system, or your own { nodes, links, ... }
+        map.addEventListener("eva-select", (event) => console.log(event.detail.node?.id));
+      </script>
+    </eva-site-code>
+    <p><code>nodes</code>, <code>links</code>, <code>groups</code> and <code>plate</code> are also JSON props of their own, and each wins over the same field of <code>data</code>. Like <code>data</code>, each can be a property, a JSON attribute, or a child script that names it with <code>data-prop</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <!-- JSON attributes -->
+        <eva-system-map
+          nodes='[{"id":"a","label":"PUMP"},{"id":"b","label":"VALVE"},{"id":"bus","label":"BUS"}]'
+          links='[{"from":"a","to":"bus"},{"from":"b","to":"bus"}]'
+          center="bus"></eva-system-map>
+
+        <!-- one child script per prop -->
+        <eva-system-map center="bus">
+          <script type="application/json" data-prop="nodes">[{ "id": "a", "label": "PUMP" }, { "id": "bus", "label": "BUS" }]<\/script>
+          <script type="application/json" data-prop="links">[{ "from": "a", "to": "bus" }]<\/script>
+        </eva-system-map>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Triad, berserk: the third chamber rejects" align="stretch">
+      <p class="eva-example-desc">The triad preset at <code>berserk</code> fails the third node, and its verdict plate flips to reject.</p>
+      <template>
+        <div style="width: 100%; max-width: 720px">
+          <eva-system-map id="sm-berserk"></eva-system-map>
+        </div>
+
+        <script type="module">
+          import { systemMapTriad } from "../../js/components/system-map.js";
+
+          document.getElementById("sm-berserk").data = systemMapTriad("berserk");
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Kubernetes: a worker node down" align="stretch">
+      <p class="eva-example-desc">A failed worker severs its bars and takes its pods offline. With no argument the sample fails <code>node-c</code>; pass other ids, or <code>[]</code> for a healthy cluster.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-system-map id="sm-k8s"></eva-system-map>
+        </div>
+
+        <script type="module">
+          import { systemMapKubernetes } from "../../js/components/system-map.js";
+
+          document.getElementById("sm-k8s").data = systemMapKubernetes();
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Fleet: vehicles by region, a relay lost" align="stretch">
+      <p class="eva-example-desc">Vehicles cluster under regional relays, and failing one relay drops its radio links.</p>
+      <template>
+        <div style="width: 100%">
+          <eva-system-map id="sm-fleet"></eva-system-map>
+        </div>
+
+        <script type="module">
+          import { systemMapFleet } from "../../js/components/system-map.js";
+
+          document.getElementById("sm-fleet").data = systemMapFleet(["relay-east"]);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Nodes, links and groups as JSON" align="stretch">
+      <p class="eva-example-desc">The map from Usage, with a plate. No <code>layout</code> is set: a node with a <code>group</code> makes <code>auto</code> pick <code>clusters</code>. Click a slab to read it out in the file block.</p>
+      <template>
+        <eva-system-map center="gw">
+          <script type="application/json">
+          {
+            "nodes": [
+              { "id": "gw", "label": "GATEWAY" },
+              { "id": "db", "label": "DB", "code": "1", "group": "data", "hub": true, "value": "PRIMARY" },
+              { "id": "db2", "label": "DB", "code": "2", "group": "data", "value": "REPLICA" },
+              { "id": "api", "label": "API", "code": "1", "group": "app", "status": "warn", "value": "P99 480MS" },
+              { "id": "api2", "label": "API", "code": "2", "group": "app", "status": "fail" }
+            ],
+            "links": [
+              { "from": "gw", "to": "db", "weight": 3 },
+              { "from": "gw", "to": "api", "weight": 3 },
+              { "from": "db", "to": "db2", "label": "REPL" },
+              { "from": "api", "to": "api2" }
+            ],
+            "groups": [{ "id": "data", "label": "DATA" }, { "id": "app", "label": "APP" }],
+            "plate": { "code": "SYS-01", "lines": ["ENV : PROD"], "title": "系統図" }
+          }
+          </script>
+        </eva-system-map>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Failure cascade" align="stretch">
+      <p class="eva-example-desc"><code>SystemMapCascade</code> spreads a failure link by link from the first relay until the whole fleet is down. STOP holds it where it is.</p>
+      <template>
+        <div class="eva-sysmap-demo">
+          <div class="eva-wrap-row" style="justify-content: flex-start">
+            <button type="button" class="eva-btn" data-variant="emergency" id="sm-cas-start">START CASCADE</button>
+            <button type="button" class="eva-btn" id="sm-cas-stop">STOP</button>
+            <button type="button" class="eva-btn" id="sm-cas-reset">RESET</button>
+            <span class="eva-sysmap-demo-meta" id="sm-cas-meta">STATE <strong id="sm-cas-state">READY</strong></span>
+          </div>
+          <eva-system-map id="sm-cas"></eva-system-map>
+        </div>
+
+        <script type="module">
+          import { SystemMapCascade, systemMapFleet } from "../../js/components/system-map.js";
+
+          const cascade = new SystemMapCascade(systemMapFleet(), { duration: 2500, stage: 300 });
+          cascade.attach(document.getElementById("sm-cas"));
+          cascade.addEventListener("change", () => {
+            document.getElementById("sm-cas-state").textContent = cascade.done
+              ? "ALL DOWN"
+              : cascade.running
+                ? "SPREADING"
+                : cascade.elapsed === null
+                  ? "READY"
+                  : "HELD";
+            document.getElementById("sm-cas-meta").toggleAttribute("data-hot", cascade.elapsed !== null);
+          });
+          document.getElementById("sm-cas-start").addEventListener("click", () => cascade.start());
+          document.getElementById("sm-cas-stop").addEventListener("click", () => cascade.stop());
+          document.getElementById("sm-cas-reset").addEventListener("click", () => cascade.reset());
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Ring" align="stretch">
+      <p class="eva-example-desc"><code>layout="ring"</code> puts every node on one ring round the centre. Here are all five statuses, a pending verdict mark, an offline link, and a node selected from the start with <code>default-selected</code>. <code>systemMapFail</code> fails the relay.</p>
+      <template>
+        <eva-system-map id="sm-ring" layout="ring" center="bus" default-selected="s3"></eva-system-map>
+
+        <script type="module">
+          import { systemMapFail } from "../../js/components/system-map.js";
+
+          const labels = ["SENSOR", "SENSOR", "PUMP", "PUMP", "VALVE", "VALVE", "RELAY"];
+          document.getElementById("sm-ring").data = systemMapFail(
+            {
+              nodes: [
+                { id: "bus", label: "DATA BUS" },
+                ...labels.map((label, i) => ({
+                  id: `s${i + 1}`,
+                  label,
+                  code: String(i + 1),
+                  kind: label.toLowerCase(),
+                  status: i === 1 ? "warn" : i === 4 ? "idle" : "ok",
+                  verdict: i === 2 ? "pending" : undefined,
+                  value: `${40 + i * 7}%`,
+                  meta: [`PORT : ${i + 1}`],
+                })),
+              ],
+              links: labels.map((_, i) => ({ from: `s${i + 1}`, to: "bus", status: i === 5 ? "offline" : undefined })),
+              plate: { code: "BUS-7", lines: ["RING : 7 DROPS", "RATE : 1 MBIT"], title: "環状" },
+            },
+            ["s7"],
+          );
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Compact">
+      <p class="eva-example-desc"><code>compact</code> shortens the frame and the file block, for a dashboard card. The triad at <code>critical</code> runs its second chamber amber.</p>
+      <template>
+        <div style="width: 100%; max-width: 520px">
+          <eva-system-map id="sm-compact" compact></eva-system-map>
+        </div>
+
+        <script type="module">
+          import { systemMapTriad } from "../../js/components/system-map.js";
+
+          document.getElementById("sm-compact").data = systemMapTriad("critical");
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data</td><td>EvaSystemMapData | null</td><td>null</td><td>JSON. The whole map in one object: <code>{ nodes, links?, groups?, center?, plate?, layout? }</code>. A child JSON script without <code>data-prop</code> fills it.</td></tr>
+          <tr><td>nodes</td><td>SystemMapNode[] | null</td><td>null</td><td>JSON. Overrides <code>data.nodes</code>. A slab reads <code>label·code</code>; <code>value</code> prints under it when the slab is tall enough; <code>kind</code>, <code>value</code> and <code>meta</code> read out in the file block when the node is selected.</td></tr>
+          <tr><td>links</td><td>SystemMapLink[] | null</td><td>null</td><td>JSON. Overrides <code>data.links</code>. Thick bars. A link with status <code>"fail"</code>, or one that touches a failed node, snaps: two red stubs with slanted ends and a gap. <code>"offline"</code> (or an offline end) leaves only a dashed trace; <code>"warn"</code> turns the bar amber.</td></tr>
+          <tr><td>groups</td><td>SystemMapGroup[] | null</td><td>null</td><td>JSON. Overrides <code>data.groups</code>. Clusters, regions, namespaces: a dashed frame with a tab label round each group. Group ids that are not declared still cluster.</td></tr>
+          <tr><td>plate</td><td>SystemMapPlate | null</td><td>null</td><td>JSON. Overrides <code>data.plate</code>. The file block in the corner (<code>CODE : …</code>, then <code>lines</code>), and the kanji <code>title</code> with its boxed <code>result</code> in the opposite corner.</td></tr>
+          <tr><td>center</td><td>string</td><td>—</td><td>Id of the node drawn as the centre plate the bars run into. Overrides <code>data.center</code>.</td></tr>
+          <tr><td>layout</td><td>"auto" | "triad" | "clusters" | "ring"</td><td>"auto"</td><td><code>triad</code>: three slabs round the centre plate, slots counter-clockwise from the lower right, each with a vertical verdict plate. <code>clusters</code>: each group round its own hub, the groups round the centre. <code>ring</code>: one ring. <code>auto</code> picks triad for three ungrouped nodes, clusters when any node has a group, else ring. Overrides <code>data.layout</code>.</td></tr>
+          <tr><td>selected</td><td>string | null</td><td>null</td><td>Id of the selected node. The selected slab takes a light frame and the file block reads it out. A click writes it, unless the event is cancelled.</td></tr>
+          <tr><td>default-selected<small>defaultSelected</small></td><td>string | null</td><td>null</td><td>The node selected at first, when there is no <code>selected</code> attribute.</td></tr>
+          <tr><td>compact</td><td>boolean</td><td>false</td><td>Shorter frame and file block, for a dashboard card.</td></tr>
+          <tr><td>animate<small>animated</small></td><td>boolean</td><td>true</td><td>Packets step along the live bars, from → to, and status changes flicker. Stepped, never eased. <code>animate="false"</code> turns it off. The property is <code>animated</code> because every element already has an <code>animate()</code> method.</td></tr>
+          <tr><td>min-scale<small>minScale</small></td><td>number</td><td>0.62</td><td>Below this many CSS px per drawing unit the map scrolls sideways instead of shrinking, so large graphs stay legible on narrow screens.</td></tr>
+          <tr><td>label</td><td>string</td><td>""</td><td>Accessible name of the map. Falls back to the host's <code>aria-label</code>, then to a name made from the plate title or the node count.</td></tr>
+          <tr><td><small>resolvedData</small></td><td>EvaSystemMapData</td><td>—</td><td>Property only, read only. The map as drawn: the single-field props merged over <code>data</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // EvaSystemMapData
+          {
+            nodes: SystemMapNode[],
+            links?: SystemMapLink[],
+            groups?: SystemMapGroup[],
+            center?: string,              // id of the node drawn as the centre plate
+            plate?: SystemMapPlate,
+            layout?: "auto" | "triad" | "clusters" | "ring",
+          }
+
+          // SystemMapNode
+          {
+            id: string,
+            label: string,
+            code?: string,                // printed after the label: CORTEX·2, API·7F9C
+            kind?: string,                // free text ("pod", "vehicle"); read out on select
+            status?: SystemMapStatus,     // default "ok"
+            verdict?: "approve" | "reject" | "pending",
+            group?: string,               // id of its group
+            hub?: boolean,                // the hub of its group (default: the first node)
+            value?: string,               // short live value in the slab: "CPU 41%"
+            meta?: string[],              // extra file-block lines when selected
+          }
+
+          // SystemMapLink
+          {
+            from: string,                 // node id; packets run from → to
+            to: string,
+            status?: SystemMapStatus,     // "fail" severs, "offline" dashes, "warn" is amber
+            label?: string,               // a chip in the middle of the bar
+            weight?: 1 | 2 | 3,           // bar thickness
+          }
+
+          // SystemMapGroup
+          { id: string, label: string, code?: string }
+
+          // SystemMapPlate
+          {
+            code?: string,                // CODE : 204
+            lines?: string[],             // the file block under the code line
+            title?: string,               // the large kanji title in the opposite corner
+            result?: { label: string, tone?: SystemMapStatus },   // the boxed result under the title
+          }
+
+          // SystemMapStatus
+          "ok" | "warn" | "fail" | "offline" | "idle"
+        </script>
+      </eva-site-code>
+      <ul>
+        <li><strong>status</strong>, per node and per link: <code>ok</code> is mint, <code>warn</code> amber, <code>fail</code> red with breach blocks, <code>offline</code> a dashed outline, <code>idle</code> blue. A change flickers between the old and the new fill for a few steps.</li>
+        <li><strong>verdict</strong>, per node: 可決 / 否決 / 審議. A vertical plate beside the slab in the triad, a small mark above it elsewhere.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-select</td><td>{ node: SystemMapNode | null, id: string | null }</td><td>Click, Enter or Space on a slab or on the centre plate. Selecting the selected node again clears it: <code>node</code> and <code>id</code> are <code>null</code>. It fires before <code>selected</code> changes; <code>preventDefault()</code> leaves it as it was.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">SystemMapCascade</h2>
+    <p>A failure that spreads link by link from one node until the whole map is down. Each node goes amber as the wave reaches it and red <code>stage</code> ms later, and every link to a red node severs. Members of a cluster fall one after another round their hub. It is an <code>EventTarget</code> that produces a map for each step; <code>attach()</code> an element and its <code>data</code> follows.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { SystemMapCascade, systemMapFleet } from "eva-ui/js/components/system-map.js";
+
+        const cascade = new SystemMapCascade(systemMapFleet(), { duration: 2500 });
+        cascade.attach(document.querySelector("eva-system-map"));
+        cascade.addEventListener("change", (event) => console.log(event.detail.running));
+        cascade.start();
+      </script>
+    </eva-site-code>
+    <p>The constructor is <code>new SystemMapCascade(data, options?)</code>. The steps are stepped, not eased; under <code>prefers-reduced-motion</code>, <code>start()</code> jumps straight to the end.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>origin</td><td>string</td><td>—</td><td>Id of the node the wave starts at. By default the first node with <code>kind: "relay"</code>, else the first node.</td></tr>
+          <tr><td>duration</td><td>number</td><td>2500</td><td>ms from start until the last node is red.</td></tr>
+          <tr><td>stage</td><td>number</td><td>300</td><td>ms each node spends amber before it goes red.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Member</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data</td><td>EvaSystemMapData</td><td>Read only. The map to draw now. The same object until the next change.</td></tr>
+          <tr><td>running</td><td>boolean</td><td>Read only. Started and not yet at the end.</td></tr>
+          <tr><td>done</td><td>boolean</td><td>Read only. Everything is down.</td></tr>
+          <tr><td>elapsed</td><td>number | null</td><td>Read only. Stepped ms since start, capped at <code>duration</code>; <code>null</code> before start and after reset.</td></tr>
+          <tr><td>source</td><td>EvaSystemMapData</td><td>The untouched map the cascade runs over. Assigning keeps the current progress.</td></tr>
+          <tr><td>options</td><td>object</td><td>The options as given. Assigning replaces them.</td></tr>
+          <tr><td>origin, duration, stage</td><td>string, number, number</td><td>Read only. The options with their defaults applied.</td></tr>
+          <tr><td>start()</td><td>void</td><td>Start from the origin, again if it already ran.</td></tr>
+          <tr><td>stop()</td><td>void</td><td>Freeze where it is.</td></tr>
+          <tr><td>reset()</td><td>void</td><td>Back to the untouched map.</td></tr>
+          <tr><td>attach(el)</td><td>this</td><td>Drive an element: its <code>data</code> property follows the cascade.</td></tr>
+          <tr><td>detach(el)</td><td>this</td><td>Stop driving it. The element keeps the last map.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>change</td><td>{ data, running, done, elapsed }</td><td>After every step, and after <code>start()</code>, <code>stop()</code>, <code>reset()</code> and any change of <code>source</code> or <code>options</code>. Listen on the cascade itself; the name has no <code>eva-</code> prefix.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab</td><td>Move through the slabs and the centre plate, in the order the nodes are drawn.</td></tr>
+          <tr><td>Enter / Space</td><td>Select the focused node, or clear the selection if it is already selected.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The drawing is one <code>&lt;svg role="group"&gt;</code>, named by <code>label</code>, the host's <code>aria-label</code>, or by default <code>System map</code> and the plate title or the node count.</li>
+      <li>Every slab and the centre plate is a <code>role="button"</code> with <code>tabindex="0"</code>, <code>aria-pressed</code> for the selection, and a name that carries the node's name, status, verdict and value, so status is never colour alone for a screen reader. Verdict plates and breach blocks are hidden from assistive technology.</li>
+      <li>A slab is the same element from one render to the next, so it keeps focus while the data changes under it.</li>
+      <li>Packets and the status flicker stop off screen, in a hidden tab, and under <code>prefers-reduced-motion</code>.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/system-map.js</code> registers <code>&lt;eva-system-map&gt;</code> and exports these names. <code>js/eva.js</code> loads the element but does not re-export them, so import from the component file.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaSystemMap</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>SystemMapCascade</td><td>class</td><td>The failure cascade, above.</td></tr>
+          <tr><td>systemMapFail</td><td>(data, ids: string[]) =&gt; EvaSystemMapData</td><td>Fails nodes: status <code>"fail"</code>, a verdict turns <code>"reject"</code>, and a failed group hub takes the rest of its group offline. Returns a new map.</td></tr>
+          <tr><td>systemMapTriad</td><td>(alert = "standby", failed?: string[]) =&gt; EvaSystemMapData</td><td>Sample data. THALAMUS·1, CORTEX·2 and MEDULLA·3 round the TRIAD plate, for an alert level of <code>"standby"</code>, <code>"contact"</code>, <code>"critical"</code> or <code>"berserk"</code>. Critical runs CORTEX·2 amber; berserk fails MEDULLA·3, which rejects. <code>failed</code> fails more chambers by id (<code>thalamus</code>, <code>cortex</code>, <code>medulla</code>). The result plate counts the votes.</td></tr>
+          <tr><td>systemMapKubernetes</td><td>(failed: string[] = ["node-c"]) =&gt; EvaSystemMapData</td><td>Sample data. A control plane, four worker nodes (<code>node-a</code> to <code>node-d</code>) and their pods. A failed worker severs its bars and its pods go offline.</td></tr>
+          <tr><td>systemMapFleet</td><td>(failed?: string[], size?: { regions?, units? }) =&gt; EvaSystemMapData</td><td>Sample data. A ground hub, four regional relays (<code>relay-north</code>, <code>-east</code>, <code>-south</code>, <code>-west</code>) and their vehicles, with degraded and lost radio links. With <code>size</code>, a generated all-healthy fleet instead: <code>regions</code> 2 to 8 (default 6) sharing <code>units</code> vehicles (default 40).</td></tr>
+          <tr><td>SYSTEM_MAP_STEP_MS</td><td>number</td><td>The length of one animation step, 70 ms. Packets, the flicker and the cascade all move on this clock.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/system-map.js</code> holds everything the element draws from, with no DOM access, for use in tests or in a renderer of your own: the layouts (<code>systemMapLayout</code>, <code>resolveLayout</code>, <code>layoutTriad</code>, <code>layoutClusters</code>), link routing and geometry (<code>systemMapBars</code>, <code>linkState</code>, <code>barPoints</code>, <code>severedPoints</code>, <code>slabPoints</code>, <code>packetAt</code>), text (<code>nodeAriaLabel</code>, <code>systemMapAriaLabel</code>, <code>fileLines</code>) and the cascade schedule (<code>systemMapCascadeOrigin</code>, <code>systemMapCascadeArrivals</code>, <code>systemMapCascadeAt</code>, <code>systemMapCascadeElapsed</code>, <code>SYSTEM_MAP_CASCADE_DURATION</code>, <code>SYSTEM_MAP_CASCADE_STAGE</code>).</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

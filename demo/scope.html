@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/scope.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Scope</h1><span data-demo-themes></span></header>
+    <section style="max-width: 560px">
+      <div class="demo-row" data-scenarios>
+        <button class="eva-btn" type="button" data-scenario="locked">LOCKED</button>
+        <button class="eva-btn" type="button" data-scenario="drifting">DRIFTING</button>
+        <button class="eva-btn" type="button" data-scenario="lost">LOST</button>
+      </div>
+      <eva-scope data-live scenario="drifting" threshold="30" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-scope>
+    </section>
+    <section style="max-width: 560px">
+      <h2>Bare: traces only</h2>
+      <eva-scope scenario="drifting" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]' caption="" unit="" alarm="" show-scale="false" show-grid="false"></eva-scope>
+    </section>
+    <section style="max-width: 560px">
+      <h2>Lost, with the alarm</h2>
+      <eva-scope scenario="lost" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-scope>
+    </section>
+  </main>
+</div>
+<script type="module">
+  // scenario buttons drive the first part in their section
+  for (const row of document.querySelectorAll("[data-scenarios]")) {
+    const part = row.parentElement.querySelector("[data-live]");
+    row.addEventListener("click", (e) => {
+      const scenario = e.target.closest("[data-scenario]")?.dataset.scenario;
+      if (scenario) part.scenario = scenario;
+    });
+  }
+</script>
+</body>
+</html>

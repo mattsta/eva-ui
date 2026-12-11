@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select · eva-ui</title>
+<meta name="description" content="A dropdown option selector: a customizable native select with a styled list, form value and keyboard from the browser.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Dropdown option selector. A real <code>&lt;select&gt;</code>, styled through the customizable-select features of the platform, so the value, the keyboard and form submission are the browser's.</p>
+
+  <eva-site-example>
+    <template>
+      <div style="width: 100%; max-width: 340px">
+        <select class="eva-select-trigger" name="unit" aria-label="Assigned unit">
+          <button><selectedcontent></selectedcontent></button>
+          <option class="eva-select-item" value="kestrel-04" selected><span class="eva-select-text">UNIT KESTREL-04 · ACTIVE</span> <span class="eva-select-jp">四号機</span></option>
+          <option class="eva-select-item" value="osprey-02"><span class="eva-select-text">UNIT OSPREY-02 · STANDBY</span> <span class="eva-select-jp">二号機</span></option>
+          <option class="eva-select-item" value="harrier-00"><span class="eva-select-text">UNIT HARRIER-00 · PROTOTYPE</span> <span class="eva-select-jp">零号機</span></option>
+          <option class="eva-select-item" value="dummy-01"><span class="eva-select-text">DUMMY SYSTEM · SYNTHETIC</span> <span class="eva-select-jp">ダミー</span></option>
+        </select>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/select.js">
+      The module is optional polish and registers no element. Without it the select works in full; with it the open list keeps a single highlight between pointer and arrow keys, and a change plays the <code>select</code> sound cue when sound is on.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write a <code>&lt;select class="eva-select-trigger"&gt;</code>. Its first child is a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code>, where the browser mirrors the chosen option. Each option is an <code>eva-select-item</code> with its label in <code>eva-select-text</code> and an optional Japanese label in <code>eva-select-jp</code>; the trigger shows the label only. The checked option gets a <code>▶</code> mark.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <select class="eva-select-trigger" name="unit" aria-label="Assigned unit">
+          <button><selectedcontent></selectedcontent></button>
+          <option class="eva-select-item" value="kestrel-04" selected>
+            <span class="eva-select-text">UNIT KESTREL-04</span>
+            <span class="eva-select-jp">四号機</span>
+          </option>
+          <option class="eva-select-item" value="osprey-02">
+            <span class="eva-select-text">UNIT OSPREY-02</span>
+            <span class="eva-select-jp">二号機</span>
+          </option>
+        </select>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const select = document.querySelector("select.eva-select-trigger");
+        select.addEventListener("change", () => console.log(select.value));
+        select.value = "osprey-02";   // choose from script; no event is fired
+      </script>
+    </eva-site-code>
+    <p>The styled list needs <code>appearance: base-select</code>. A browser without it shows its own select, framed like the trigger and fully working: the button and the spans inside the options are dropped by its parser and the text remains.</p>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Placeholder and a disabled option" height="320" align="start">
+      <p class="eva-example-desc">A placeholder is a first option that is <code>selected</code> and <code>hidden</code>, with an empty <code>value</code>: it shows in the trigger and not in the list. With <code>required</code>, the form will not submit while it is still the choice. <code>disabled</code> on an option dims it and skips it.</p>
+      <template>
+        <div style="width: 100%; max-width: 340px; margin-inline: auto">
+          <select class="eva-select-trigger" name="sector" aria-label="Sector" required>
+            <button><selectedcontent></selectedcontent></button>
+            <option class="eva-select-item" value="" selected hidden><span class="eva-select-text">SELECT SECTOR...</span></option>
+            <option class="eva-select-item" value="k4-05"><span class="eva-select-text">K4-05 · STERNAL BIO-CORE</span></option>
+            <option class="eva-select-item" value="k2-11" disabled><span class="eva-select-text">K2-11 · SEALED</span></option>
+            <option class="eva-select-item" value="k7-02"><span class="eva-select-text">K7-02 · PORT PYLON</span></option>
+          </select>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc"><code>disabled</code> on the select dims the trigger and keeps the list shut.</p>
+      <template>
+        <div style="width: 100%; max-width: 340px">
+          <select class="eva-select-trigger" aria-label="Locked" disabled>
+            <button><selectedcontent></selectedcontent></button>
+            <option class="eva-select-item"><span class="eva-select-text">MAGI LOCKOUT</span></option>
+          </select>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Select is a set of classes on a native <code>&lt;select&gt;</code> and its options.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-select-trigger</td><td>select</td><td>The control. The class styles the closed trigger, and the open list through <code>::picker(select)</code>. The list is at least as wide as the trigger, and at least 230 px.</td></tr>
+          <tr><td>eva-select-item</td><td>option</td><td>One option: a mark column, the label, the Japanese label.</td></tr>
+          <tr><td>eva-select-text</td><td>span</td><td>The option's label. This is what the trigger shows.</td></tr>
+          <tr><td>eva-select-jp</td><td>span</td><td>Optional Japanese label at the right of the option. Not shown in the trigger.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The select's own child elements, both required for the styled trigger: <code>&lt;button&gt;</code>, first, with a single <code>&lt;selectedcontent&gt;</code> inside.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>name</td><td>string</td><td>—</td><td>On the select: the form field name. The select submits the chosen option's <code>value</code>.</td></tr>
+          <tr><td>value</td><td>string</td><td>the option's text</td><td>On an option: what it submits. The select's <code>value</code> property reads and sets the choice.</td></tr>
+          <tr><td>selected</td><td>boolean</td><td>false</td><td>On an option: the initial choice. Without one, the first option.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>On the select: dimmed and not focusable. On an option: dimmed and not selectable.</td></tr>
+          <tr><td>hidden</td><td>boolean</td><td>false</td><td>On an option: left out of the list. With <code>selected</code> and an empty value, a placeholder.</td></tr>
+          <tr><td>required</td><td>boolean</td><td>false</td><td>On the select: the form will not submit while the chosen value is empty.</td></tr>
+          <tr><td>data-eva-keyboard</td><td>boolean</td><td>—</td><td>State, written on the select by the module while the arrow keys are moving through the open list. Not for authors to set.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones, on the select. Both bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>change</td><td>—</td><td>The user chose a different option. Read <code>select.value</code>. Not fired when script sets the value.</td></tr>
+          <tr><td>input</td><td>—</td><td>Fired with <code>change</code>, just before it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <p>All of it is the browser's, and details vary a little between platforms.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Enter / Space</td><td>On the trigger: open the list. On an option: choose it and close.</td></tr>
+          <tr><td>ArrowDown / ArrowUp</td><td>With the list open: move to the next or previous enabled option. On the closed trigger: open the list, or step the value, depending on the platform.</td></tr>
+          <tr><td>Home / End</td><td>Move to the first or last option.</td></tr>
+          <tr><td>Letters</td><td>Typeahead: jump to the option whose text starts with what was typed.</td></tr>
+          <tr><td>Escape</td><td>Close the list without changing the value.</td></tr>
+          <tr><td>Tab</td><td>Leave the control.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/select.js</code> has no exports. Importing it adds document listeners that move focus to the option under the pointer, so the list shows one highlight at a time, and that play the <code>select</code> cue on <code>change</code>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The control keeps the semantics of a native select, a combobox with a list of options, in every browser. Name it with a <code>&lt;label for&gt;</code>, as in a <a href="input.html">field</a>, or an <code>aria-label</code>. The open list is in the top layer and takes its colours from its DOM ancestors, so the select has to sit inside an <code>.eva-shell</code>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

@@ -1,0 +1,962 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-themes.css by tools/import-upstream-css.py. */
+
+/* EVA-UI · THEMES
+   evangelion.css is the ORIGINAL theme. This file only overrides it.
+   Everything here is scoped to .eva-shell:is([data-theme="modern"], [data-theme="mono"]), which the shell sets only
+   for the two modern themes:
+
+   - data-theme="modern": the shadcn preset beXRUM4I (style Sera, zinc,
+     Geist, radius none), dark, for surfaces and type. Data keeps its colour:
+     amber live values, red alarm, a blue second series.
+   - data-theme="mono": the same in pure greys, no hue, no glow.
+
+   A theme only restyles. Every component keeps its markup, geometry and
+   drawing; the two canvases take their colours from components/evangelion/theme.tsx.
+
+   Sections: 1 palette · 2 type · 3 cards · 4 controls ·
+   5 instruments (A.T. field, countdown, meters, triad) ·
+   6 fit and finish · 7 breath (spacing) · 8 connector board. */
+
+/* the theme switch in the top bar, in every theme */
+.eva-theme-seg .eva-seg-item {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+/* ============================================================================
+   1 · PALETTE
+   ============================================================================ */
+/* Modern takes its surfaces, neutrals, radius and type from the shadcn
+   preset beXRUM4I (style Sera, base Zinc, Geist, radius none), dark. The
+   preset is all zinc, so the data colours are EVA-UI's own, laid on top:
+   amber for live values, vermilion for alarm, blue for the second series. */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) {
+  --fx-ink: #09090b;        /* background  oklch(0.141 0.005 285.823) */
+  --fx-white: #fafafa;      /* foreground  oklch(0.985 0 0) */
+  --fx-grey: #9f9fa9;       /* muted-foreground oklch(0.705 0.015 286.067) */
+  --fx-grey-mid: #71717b;   /* ring oklch(0.552 0.016 285.938) */
+  --fx-grey-dim: #27272a;
+  --fx-off: #1f1f23;
+  --fx-plate: #09090b;
+  /* data */
+  --fx-yellow: #d5b465;
+  --fx-yellow-mid: #8a733f;
+  --fx-yellow-dim: #372d17;
+  --fx-red: #e0361c;
+  --fx-red-fill: #7e1f10;
+  --fx-frame: #e8441f;
+  --fx-frame-mid: #8c2810;
+  --fx-frame-dim: #331007;
+  --fx-blue: #5a69c4;
+  --fx-blue-lit: #8f9bdc;
+
+  --eva-bg: var(--fx-ink);
+  --eva-surface: #0f0f12;
+  --eva-surface-2: #18181b;
+  --eva-accent: var(--fx-yellow);
+  --eva-accent-ink: var(--fx-ink);
+  /* surfaces: card and popover oklch(0.21 0.006 285.885), muted/secondary/
+     accent oklch(0.274 0.006 286.033), border white 10%, input white 15%.
+     Sera cards carry no border, no radius and no shadow. */
+  --fx-card: #18181b;
+  --fx-card-2: #27272a;
+  --fx-card-border: transparent;
+  --fx-card-blur: none;
+  --fx-line: rgba(255, 255, 255, 0.1);
+  --fx-line-2: rgba(255, 255, 255, 0.15);
+  --fx-overlay: #18181b;
+  --fx-radius: 0px;
+  --fx-radius-card: 0px;
+  --fx-shadow: none;
+
+  /* one family: Geist for everything, Geist Mono where the original is mono */
+  --eva-font-wide: var(--eva-font-geist), ui-sans-serif, system-ui;
+  --eva-font-telop: var(--eva-font-geist), ui-sans-serif, system-ui;
+  --eva-font-display: var(--eva-font-geist), ui-sans-serif, system-ui;
+  --eva-font-serif: var(--eva-font-geist), ui-sans-serif, system-ui;
+  --eva-font-mono: var(--eva-font-geist-mono), ui-monospace;
+  --eva-font-type: var(--eva-font-geist-mono), ui-monospace;
+  font-family: var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --eva-border: var(--fx-line-2);
+  --eva-border-soft: var(--fx-line);
+  --eva-ink: var(--fx-white);
+  --eva-muted: #9f9fa9;
+  --eva-mint: var(--fx-grey);
+  --eva-alert: var(--fx-red);
+  --eva-alert-lift: var(--fx-ink);
+  --eva-blue: var(--fx-blue);
+  --eva-glow: none;
+  --eva-alert-glow: none;
+}
+
+.eva-shell[data-theme="mono"] {
+  --fx-ink: #0a0a0a;
+  --fx-frame: #6a6a6a;
+  --fx-frame-mid: #444444;
+  --fx-frame-dim: #232323;
+  --fx-yellow: #e9e9e9;
+  --fx-yellow-mid: #8a8a8a;
+  --fx-yellow-dim: #333333;
+  --fx-grey: #9c9c9c;
+  --fx-grey-mid: #5f5f5f;
+  --fx-grey-dim: #262626;
+  --fx-white: #ffffff;
+  --fx-red: #ffffff;
+  --fx-red-fill: #8c8c8c;
+  --fx-blue: #7a7a7a;
+  --fx-blue-lit: #b4b4b4;
+  --fx-off: #1a1a1a;
+  --fx-plate: #0a0a0a;
+  --fx-card: #171717;
+  --fx-card-2: #212121;
+  --fx-line: rgba(255, 255, 255, 0.1);
+  --fx-line-2: rgba(255, 255, 255, 0.16);
+  --fx-overlay: #171717;
+  --eva-surface: #0e0e0e;
+  --eva-surface-2: #171717;
+  --eva-muted: #a1a1a1;
+}
+
+body.eva-page:has(.eva-shell:is([data-theme="modern"], [data-theme="mono"])) {
+  background-color: #09090b;
+}
+body.eva-page:has(.eva-shell[data-theme="mono"]) {
+  background-color: #0a0a0a;
+}
+body.eva-page:has(.eva-shell:is([data-theme="modern"], [data-theme="mono"])) ::selection {
+  background-color: var(--fx-yellow, #d5b465);
+  color: #09090b;
+}
+
+/* ============================================================================
+   2 · TYPE
+   Geist throughout, set the way the Sera style sets it: uppercase tracked
+   labels, buttons and card titles, 14px names, semibold readouts. Kanji stays
+   in Mincho, since Geist has no kanji.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :where(
+  .eva-top-nav-btn, .eva-mobile-menu-btn, .eva-showcase-chrome, .eva-kpi-top, .eva-dash-card-title,
+  .eva-inline-switch, .eva-side-section, .eva-panel-head, .eva-doc-tab, .eva-alert-title, .eva-badge,
+  .eva-btn, .eva-ep-sub, .eva-cd-en, .eva-cd-lamp, .eva-cd-power-box small, .eva-cd-mid-plate small,
+  .eva-ctrl-lbl, .eva-field-label, .eva-life-head, .eva-life-lbl, .eva-seg-item, .eva-tab, .eva-table th,
+  .eva-toggle, .eva-search-title,
+  .eva-atf-headline, .eva-atf-subline, .eva-pop-title, .eva-mono-label, .eva-theme-trigger, .eva-install-head, .eva-section-h, .eva-toc-head,
+  .eva-toast-msg, .eva-chamber-verdict
+) {
+  font-family: var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  font-stretch: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-btn, .eva-seg-item, .eva-tab, .eva-doc-tab, .eva-toggle) {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-btn {
+  letter-spacing: 0.1em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-cd-lamp, .eva-cd-mid-plate small) {
+  font-size: 8px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :where(
+  .eva-side-item, .eva-acc-trigger, .eva-check-label, .eva-coll-title, .eva-select-trigger, .eva-select-item,
+  .eva-search-row, .eva-dir-name, .eva-dialog-title, .eva-chamber-name
+) {
+  font-family: var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-dir-name {
+  font-size: 14px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dialog-title, .eva-chamber-name) {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* readouts: semibold, tight, tabular */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-kpi-val, .eva-doc-title, .eva-atf-unit, .eva-sample-sans) {
+  font-family: var(--eva-font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-doc-title {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-kpi-val {
+  font-size: 30px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-brand-name {
+  font: 600 14px/1 var(--eva-font-geist), sans-serif;
+  letter-spacing: 0.05em;
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-brand-jp {
+  font-size: 16px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-hero-ep {
+  font: 500 12px/1 var(--eva-font-geist), sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--eva-muted);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-hero-jp {
+  color: var(--fx-red);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-hero-en {
+  font: 600 clamp(24px, 3vw, 36px)/1 var(--eva-font-geist), sans-serif;
+  letter-spacing: 0.05em;
+  color: var(--fx-white);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-jp, .eva-kpi-jp, .eva-doc-jp, .eva-dir-jp) {
+  color: var(--eva-muted);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-sample-mincho {
+  color: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-sample-sans {
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-sample-serif {
+  font: 500 14px/1 var(--eva-font-geist), sans-serif;
+  letter-spacing: 0;
+  transform: none;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) .eva-sample-outline {
+  font: 600 48px/0.9 var(--eva-font-geist-mono), monospace;
+  letter-spacing: -0.02em;
+  color: var(--fx-white);
+  -webkit-text-stroke: 0;
+}
+
+/* ============================================================================
+   3 · CARDS
+   Sera cards: a solid surface one step up from the page, square, with no
+   border and no shadow. Instruments inside a card sit straight on it.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) {
+  background: var(--fx-plate);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-topbar {
+  border-bottom: 1px solid var(--fx-line);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sidebar {
+  border-right: 1px solid var(--fx-line);
+  background: transparent;
+}
+/* on a phone the sidebar is a drawer over the page: it needs a surface */
+@media (max-width: 1023px) {
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sidebar {
+    background: var(--fx-plate);
+  }
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-layout {
+  border-inline-color: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(
+  .eva-dash-bar, .eva-kpi-card, .eva-dash-card, .eva-hero-card, .eva-panel, .eva-doc-header, .eva-doc-tabs,
+  .eva-install-box, .eva-accordion, .eva-collapsible, .eva-tabs, .eva-countdown-chassis, .eva-life-box,
+  .eva-harmonics-frame, .eva-table-wrap
+) {
+  border: 1px solid var(--fx-card-border);
+  border-radius: var(--fx-radius-card);
+  background: var(--fx-card);
+  box-shadow: var(--fx-shadow);
+  -webkit-backdrop-filter: var(--fx-card-blur);
+  backdrop-filter: var(--fx-card-blur);
+}
+/* a card inside a card is one step lighter, never a second frame */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-panel, .eva-doc-tabs, .eva-dash-card) :is(.eva-install-box, .eva-accordion, .eva-collapsible, .eva-tabs) {
+  border-radius: max(0px, calc(var(--fx-radius-card) - 4px));
+  background: var(--fx-card-2);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* the dashboard has no frame, and an instrument inside a card carries no box of its own */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-showcase-frame, .eva-dash),
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card :is(.eva-harmonics-frame, .eva-life-box, .eva-table-wrap) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+/* head strips: no slab and no rule, just a tracked title */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-showcase-chrome, .eva-dash-card-head, .eva-panel-head, .eva-doc-tabs-bar, .eva-tablist) {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-doc-tabs-bar, .eva-tablist) {
+  border-bottom-color: var(--fx-line);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-showcase-chrome, .eva-dash-card-head, .eva-panel-head) {
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]):is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-card-title, .eva-panel-head) {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: 0.05em;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-showcase-chrome-right {
+  color: var(--eva-muted);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-showcase-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--fx-yellow);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-harmonics {
+  border-bottom-width: 1px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-preview-stage {
+  background: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-code-stage, .eva-variant-code) {
+  background: var(--fx-ink);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-side-item[data-active="true"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fx-yellow);
+  box-shadow: inset 2px 0 0 var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-top-nav-btn[data-active="true"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fx-yellow);
+  box-shadow: inset 0 -1px 0 var(--fx-yellow);
+}
+
+/* ============================================================================
+   4 · CONTROLS
+   Nothing is a solid slab. The live state is yellow type over a hairline;
+   danger is a red outline on dark red glass.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(
+  .eva-copy-btn, .eva-alert, .eva-badge, .eva-btn, .eva-check-row, .eva-radio-row, .eva-check-box, .eva-radio-btn,
+  .eva-cd-power-box, .eva-input-group, .eva-input, .eva-textarea, .eva-prog-track, .eva-popover, .eva-tooltip,
+  .eva-seg, .eva-select-trigger, .eva-select-content, .eva-switch-row, .eva-switch, .eva-toast, .eva-toggle,
+  .eva-dialog, .eva-search-trigger, .eva-kbd, .eva-count-pill, .eva-mobile-menu-btn, .eva-episode-card,
+  .eva-monolith-card
+) {
+  border-width: 1px;
+  border-color: var(--fx-line-2);
+  border-radius: var(--fx-radius);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-popover, .eva-tooltip, .eva-select-content, .eva-dialog, .eva-toast) {
+  border-color: var(--fx-line);
+  border-radius: max(0px, calc(var(--fx-radius-card) - 4px));
+  background: var(--fx-overlay);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dialog[data-variant="emergency"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-toast[data-variant="emergency"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-alert[data-variant="emergency"] {
+  border-color: color-mix(in srgb, var(--fx-red) 32%, transparent);
+  background: color-mix(in srgb, var(--fx-red-fill) 16%, var(--fx-overlay));
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-alert {
+  border-color: transparent;
+  background: var(--fx-card);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-alert-rail {
+  width: 2px;
+}
+
+/* buttons: Sera's 40px uppercase blocks. Default is secondary, primary is
+   the light block, nominal is the outline, emergency is destructive. */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-btn {
+  min-height: 40px;
+  padding: 0 24px;
+  border-color: transparent;
+  background: var(--fx-card-2);
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-btn[data-variant="primary"] {
+  border-color: transparent;
+  background: var(--fx-yellow);
+  color: var(--fx-card);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-btn[data-variant="nominal"] {
+  border-color: var(--fx-line-2);
+  background: transparent;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-btn[data-variant="emergency"] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fx-red) 20%, transparent);
+  color: var(--fx-red);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-btn[data-variant="monolith"] {
+  border-color: var(--fx-line-2);
+  background: transparent;
+  color: var(--fx-white);
+  font-family: var(--eva-font-wide), sans-serif;
+}
+
+/* badges: Sera's are bare uppercase text, coloured by state */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fx-yellow);
+  padding: 0;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge[data-variant="blue"] {
+  color: var(--fx-blue-lit);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge[data-variant="mint"] {
+  color: var(--eva-muted);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge[data-variant="emergency"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge[data-variant="red-plate"] {
+  color: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-badge[data-variant="monolith"] {
+  color: var(--fx-white);
+}
+
+/* segmented control, tabs, toggles: the selected item is type over a hairline */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg {
+  padding: 3px;
+  border-color: transparent;
+  background: var(--fx-card-2);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item {
+  border: 1px solid transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-seg-item, .eva-tab, .eva-doc-tab) {
+  color: var(--eva-muted);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[aria-checked="true"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-tab[data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-tab[aria-selected="true"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-doc-tab[data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-doc-tab[aria-selected="true"] {
+  border-color: var(--fx-line-2);
+  background: color-mix(in srgb, var(--fx-white) 4.5%, transparent);
+  color: var(--fx-white);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="mint"][data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="mint"][aria-checked="true"] {
+  background: color-mix(in srgb, var(--fx-grey) 8%, transparent);
+  color: var(--fx-white);
+  box-shadow: inset 0 -1px 0 var(--fx-grey);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="alert"][data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-seg-item[data-tone="alert"][aria-checked="true"] {
+  background: color-mix(in srgb, var(--fx-red-fill) 26%, transparent);
+  color: var(--fx-red);
+  box-shadow: inset 0 -1px 0 var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-toggle {
+  background: transparent;
+  color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-toggle[data-pressed],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-toggle[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--fx-yellow) 38%, transparent);
+  background: color-mix(in srgb, var(--fx-yellow) 8%, transparent);
+  color: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mode-opt[data-active="true"] {
+  background: transparent;
+  color: var(--fx-yellow);
+  box-shadow: inset 0 -1px 0 var(--fx-yellow);
+}
+
+/* select */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-select-trigger {
+  background: transparent;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-select-item[data-selected] {
+  background: transparent;
+  color: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-select-item[data-highlighted] {
+  background: color-mix(in srgb, var(--fx-yellow) 10%, transparent);
+  color: var(--fx-yellow);
+}
+
+/* check, radio, switch */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-check-row, .eva-radio-row, .eva-switch-row) {
+  background: var(--fx-card-2);
+  border-color: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-check-box, .eva-radio-btn) {
+  border-color: var(--fx-line-2);
+  background: transparent;
+  color: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-radio-dot {
+  background: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-check-jp {
+  color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch {
+  border-color: var(--fx-line-2);
+  background: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch-thumb {
+  background: var(--fx-grey-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch[data-checked],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch[aria-checked="true"] {
+  border-color: var(--fx-yellow);
+  background: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch[data-checked] .eva-switch-thumb,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-switch[aria-checked="true"] .eva-switch-thumb {
+  background: var(--fx-card);
+}
+
+/* slider: a hairline, a yellow run, and the same thumb in outline */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-slider-track {
+  height: 1px;
+  background: var(--fx-yellow-dim);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-slider-fill {
+  top: -1px;
+  bottom: -1px;
+  background: var(--fx-yellow);
+  box-shadow: none;
+}
+/* a solid tab with a dark core line: an outlined box at this size read as
+   a missing-glyph box */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-slider-thumb {
+  width: 6px;
+  height: 18px;
+  border: 0;
+  background: var(--fx-yellow);
+  box-shadow: 0 0 0 2px var(--fx-ink);
+}
+
+/* inputs */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-input, .eva-textarea, .eva-input-group, .eva-search-trigger) {
+  background: transparent;
+}
+/* Sera fields are a single underline */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-input, .eva-textarea, .eva-input-group, .eva-select-trigger) {
+  border-color: transparent;
+  border-bottom-color: var(--fx-line-2);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-input-clear {
+  background: transparent;
+}
+
+/* hazard bands keep their diagonal stripes, drawn as a thin hatch */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-alert-hazard, .eva-dialog-hazard) {
+  background: repeating-linear-gradient(-45deg, var(--fx-red) 0 1px, transparent 1px 7px);
+  opacity: 0.85;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dialog-hazard {
+  border-bottom: 1px solid var(--fx-line);
+}
+
+/* table */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-table th {
+  background: transparent;
+  border-bottom: 1px solid var(--fx-line);
+  color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-table td {
+  border-bottom-color: var(--fx-line);
+}
+
+/* accordion */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-acc-trigger[aria-expanded="true"] {
+  background: transparent;
+  color: var(--fx-yellow);
+  box-shadow: inset 2px 0 0 var(--fx-yellow);
+}
+
+/* show-specific cards keep their composition, drawn thin */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-episode-card, .eva-monolith-card) {
+  background: var(--fx-ink);
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-mono-label {
+  border-top: 1px solid var(--fx-red);
+  color: var(--fx-white);
+}
+
+/* ============================================================================
+   5 · INSTRUMENTS
+   ============================================================================ */
+
+
+/* ---- countdown: black glass, the numerals, hairline lamps ------------------ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-countdown-chassis {
+  --cd-col: var(--fx-red);
+  --cd-dim: var(--fx-grey-dim);
+  --cd-beam: linear-gradient(90deg, var(--fx-red), transparent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-countdown-chassis[data-power="external"] {
+  --cd-col: var(--fx-yellow);
+  --cd-beam: linear-gradient(90deg, var(--fx-yellow), transparent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-beam-top {
+  height: 1px;
+  opacity: 0.7;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-7seg-off {
+  fill: var(--fx-off);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-7seg-on {
+  fill: var(--cd-col, var(--fx-red));
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamps {
+  padding: 6px 0 0;
+  background: none;
+  border-top: 1px solid var(--fx-line);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp {
+  background: transparent;
+  color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp-bar {
+  height: 2px;
+  background: var(--fx-grey-dim);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp[data-selected],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp[aria-checked="true"] {
+  color: var(--cd-col);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp[data-selected] .eva-cd-lamp-bar,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-lamp[aria-checked="true"] .eva-cd-lamp-bar {
+  background: var(--cd-col);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box {
+  background: transparent;
+  border-color: var(--fx-grey-dim);
+  color: var(--fx-grey-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box strong {
+  font-size: 22px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box[data-lit="true"] {
+  border-color: var(--cd-col);
+  color: var(--cd-col);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-stripes,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box[data-lit="true"] .eva-cd-stripes {
+  background: repeating-linear-gradient(-48deg, var(--cd-col) 0 1px, transparent 1px 7px);
+  opacity: 0;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box[data-lit="true"] .eva-cd-stripes {
+  opacity: 0.6;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-mid-plate {
+  border-color: var(--fx-line);
+  color: var(--fx-yellow-mid);
+}
+
+/* ---- meters: the same cells in outline, and hairline bars ------------------ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-life-seg {
+  border: 1px solid var(--fx-grey-dim);
+  background: transparent;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-life-seg[data-lit="true"] {
+  border-color: var(--fx-blue);
+  background: color-mix(in srgb, var(--fx-blue) 42%, transparent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-life-seg[data-lit="true"]:nth-child(odd) {
+  border-color: var(--fx-blue-lit);
+  background: color-mix(in srgb, var(--fx-blue-lit) 38%, transparent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-life-seg[data-lit="true"][data-bad="true"] {
+  border-color: var(--fx-red);
+  background: linear-gradient(var(--fx-yellow), var(--fx-yellow)) center / 60% 1px no-repeat, var(--fx-red-fill);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-safety-line {
+  height: 0;
+  background: none;
+  border-top: 1px dashed var(--fx-white);
+  box-shadow: none;
+  opacity: 0.7;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-prog-track {
+  height: 5px;
+  border: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--fx-yellow-dim) 0 1px, transparent 1px 10px) bottom / 100% 2px no-repeat;
+  overflow: visible;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-prog-fill {
+  height: 3px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-prog-mint {
+  background: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-prog-alert {
+  background: var(--fx-red);
+}
+
+/* ---- triad: the same notched plate as dark glass, outlined in the vote's colour.
+   A clipped element can't carry a border round its notches, so the plate is
+   filled with the line colour and an inset copy of the shape is the glass. */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card) {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fx-yellow) 34%, var(--fx-ink));
+  color: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--fx-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 84% 100%, 16% 100%, 0 78%);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-chamber-card::before {
+  inset: -1.5px;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 84% 100%, 16% 100%, 0 80%);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card)[data-vote="rejected"] {
+  background: color-mix(in srgb, var(--fx-red) 50%, var(--fx-ink));
+  color: var(--fx-red);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card)[data-vote="rejected"]::before {
+  background: color-mix(in srgb, var(--fx-red-fill) 30%, var(--fx-ink));
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card)[data-vote="deliberating"] {
+  background: color-mix(in srgb, var(--fx-blue) 50%, var(--fx-ink));
+  color: var(--fx-blue-lit);
+}
+
+/* ============================================================================
+   6 · FIT AND FINISH
+   ============================================================================ */
+/* Geist needs more room than the condensed face it replaces */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box > span {
+  gap: 7px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box strong {
+  line-height: 1;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-mid-plate {
+  gap: 5px;
+  padding: 7px 8px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-mid-plate strong {
+  font-size: 12px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-kpi-top > span:first-child {
+  white-space: nowrap;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-kpi-top .eva-badge {
+  letter-spacing: 0.03em;
+  padding-inline: 6px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-crumb-btn {
+  font: 600 9px/1 var(--eva-font-wide), sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--fx-yellow-mid);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-crumb-btn:hover {
+  color: var(--fx-yellow);
+}
+
+/* mono carries no hue at all: the second series and the alarm are told apart by weight */
+.eva-shell[data-theme="mono"] {
+  --eva-blue: #b4b4b4;
+  --eva-glow: none;
+  --eva-alert-glow: none;
+}
+.eva-shell[data-theme="mono"] .eva-hero-jp {
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-kpi-val[data-tone="blue"] {
+  color: var(--fx-blue-lit);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(button, a, input, textarea):focus-visible {
+  outline: 1px solid var(--fx-yellow);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   7 · BREATH
+   The original packs its panels edge to edge. These themes open the gaps and
+   the padding so each card stands alone on the black.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-home-main {
+  gap: 56px;
+  padding-block: 56px 80px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-overview {
+  gap: 48px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-main {
+  gap: 32px;
+  padding: 40px 44px 72px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-doc-view {
+  gap: 28px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-showcase-chrome {
+  padding: 0 4px 22px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash {
+  --dash-gap: 24px;
+  padding: 0;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card-body.eva-stack-md {
+  gap: 28px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-kpi-card {
+  gap: 14px;
+  padding: 28px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-bar {
+  padding: 20px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-card-head, .eva-panel-head) {
+  padding: 32px 32px 6px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-card-body, .eva-dash-controls, .eva-dash-atf-wrap) {
+  padding: 20px 32px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-controls {
+  gap: 18px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card .eva-life-box {
+  padding: 20px 32px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card .eva-table :is(th, td):first-child {
+  padding-left: 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card .eva-table :is(th, td):last-child {
+  padding-right: 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-grid {
+  gap: 20px;
+  padding: 28px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-doc-header {
+  padding: 28px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-preview-stage {
+  padding: 56px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-install-box {
+  padding: 20px 32px 32px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-type-cell {
+  padding: 26px 28px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dir-card {
+  padding: 20px 24px;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-hero-actions {
+  gap: 14px;
+}
+
+/* selected and lit states: an outline at half strength, never a full-strength frame */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-power-box[data-lit="true"] {
+  border-color: color-mix(in srgb, var(--cd-col) 45%, transparent);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-cd-beam-top {
+  opacity: 0.5;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-triad-mini, .eva-chamber-card)::before {
+  background: var(--fx-overlay);
+}
+
+
+/* ---- vgpu post layer (components/evangelion/post): Modern and Mono only ----
+   The layer spans the whole shell and clips; its two canvases cover the
+   viewport plus a margin and are moved to the scroll position each frame.
+   No z-index on the layer itself, so the screen blend reaches the page. */
+.eva-shell:has(> .eva-post) {
+  position: relative;
+}
+.eva-post {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.eva-post-light,
+.eva-post-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: block;
+  pointer-events: none;
+  visibility: hidden;
+}
+.eva-post[data-ready] > canvas {
+  visibility: visible;
+}
+/* moved into an open fullscreen overlay (data-bloom-cover), above its contents */
+[data-bloom-cover] > :is(.eva-post-light, .eva-post-shade) {
+  z-index: 2147483600;
+  visibility: visible;
+}
+.eva-post-light {
+  mix-blend-mode: screen;
+}
+@media print {
+  .eva-post {
+    display: none;
+  }
+}
+
+/* mono: the card's warm paper whites go neutral */
+.eva-shell[data-theme="mono"] .eva-ep-sub {
+  color: rgba(242, 242, 242, 0.7);
+  border-top-color: rgba(242, 242, 242, 0.35);
+}
+.eva-shell[data-theme="mono"] .eva-mono-top {
+  color: rgba(228, 228, 228, 0.6);
+}
+
+/* phones: the generous desktop padding would leave a 250 px column, so it
+   tightens to the same 16-18 px gutter everywhere. It sits last so it
+   beats the desktop spacing rules above at equal specificity. */
+@media (max-width: 600px) {
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-main { gap: 20px; padding: 16px 12px 48px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-home-main { gap: 32px; padding-block: 24px 48px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-doc-header, .eva-cd-grid, .eva-kpi-card) { padding: 20px 18px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-preview-stage { padding: 28px 14px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-bar { padding: 16px 18px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-card-head, .eva-panel-head) { padding: 20px 18px 4px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-dash-card-body, .eva-dash-controls, .eva-dash-atf-wrap, .eva-install-box, .eva-dash-card .eva-life-box) { padding: 16px 18px 20px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card .eva-table :is(th, td):first-child { padding-left: 18px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-dash-card .eva-table :is(th, td):last-child { padding-right: 18px; }
+  .eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-type-cell, .eva-dir-card) { padding: 16px 18px; }
+}

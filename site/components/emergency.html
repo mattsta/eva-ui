@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency · eva-ui</title>
+<meta name="description" content="eva-emergency: a full-screen alarm takeover, a honeycomb of emergency tiles that ignites until the screen is wall.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Full-screen alarm takeover: a flat honeycomb of <a href="emergency-hex.html">Emergency Hex</a> tiles pops on in a sweep until the screen is wall. A dock at the bottom carries the title, a message and ACKNOWLEDGE.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-inline-meta">ALARM STATE: <strong class="eva-txt-mint" id="emg-demo-state">CLEAR</strong></div>
+        <div class="eva-ctrl-row">
+          <button type="button" class="eva-btn" data-variant="emergency" id="emg-demo-raise">RAISE EMERGENCY</button>
+          <button type="button" class="eva-btn" data-variant="secondary" id="emg-demo-message">RAISE WITH MESSAGE</button>
+        </div>
+
+        <eva-emergency id="emg-demo"></eva-emergency>
+      </div>
+
+      <script type="module">
+        const alarm = document.getElementById("emg-demo");
+        const state = document.getElementById("emg-demo-state");
+        let acknowledged = 0;
+
+        // show() sets the wording for this alarm, then raises the takeover
+        document.getElementById("emg-demo-raise").addEventListener("click", () => {
+          alarm.show({ code: null, message: null });
+        });
+        document.getElementById("emg-demo-message").addEventListener("click", () => {
+          alarm.show({
+            code: "K4-ALM-0712 · SECTOR 9",
+            message: "Containment pressure lost in the lower cage. KESTREL-04 restraint bolts are holding on reserve power.",
+          });
+        });
+
+        alarm.addEventListener("eva-acknowledge", () => {
+          acknowledged += 1;
+        });
+        alarm.addEventListener("eva-open-change", (event) => {
+          const { open } = event.detail;
+          state.textContent = open ? "RAISED" : acknowledged ? `ACKNOWLEDGED ×${acknowledged}` : "CLEAR";
+          state.className = open ? "eva-txt-alert" : "eva-txt-mint";
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/emergency.css" js="components/emergency.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put one <code>&lt;eva-emergency&gt;</code> inside the <code>.eva-shell</code>; it shows nothing until it is open. Its children, if any, are the message. Any element with <code>data-eva-emergency="&lt;selector&gt;"</code> raises the matching takeover when clicked, with no script of yours.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <button class="eva-btn" data-variant="emergency" data-eva-emergency="#alarm">
+          RAISE EMERGENCY
+        </button>
+
+        <eva-emergency id="alarm" code="K4-ALM-0712">Cage pressure lost.</eva-emergency>
+      </script>
+    </eva-site-code>
+    <p>From script, set <code>open</code>, or call <code>show()</code> and <code>close()</code>. <code>show()</code> takes the wording for this alarm.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const alarm = document.getElementById("alarm");
+
+        alarm.show({ message: "Cage pressure lost.", code: "K4-ALM-0713" });
+        alarm.close();           // same as alarm.open = false
+
+        alarm.addEventListener("eva-open-change", (event) => {
+          const { open, reason } = event.detail;   // reason: "api" | "trigger" | "escape" | "acknowledge"
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Trigger button">
+      <p class="eva-example-desc"><code>data-eva-emergency</code> on a button raises the takeover with its default wording. Focus returns to the button when it closes.</p>
+      <template>
+        <button type="button" class="eva-btn" data-variant="emergency" data-eva-emergency="#emg-trigger">RAISE EMERGENCY</button>
+        <eva-emergency id="emg-trigger"></eva-emergency>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Custom label, message and code">
+      <p class="eva-example-desc">A label, a code and a message written as children, with a sweep from the left and a blinking wall.</p>
+      <template>
+        <button type="button" class="eva-btn" data-eva-emergency="#emg-evac">RAISE EVACUATION</button>
+        <eva-emergency id="emg-evac" label="EVACUATE" code="K4-EVC-0031" from="left" pulse="blink">Lower cage venting. Clear decks 7 through 9.</eva-emergency>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Not dismissible">
+      <p class="eva-example-desc">With <code>dismissible="false"</code> there is no ACKNOWLEDGE button and Escape does nothing: only the page can clear the takeover. This one calls <code>close()</code> after 4 seconds.</p>
+      <template>
+        <div>
+          <button type="button" class="eva-btn" data-eva-emergency="#emg-locked">RAISE FOR 4 S</button>
+          <eva-emergency id="emg-locked" label="LOCKDOWN" dismissible="false" pulse="steady" from="center" ignite-ms="800"
+            message="Escape does nothing here. The page clears this takeover itself."></eva-emergency>
+        </div>
+
+        <script type="module">
+          const locked = document.getElementById("emg-locked");
+          locked.addEventListener("eva-open-change", (event) => {
+            if (event.detail.open) setTimeout(() => locked.close(), 4000);
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>open</td><td>boolean</td><td>false</td><td>Whether the takeover is showing. Reflects the state: Escape and ACKNOWLEDGE set it back to false.</td></tr>
+          <tr><td>label</td><td>string</td><td>"EMERGENCY"</td><td>Word on every tile; also the dialog's accessible title.</td></tr>
+          <tr><td>message</td><td>string | null</td><td>null</td><td>Short operator message in the bottom dock; the dialog's description. Without it the element's own children are the message.</td></tr>
+          <tr><td>code</td><td>string | null</td><td>null</td><td>Incident code shown beside the title.</td></tr>
+          <tr><td>dismissible</td><td>boolean</td><td>true</td><td>Escape and ACKNOWLEDGE close it. With <code>dismissible="false"</code> the button is gone and only <code>open</code> or <code>close()</code> clears it.</td></tr>
+          <tr><td>sound</td><td>boolean</td><td>true</td><td>Play the alarm cue on open (only when page sound is on). <code>sound="false"</code> turns it off.</td></tr>
+          <tr><td>seed</td><td>number</td><td>1995</td><td>Seed for the jitter in the ignition order. The same seed gives the same alarm every time.</td></tr>
+          <tr><td>from</td><td>"scatter" | "right" | "left" | "center"</td><td>"scatter"</td><td><code>scatter</code> starts nearly blank and flashes tiles into place in clusters across the screen; the others sweep from a side or the centre.</td></tr>
+          <tr><td>ignite-ms<small>igniteMs</small></td><td>number</td><td>2800</td><td>How long the wall takes to fill, in ms; around 800 fills it in under a second. Reduced motion shows the full wall at once.</td></tr>
+          <tr><td>pulse</td><td>"strobe" | "steady" | "breathe" | "blink"</td><td>"strobe"</td><td>What the full wall does. <code>strobe</code> cuts the whole wall between lit and dark-with-edges twice a second; <code>blink</code> runs at 1.25 per second. Both stay under the three-flash limit; reduced motion holds the wall steady.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Trigger attribute</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>data-eva-emergency</td><td>CSS selector</td><td>—</td><td>On any element: a click raises the <code>&lt;eva-emergency&gt;</code> the selector matches, unless the click was cancelled or the takeover is already up. The <code>eva-open-change</code> reason is <code>"trigger"</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>show(props?)</td><td>void</td><td>Raise the takeover. <code>props</code> may hold <code>label</code>, <code>message</code>, <code>code</code>, <code>dismissible</code>, <code>sound</code>, <code>seed</code>, <code>from</code>, <code>igniteMs</code> and <code>pulse</code>; they are set first and stay set.</td></tr>
+          <tr><td>close()</td><td>void</td><td>Clear the takeover, whether or not it is dismissible.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-open-change</td><td>{ open: boolean, reason: "api" | "trigger" | "escape" | "acknowledge" }</td><td>The takeover opened or closed. <code>reason</code> says what did it: <code>open</code>, <code>show()</code> or <code>close()</code>; a <code>data-eva-emergency</code> trigger; the Escape key; the ACKNOWLEDGE button. Bubbles.</td></tr>
+          <tr><td>eva-acknowledge</td><td>—</td><td>ACKNOWLEDGE was pressed, before the takeover closes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Escape</td><td>Closes the takeover, when it is dismissible.</td></tr>
+          <tr><td>Enter / Space</td><td>On ACKNOWLEDGE, which has focus when the takeover opens: fires <code>eva-acknowledge</code> and closes it.</td></tr>
+          <tr><td>Tab</td><td>Stays inside the takeover.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The takeover is a modal <code>&lt;dialog&gt;</code> with <code>role="alertdialog"</code>, named by its title (the <code>label</code>) and described by the message. It opens in the top layer, traps focus, makes the page behind inert and returns focus to the trigger on close.</li>
+      <li>The wall of tiles is decoration and hidden from assistive technology.</li>
+      <li>The page behind stops scrolling while the takeover is up.</li>
+      <li>No pulse flashes faster than three times a second. Under reduced motion the full wall appears at once and holds steady.</li>
+      <li>The top layer renders in place in the DOM, so the element must sit inside <code>.eva-shell</code> to take the theme.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/emergency.js</code> registers <code>&lt;eva-emergency&gt;</code>, installs the <code>data-eva-emergency</code> click handler on the document, and exports the element class with the wall helpers from <code>js/lib/emergency.js</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaEmergency</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>IGNITE_MS</td><td>number</td><td>2800: the default ignition time, ms.</td></tr>
+          <tr><td>SETTLE_MS</td><td>number</td><td>240: the dock arrives and the wall starts to pulse this long after it is full, ms.</td></tr>
+          <tr><td>tileSize</td><td>(vw) =&gt; number</td><td>Tile width for a viewport width, 96 to 210 px: about ten columns on a 1600 px screen.</td></tr>
+          <tr><td>layoutWall</td><td>(vw, vh, seed, from, ignite) =&gt; { size, tiles }</td><td>The wall for a viewport. Each tile is <code>{ key, x, y, delay, hi, lit }</code>: its grid key, top-left corner, ignition delay in ms, lit opacity, and whether Modern and Mono fill it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/emergency.js</code> also exports <code>mulberry32(seed)</code>, the seeded random number generator behind the ignition order, the constants <code>GAP</code> and <code>FRAME_MS</code>, and the tile geometry documented under <a href="emergency-hex.html">Emergency Hex</a>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

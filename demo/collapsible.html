@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collapsible · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Collapsible</h1><span data-demo-themes></span></header>
+
+    <section>
+      <details class="eva-collapsible" open>
+        <summary class="eva-coll-head" data-sfx="click">
+          <div>
+            <div class="eva-coll-jp">機密記録 · FILE 4088</div>
+            <div class="eva-coll-title">ENTRY PLUG BIO-METRICS</div>
+          </div>
+          <span class="eva-btn" data-variant="secondary">
+            <span data-eva-when="open">CONCEAL</span><span data-eva-when="closed">DECLASSIFY</span>
+          </span>
+        </summary>
+        <div class="eva-coll-panel">
+          <div class="eva-kv-row"><span>PLUG DEPTH</span><strong class="eva-txt-alert">−14.6 (NEGATIVE)</strong></div>
+          <div class="eva-kv-row"><span>LCL OXYGENATION</span><strong class="eva-txt-mint">99.9984%</strong></div>
+          <div class="eva-kv-row"><span>EGO BOUNDARY</span><strong>STABLE · MONITOR A10</strong></div>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2>Closed</h2>
+      <details class="eva-collapsible">
+        <summary class="eva-coll-head" data-sfx="click">
+          <div>
+            <div class="eva-coll-jp">機密記録 · FILE 4089</div>
+            <div class="eva-coll-title">DUMMY PLUG TELEMETRY</div>
+          </div>
+          <span class="eva-btn" data-variant="secondary">
+            <span data-eva-when="open">CONCEAL</span><span data-eva-when="closed">DECLASSIFY</span>
+          </span>
+        </summary>
+        <div class="eva-coll-panel">
+          <div class="eva-kv-row"><span>SIGNAL</span><strong>SOUND ONLY</strong></div>
+        </div>
+      </details>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { playSfx } from "../js/core/sfx.js";
+// sound cues (silent until setSfxEnabled(true)): data-sfx="click" on anything pressable
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest?.("[data-sfx]")?.dataset.sfx;
+  if (kind) playSfx(kind);
+});
+</script>
+</body>
+</html>

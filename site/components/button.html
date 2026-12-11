@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button · eva-ui</title>
+<meta name="description" content="Action buttons: one class on a button, a link or a submit input, in five variants.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Action buttons. One class on a <code>&lt;button&gt;</code>, a link or a submit input, in five variants. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md eva-center">
+        <div class="eva-wrap-row" id="btn-demo">
+          <button type="button" class="eva-btn" data-variant="primary">EXECUTE DIRECTIVE</button>
+          <button type="button" class="eva-btn" data-variant="secondary">STANDBY MODE</button>
+          <button type="button" class="eva-btn" data-variant="nominal">INVERT A.T. FIELD</button>
+          <button type="button" class="eva-btn" data-variant="emergency">EMERGENCY OVERRIDE</button>
+          <button type="button" class="eva-btn" data-variant="monolith">EPISODE: 01</button>
+          <button type="button" class="eva-btn" data-variant="secondary" disabled>LOCKED</button>
+        </div>
+        <div class="eva-inline-meta">ACTIVATIONS LOGGED: <strong id="btn-demo-count">000</strong></div>
+      </div>
+
+      <script type="module">
+        const count = document.getElementById("btn-demo-count");
+        let n = 0;
+        document.getElementById("btn-demo").addEventListener("click", (event) => {
+          if (event.target.closest(".eva-btn")) count.textContent = String(++n).padStart(3, "0");
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Add <code>eva-btn</code> to a native control inside an <code>.eva-shell</code>. The element keeps its own behaviour: focus, keyboard activation, form submission and the <code>disabled</code> attribute are the browser's.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-shell">
+          <button type="button" class="eva-btn" data-variant="primary">
+            EXECUTE DIRECTIVE
+          </button>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Button variants">
+      <p class="eva-example-desc">Set <code>data-variant</code> to pick one of five treatments, from primary to monolith. Without it a button is secondary.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="primary">PRIMARY</button>
+          <button type="button" class="eva-btn" data-variant="secondary">SECONDARY</button>
+          <button type="button" class="eva-btn" data-variant="nominal">NOMINAL</button>
+          <button type="button" class="eva-btn" data-variant="emergency">EMERGENCY</button>
+          <button type="button" class="eva-btn" data-variant="monolith">MONOLITH</button>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc">The native <code>disabled</code> attribute dims the button and takes it out of the tab order. Where the control must stay focusable, use <code>aria-disabled="true"</code> for the same look and ignore the press yourself.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="primary" disabled>PRIMARY</button>
+          <button type="button" class="eva-btn" disabled>SECONDARY</button>
+          <button type="button" class="eva-btn" data-variant="nominal" disabled>NOMINAL</button>
+          <button type="button" class="eva-btn" data-variant="emergency" disabled>EMERGENCY</button>
+          <button type="button" class="eva-btn" data-variant="monolith" aria-disabled="true">ARIA-DISABLED</button>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Links and form buttons">
+      <p class="eva-example-desc">The class is not tied to <code>&lt;button&gt;</code>: a link that looks like an action, and a form's submit input, take the same variants.</p>
+      <template>
+        <form class="eva-wrap-row" onsubmit="return false">
+          <a class="eva-btn" data-variant="primary" href="#examples">LINK AS BUTTON</a>
+          <a class="eva-btn" href="#examples">SECONDARY LINK</a>
+          <input type="submit" class="eva-btn" data-variant="nominal" value="INPUT TYPE=SUBMIT">
+        </form>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="With an icon">
+      <p class="eva-example-desc">A button is an inline flex row with a 6 px gap, so an inline SVG or a glyph sits beside the label without extra markup.</p>
+      <template>
+        <div class="eva-wrap-row">
+          <button type="button" class="eva-btn" data-variant="primary">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M3 2l11 6-11 6z"/></svg>
+            LAUNCH
+          </button>
+          <button type="button" class="eva-btn" data-variant="emergency">ABORT <span aria-hidden="true">×</span></button>
+          <a class="eva-btn" href="#examples">NEXT <span aria-hidden="true">→</span></a>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Button is a class, not an element. These are the attributes its stylesheet reads on the element that carries <code>eva-btn</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>class</td>
+            <td>"eva-btn"</td>
+            <td>—</td>
+            <td>Required. On a <code>&lt;button&gt;</code>, an <code>&lt;a&gt;</code> or an <code>&lt;input type="submit"&gt;</code>.</td>
+          </tr>
+          <tr>
+            <td>data-variant</td>
+            <td>"primary" | "secondary" | "nominal" | "emergency" | "monolith"</td>
+            <td>"secondary"</td>
+            <td>Visual treatment. Modern and Mono map the five onto their own block, outline and destructive styles.</td>
+          </tr>
+          <tr>
+            <td>disabled</td>
+            <td>boolean</td>
+            <td>false</td>
+            <td>The native attribute: dimmed, not focusable, no press movement.</td>
+          </tr>
+          <tr>
+            <td>aria-disabled</td>
+            <td>"true"</td>
+            <td>—</td>
+            <td>The disabled look on a control that stays focusable, or on a link. <code>data-disabled</code> does the same. The press is yours to ignore.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None of its own. Listen for the native <code>click</code>, or put the button in a form and listen for <code>submit</code>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

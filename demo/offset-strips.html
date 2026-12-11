@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offset Strips · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/offset-strips.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Offset Strips</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="demo-row" data-scenarios>
+        <button class="eva-btn" type="button" data-scenario="locked">LOCKED</button>
+        <button class="eva-btn" type="button" data-scenario="drifting">DRIFTING</button>
+        <button class="eva-btn" type="button" data-scenario="lost">LOST</button>
+      </div>
+      <eva-offset-strips data-live scenario="drifting" threshold="30" history="12" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-offset-strips>
+    </section>
+    <section>
+      <h2>Bare: sparkline rows</h2>
+      <eva-offset-strips scenario="drifting" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]' caption="" unit="" show-tags="false" show-values="false" show-time-axis="false"></eva-offset-strips>
+    </section>
+    <section>
+      <h2>Controlled, custom tags</h2>
+      <eva-offset-strips
+        channels='[{"id":"r1","label":"REPLICA 1"},{"id":"r2","label":"REPLICA 2"},{"id":"r3","label":"REPLICA 3"},{"id":"r4","label":"REPLICA 4"}]'
+        offsets='{"r1":2,"r2":-6,"r3":41,"r4":18}'
+        tags='{"lock":{"label":"IN STEP"},"drift":{"label":"LAGGING"},"out":{"label":"BEHIND","jp":"遅延"}}'></eva-offset-strips>
+    </section>
+    <section style="max-width: 380px">
+      <h2>Narrow: compact layout</h2>
+      <eva-offset-strips scenario="drifting" channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-offset-strips>
+    </section>
+  </main>
+</div>
+<script type="module">
+  // scenario buttons drive the first part in their section
+  for (const row of document.querySelectorAll("[data-scenarios]")) {
+    const part = row.parentElement.querySelector("[data-live]");
+    row.addEventListener("click", (e) => {
+      const scenario = e.target.closest("[data-scenario]")?.dataset.scenario;
+      if (scenario) part.scenario = scenario;
+    });
+  }
+</script>
+</body>
+</html>

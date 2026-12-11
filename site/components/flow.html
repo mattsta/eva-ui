@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Flow · eva-ui</title>
+<meta name="description" content="eva-flow: a pannable graph of register stacks and listings whose cells fall to a stepped red intrusion.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../../css/components/flow.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../../js/components/flow.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A pannable graph of register stacks and listing boxes joined by straight lines, whose cells fall to a stepped red intrusion. Display only: the graph is drawn where its data puts it.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-flow-demo">
+        <div class="eva-wrap-row" style="gap: 6px">
+          <button type="button" class="eva-btn" data-variant="emergency" id="fl-demo-intrude">INTRUDE</button>
+          <button type="button" class="eva-btn" data-variant="nominal" id="fl-demo-purge" disabled>PURGE</button>
+          <button type="button" class="eva-btn" data-variant="secondary" id="fl-demo-fit">FIT</button>
+          <span class="eva-flow-demo-meta" id="fl-demo-meta" role="status">LOGIC NOMINAL</span>
+        </div>
+        <eva-flow id="fl-demo" height="600" aria-label="Program logic"></eva-flow>
+      </div>
+
+      <script type="module">
+        import { EvaFlowIntrusion, EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT } from "../../js/components/flow.js";
+        import { playSfx } from "../../js/eva.js";
+
+        const flow = document.getElementById("fl-demo");
+        const intrude = document.getElementById("fl-demo-intrude");
+        const purge = document.getElementById("fl-demo-purge");
+        const meta = document.getElementById("fl-demo-meta");
+
+        flow.graph = EVA_FLOW_SAMPLE;
+        flow.fitViewOptions = EVA_FLOW_SAMPLE_FIT;
+
+        const intrusion = new EvaFlowIntrusion(flow, { origin: "kr", protect: ["main"], seed: 4 });
+        intrusion.addEventListener("change", () => {
+          const count = intrusion.breached.length;
+          intrude.disabled = intrusion.running || intrusion.done;
+          purge.disabled = count === 0;
+          meta.toggleAttribute("data-hot", count > 0);
+          meta.textContent = count ? `INTRUSION ${String(count).padStart(2, "0")} CELLS` : "LOGIC NOMINAL";
+        });
+
+        intrude.addEventListener("click", () => {
+          playSfx("alert");
+          intrusion.start();
+        });
+        purge.addEventListener("click", () => {
+          playSfx("click");
+          intrusion.purge();
+        });
+        document.getElementById("fl-demo-fit").addEventListener("click", () => flow.fit(EVA_FLOW_SAMPLE_FIT));
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install opt-in css="components/flow.css" js="components/flow.js">Logic Flow is opt-in: neither <code>eva.css</code> nor <code>eva.js</code> includes it, so its stylesheet and module are always linked by hand.</eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element a <code>graph</code>: a list of nodes and a list of links. A <code>stack</code> node holds cells, and every cell id is unique in the graph. A link runs from <code>"nodeId.cellId"</code> to <code>"nodeId.cellId"</code> and is drawn as a straight line. The simplest way to write a graph in markup is a child <code>&lt;script type="application/json" data-prop="graph"&gt;</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-flow height="360" aria-label="Two stacks">
+          <script type="application/json" data-prop="graph">
+          {
+            "nodes": [
+              { "id": "a", "type": "stack", "position": { "x": 0, "y": 0 }, "name": "IOQsys",
+                "tags": [{ "at": 0, "label": "A-1" }],
+                "cells": [{ "id": "a0", "label": "ldwrd" }, { "id": "a1" }, { "id": "a2", "label": "close" }] },
+              { "id": "b", "type": "stack", "position": { "x": 260, "y": 40 }, "name": "RXsys",
+                "cells": [{ "id": "b0", "label": "popq" }, { "id": "b1", "label": "rts" }] }
+            ],
+            "links": [{ "id": "a-b", "from": "a.a2", "to": "b.b0", "weight": 2 }]
+          }
+          <\/script>
+        </eva-flow>
+      </script>
+    </eva-site-code>
+    <p>The same data can be a JSON <code>graph</code> attribute or, from script, the <code>graph</code> property. Assigning a new graph object rebuilds the nodes and frames them again. <code>breached</code> lists the cell and port ids that have fallen; set it yourself, or hand the element to an <code>EvaFlowIntrusion</code> and let it write the list step by step.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { EvaFlowIntrusion, EVA_FLOW_SAMPLE, EVA_FLOW_SAMPLE_FIT } from "eva-ui/js/components/flow.js";
+
+        const flow = document.querySelector("eva-flow");
+        flow.graph = EVA_FLOW_SAMPLE;                 // the graph on this page
+        flow.fitViewOptions = EVA_FLOW_SAMPLE_FIT;    // frame four of its nodes, crop the rest
+
+        flow.breached = ["d3", "s0"]    ;            // controlled: these ids are red
+
+        const intrusion = new EvaFlowIntrusion(flow, { origin: "kr", protect: ["main"], seed: 4 });
+        intrusion.start();                            // writes flow.breached as cells fall
+      </script>
+    </eva-site-code>
+    <p>In the frame, a drag pans, Ctrl or Cmd with the wheel zooms, and so does a pinch. A plain wheel scrolls the page unless <code>prevent-scrolling</code> is set.</p>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Two stacks, one line taken">
+      <p class="eva-example-desc">Breached cell ids turn the lines that touch them red, and <code>interactive="false"</code> keeps the graph still: no pan, no zoom, no controls.</p>
+      <template>
+        <div style="width: 100%; max-width: 560px">
+          <eva-flow height="300" interactive="false" default-breached='["a3","b0","b1"]' aria-label="Two stacks">
+            <script type="application/json" data-prop="graph">
+            {
+              "nodes": [
+                { "id": "a", "type": "stack", "position": { "x": 0, "y": 0 }, "name": "IOQsys",
+                  "tags": [{ "at": 0, "label": "A-1" }, { "at": 6, "label": "B-1" }],
+                  "cells": [{ "id": "a0", "label": "ldwrd" }, { "id": "a1" }, { "id": "a2", "label": "rdblk" },
+                    { "id": "a3", "label": "close" }, { "id": "a4" }, { "id": "a5" }, { "id": "a6", "label": "stbyte" },
+                    { "id": "a7", "label": "header" }, { "id": "a8" }, { "id": "a9", "label": "xchg" }] },
+                { "id": "b", "type": "stack", "position": { "x": 250, "y": 30 }, "name": "RXsys",
+                  "tags": [{ "at": 0, "label": "A-2" }],
+                  "cells": [{ "id": "b0", "label": "popq" }, { "id": "b1", "label": "popl" }, { "id": "b2" },
+                    { "id": "b3", "label": "flags" }, { "id": "b4", "label": "rts" }, { "id": "b5" },
+                    { "id": "b6", "label": "close" }] }
+              ],
+              "links": [
+                { "id": "a-b", "from": "a.a3", "to": "b.b0", "weight": 2 },
+                { "id": "a-b2", "from": "a.a7", "to": "b.b4", "double": true }
+              ]
+            }
+            </script>
+          </eva-flow>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Cells as switches" align="stretch">
+      <p class="eva-example-desc">With <code>toggleable</code>, a click, Enter or Space on a cell flips it, and the element reports the new list in <code>eva-breached-change</code>. <code>default-breached</code> sets the starting list, and <code>edge-breach="either"</code> turns a line red as soon as one end has fallen. The second node is a <code>listing</code> with one port.</p>
+      <template>
+        <div class="eva-flow-demo">
+          <div class="eva-inline-meta">BREACHED: <strong id="fl-sw-out">P1</strong></div>
+          <eva-flow id="fl-sw" height="300" toggleable edge-breach="either" default-breached='["p1"]'
+            fit-view-options='{"padding":"12%"}' aria-label="Switchable cells">
+            <script type="application/json" data-prop="graph">
+            {
+              "nodes": [
+                { "id": "p", "type": "stack", "position": { "x": 0, "y": 0 }, "name": "PRTsys", "namePosition": "top",
+                  "cells": [{ "id": "p0", "label": "open" }, { "id": "p1", "label": "xfer" }, { "id": "p2", "label": "close" }, { "id": "p3" }] },
+                { "id": "l", "type": "listing", "position": { "x": 230, "y": -10 }, "title": "R-prog", "lines": 12, "seed": 5,
+                  "width": 180, "sideWidth": 0, "ports": [{ "id": "l0", "at": 3 }] }
+              ],
+              "links": [{ "id": "p-l", "from": "p.p1", "to": "l.l0", "double": true, "weight": 2 }]
+            }
+            </script>
+          </eva-flow>
+        </div>
+
+        <script type="module">
+          const out = document.getElementById("fl-sw-out");
+          document.getElementById("fl-sw").addEventListener("eva-breached-change", (event) => {
+            const { ids } = event.detail;
+            out.textContent = ids.length ? ids.join(" ").toUpperCase() : "NONE";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. A Boolean that defaults to on is turned off with <code>attr="false"</code>. JSON props take a JSON attribute, a property, or a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>graph</td><td>EvaFlowGraph (JSON)</td><td>null</td><td>The nodes and links to draw. A new graph object rebuilds the nodes and frames them again.</td></tr>
+          <tr><td>breached</td><td>string[] (JSON)</td><td>null</td><td>Controlled list of fallen cell and port ids. A line touching them turns red and heavy according to <code>edge-breach</code>; a listing with a breached port turns red.</td></tr>
+          <tr><td>default-breached<small>defaultBreached</small></td><td>string[] (JSON)</td><td>null</td><td>The starting list when <code>breached</code> is not set. The element then keeps the list itself.</td></tr>
+          <tr><td>interactive</td><td>boolean</td><td>true</td><td>Pan, zoom and select. <code>"false"</code> renders a still picture.</td></tr>
+          <tr><td>toggleable</td><td>boolean</td><td>false</td><td>With <code>interactive</code>: a click, Enter or Space on a cell flips it and fires <code>eva-breached-change</code>.</td></tr>
+          <tr><td>controls</td><td>boolean</td><td>same as interactive</td><td>Show the zoom in, zoom out and fit buttons.</td></tr>
+          <tr><td>edge-breach<small>edgeBreach</small></td><td>"both" | "either" | "source"</td><td>"both"</td><td>When a line turns red: once both ends have fallen, as soon as either has, or when its source has.</td></tr>
+          <tr><td>height</td><td>number | CSS length</td><td>560</td><td>Frame height. A bare number is pixels.</td></tr>
+          <tr><td>fit-view<small>fitView</small></td><td>boolean</td><td>true</td><td>Frame the graph when it is first drawn, and again when the graph or the fit options change.</td></tr>
+          <tr><td>fit-view-options<small>fitViewOptions</small></td><td>EvaFlowFitOptions (JSON)</td><td>{ padding: 0.06 }</td><td>How to frame it. <code>nodes</code> frames a subset and crops the rest, as the sample does.</td></tr>
+          <tr><td>phone-fit<small>phoneFit</small></td><td>boolean</td><td>true</td><td>On screens 600 px wide or less, the first view frames the leftmost stack so its labels stay readable. Pan, or use the fit button, for the rest.</td></tr>
+          <tr><td>default-viewport<small>defaultViewport</small></td><td>{ x, y, zoom } (JSON)</td><td>null</td><td>The starting viewport when <code>fit-view</code> is <code>"false"</code>.</td></tr>
+          <tr><td>min-zoom<small>minZoom</small></td><td>number</td><td>0.2</td><td>Lower zoom limit.</td></tr>
+          <tr><td>max-zoom<small>maxZoom</small></td><td>number</td><td>4</td><td>Upper zoom limit.</td></tr>
+          <tr><td>prevent-scrolling<small>preventScrolling</small></td><td>boolean</td><td>false</td><td>A plain wheel zooms the graph instead of scrolling the page.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>—</td><td>Accessible name of the frame.</td></tr>
+          <tr><td><small>onBreachedChange</small></td><td>(ids: string[]) =&gt; void</td><td>—</td><td>Property only. Called with the new list when a cell is flipped. Setting it also makes cells toggleable.</td></tr>
+          <tr><td><small>breachedIds</small></td><td>string[]</td><td>—</td><td>Read only. The list in effect, controlled or not.</td></tr>
+          <tr><td><small>selection</small></td><td>{ nodes: string[], edges: string[] }</td><td>—</td><td>Read only. Selected node and link ids.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Graph data</h3>
+      <p>Cell and port ids share one namespace across the whole graph: an id names the cell's anchors and its breach state. Positions are in graph units, which are pixels at zoom 1.</p>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          EvaFlowGraph = { nodes: (StackNode | ListingNode)[], links: Link[] }
+
+          StackNode = {
+            id: string,
+            type: "stack",
+            position: { x: number, y: number },
+            cells: Cell[],
+            name?: string,                      // slab name ("SYNCsys")
+            namePosition?: "top" | "bottom",
+            size?: "md" | "lg",                 // "lg": taller cells, wider column
+            tags?: { at: number, label: string }[],    // boxed tags in the gutter, at a cell index
+            banner?: { text: string, sub?: string[] }, // a huge vertical word under the stack
+            gutterWidth?: number,
+            cellWidth?: number,
+          }
+
+          Cell = {
+            id: string,
+            label?: string,                     // mnemonic beside the cell; lines leave from its end
+            state?: "ok" | "breach",            // "breach" pins the cell red
+          }
+
+          ListingNode = {
+            id: string,
+            type: "listing",
+            position: { x: number, y: number },
+            title?: string,
+            lines?: number,                     // generated pseudo-assembly lines, default 64
+            seed?: number,                      // default 11
+            width?: number,                     // box width, default 220
+            sideWidth?: number,                 // column left of the box, default 96; 0 hides it
+            sections?: { at: number, label: string, rows?: string[] }[], // underlined labels at a line index
+            ports?: { id: string, at: number }[],      // connection points on the left edge
+            state?: "ok" | "breach",            // "breach" pins the whole listing red
+          }
+
+          Link = {
+            id: string,
+            from: string,                       // "nodeId.cellId"
+            to: string,                         // "nodeId.cellId", or "nodeId.portId" for a listing
+            fromSide?: "left" | "right",        // default "right"
+            toSide?: "left" | "right",          // default "left"
+            double?: boolean,                   // two parallel lines
+            weight?: 1 | 2 | 3,                 // hairline, trace, trunk; default 1
+          }
+
+          EvaFlowFitOptions = {
+            padding?: number | string | { top?, right?, bottom?, left?, x?, y? }, // px (12, "12px") or a share ("5%")
+            nodes?: { id: string }[],           // frame only these nodes
+            minZoom?: number,
+            maxZoom?: number,
+            duration?: number,                  // ms to animate the move, default 0
+          }
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <p>A viewport is <code>{ x, y, zoom }</code>: the offset of the graph's origin in frame pixels, and the scale. Where a method takes <code>options</code>, <code>options.duration</code> in milliseconds animates the move.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>fit(options?)</td><td>boolean</td><td>Frame the graph. Without options it uses <code>fit-view-options</code> and the phone framing; otherwise pass <code>EvaFlowFitOptions</code>. <code>false</code> when nothing has been measured yet.</td></tr>
+          <tr><td>zoomIn(options?)</td><td>void</td><td>Zoom in one step (× 1.2) about the middle of the frame.</td></tr>
+          <tr><td>zoomOut(options?)</td><td>void</td><td>Zoom out one step.</td></tr>
+          <tr><td>zoomTo(zoom, options?)</td><td>void</td><td>Zoom to a scale about the middle of the frame, within the zoom limits.</td></tr>
+          <tr><td>getZoom()</td><td>number</td><td>The current scale.</td></tr>
+          <tr><td>getViewport()</td><td>{ x, y, zoom }</td><td>The current viewport.</td></tr>
+          <tr><td>setViewport(viewport, options?)</td><td>void</td><td>Move to a viewport. Missing fields keep their value.</td></tr>
+          <tr><td>setCenter(x, y, { zoom, duration }?)</td><td>void</td><td>Put a graph point at the middle of the frame.</td></tr>
+          <tr><td>screenToFlowPosition({ x, y })</td><td>{ x, y }</td><td>Client coordinates to graph coordinates.</td></tr>
+          <tr><td>flowToScreenPosition({ x, y })</td><td>{ x, y }</td><td>Graph coordinates to client coordinates.</td></tr>
+          <tr><td>getNodesBounds(ids?)</td><td>{ x, y, width, height }</td><td>The box around the given nodes, or all of them, in graph coordinates.</td></tr>
+          <tr><td>select({ nodes, edges })</td><td>void</td><td>Replace the selection with these node and link ids.</td></tr>
+          <tr><td>toggleCell(id)</td><td>void</td><td>Flip a cell as a click would: updates the element's own list when uncontrolled, calls <code>onBreachedChange</code> and fires <code>eva-breached-change</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>All bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-init</td><td>{ viewport }</td><td>The graph has been measured and framed for the first time.</td></tr>
+          <tr><td>eva-move</td><td>{ viewport }</td><td>The viewport changed: a pan, a zoom, a fit or a method call.</td></tr>
+          <tr><td>eva-select</td><td>{ nodes, edges }</td><td>The selected ids changed.</td></tr>
+          <tr><td>eva-breached-change</td><td>{ ids, id }</td><td>A cell was flipped by the user or by <code>toggleCell</code>. <code>ids</code> is the new list, <code>id</code> the cell.</td></tr>
+          <tr><td>eva-node-click</td><td>{ id, node }</td><td>A node was clicked. <code>node</code> is its entry in the graph.</td></tr>
+          <tr><td>eva-edge-click</td><td>{ id, link }</td><td>A line was clicked.</td></tr>
+          <tr><td>eva-pane-click</td><td>{}</td><td>The empty background was clicked.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2" id="intrusion">EvaFlowIntrusion</h2>
+    <p>The controller that plays the intrusion. It plans a sequence of flips over a graph, then writes the fallen ids to its target's <code>breached</code> property as time passes. Each node that is hit falls in a cascade outward from where it was hit, one flip per <code>interval</code>. Each fallen cell sends a packet down its links, and the far cell falls as the packet lands, 150 to 250 ms per link. The sample graph is overrun in about 1.1 s. The sequence is the same for the same seed and graph.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const intrusion = new EvaFlowIntrusion(flow, { origin: "kr", protect: ["main"], seed: 4 });
+
+        intrusion.addEventListener("change", () => {
+          console.log(intrusion.step, "/", intrusion.total, intrusion.breached);
+        });
+        intrusion.start();
+      </script>
+    </eva-site-code>
+    <p><code>new EvaFlowIntrusion(target, options?)</code>. The target is an <code>&lt;eva-flow&gt;</code>, any object with a <code>breached</code> property, or <code>null</code> to only listen. The graph is read from <code>options.graph</code> or from <code>target.graph</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>seed</td><td>number</td><td>4</td><td>Seed for the spread.</td></tr>
+          <tr><td>origin</td><td>string</td><td>—</td><td>Where it starts: a node id (the whole stack floods first) or a cell id.</td></tr>
+          <tr><td>protect</td><td>string[]</td><td>—</td><td>Node ids the spread never enters.</td></tr>
+          <tr><td>interval</td><td>number</td><td>66</td><td>Milliseconds between flips inside an infected node: two frames at 30 fps.</td></tr>
+          <tr><td>extent</td><td>number</td><td>0.9</td><td>Share of the reachable cells that fall before it stops.</td></tr>
+          <tr><td>graph</td><td>EvaFlowGraph</td><td>target.graph</td><td>Plan over this graph instead of the target's.</td></tr>
+          <tr><td>onChange</td><td>(intrusion) =&gt; void</td><td>—</td><td>Called whenever the state changes, alongside the <code>change</code> event.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Member</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>start()</td><td>void</td><td>Run from the first flip. Under reduced motion it jumps to the end.</td></tr>
+          <tr><td>stop()</td><td>void</td><td>Freeze where it is.</td></tr>
+          <tr><td>purge()</td><td>void</td><td>Back to all clear. <code>reset()</code> is the same.</td></tr>
+          <tr><td>complete()</td><td>void</td><td>Jump to the end: everything the plan reaches has fallen.</td></tr>
+          <tr><td>setOptions(options)</td><td>void</td><td>Change options. The sequence is planned again and keeps its place.</td></tr>
+          <tr><td>destroy()</td><td>void</td><td>Stop and let go of the target.</td></tr>
+          <tr><td>breached</td><td>string[]</td><td>Ids that have fallen so far.</td></tr>
+          <tr><td>step, total</td><td>number</td><td>How many steps of the plan have played, and how many there are.</td></tr>
+          <tr><td>running</td><td>boolean</td><td>Started and not yet at the end.</td></tr>
+          <tr><td>done</td><td>boolean</td><td>At the end of the plan.</td></tr>
+          <tr><td>plan</td><td>{ steps, delays, times }</td><td>The planned sequence: the ids of each step and when it lands, in ms from the start.</td></tr>
+          <tr><td>change</td><td>Event</td><td>Dispatched on the controller at every step and on start, stop, purge and complete.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>On</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab</td><td>frame</td><td>Moves through the nodes, the cells when they are switches, and the control buttons. A node reached off-screen is brought to the middle of the frame.</td></tr>
+          <tr><td>Enter, Space</td><td>node</td><td>Selects the node.</td></tr>
+          <tr><td>Escape</td><td>selected node</td><td>Removes it from the selection.</td></tr>
+          <tr><td>Enter, Space</td><td>cell (toggleable)</td><td>Flips the cell.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The host takes <code>role="application"</code> unless you set a role. Give it an <code>aria-label</code>.</li>
+      <li>Each node is a focusable group named after its <code>name</code>, <code>title</code>, banner text or id, with a description of the selection keys. Each line is an image labelled with its two ends.</li>
+      <li>When cells are toggleable each is a <code>switch</code> with <code>aria-checked</code> and a label such as <code>xfer: breach</code>. Otherwise cells are not in the tab order.</li>
+      <li>The control buttons are real buttons with labels.</li>
+      <li>Under <code>prefers-reduced-motion</code> an intrusion jumps straight to its end state.</li>
+      <li>Red is the only sign of a breach in the drawing. Where the state matters, say it in text as the main example does.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/flow.js</code> registers <code>&lt;eva-flow&gt;</code> and exports the names below. The pure geometry and viewport maths behind the element (<code>evaFlowFitViewport</code>, <code>evaFlowZoomAbout</code>, <code>evaFlowResolveLinks</code>, <code>evaFlowListing</code> and others) are exported from <code>js/lib/flow.js</code>, which runs without a DOM.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaFlow</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>EvaFlowIntrusion</td><td>class</td><td>The intrusion controller, <a href="#intrusion">above</a>.</td></tr>
+          <tr><td>EVA_FLOW_SAMPLE</td><td>EvaFlowGraph</td><td>The graph in the main example: the big MAIN stack, three smaller stacks (DMAsys, SYNCsys, KRsys) and two listings.</td></tr>
+          <tr><td>EVA_FLOW_SAMPLE_FIT</td><td>EvaFlowFitOptions</td><td>Frames the sample on four of its nodes, so MAIN and the trace panel are cropped at the edges.</td></tr>
+          <tr><td>planEvaFlowIntrusion</td><td>(graph, options?) =&gt; { steps, delays, times }</td><td>The plan an intrusion plays: the ids of each step, the wait before it, and its time from the start in ms.</td></tr>
+          <tr><td>evaFlowLinkTravel</td><td>(from, to) =&gt; number</td><td>Milliseconds a packet takes between two cell ids, 150 to 250.</td></tr>
+          <tr><td>evaFlowRng</td><td>(seed) =&gt; () =&gt; number</td><td>The seeded random generator the plan and the listings use.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

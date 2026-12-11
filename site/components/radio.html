@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Group · eva-ui</title>
+<meta name="description" content="A single-choice option list on native radio inputs.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Single-choice option list. Native <code>&lt;input type="radio"&gt;</code> elements with a class, in labelled rows. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-radio-group" role="radiogroup" aria-label="Main energy supply mode">
+        <label class="eva-radio-row">
+          <input type="radio" class="eva-radio-btn" name="rd-power" value="external">
+          <span class="eva-check-label">External Umbilical Cable · Unlimited</span><span class="eva-check-jp">外部電源</span>
+        </label>
+        <label class="eva-radio-row">
+          <input type="radio" class="eva-radio-btn" name="rd-power" value="internal-std" checked>
+          <span class="eva-check-label">Internal Battery · 05:00 Standard Output</span><span class="eva-check-jp">内部通常</span>
+        </label>
+        <label class="eva-radio-row">
+          <input type="radio" class="eva-radio-btn" name="rd-power" value="internal-max">
+          <span class="eva-check-label">Internal Battery · 01:00 Maximum Combat Draw</span><span class="eva-check-jp">内部最大</span>
+        </label>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Put <code>eva-radio-btn</code> on each radio, wrap it in a <code>&lt;label class="eva-radio-row"&gt;</code> with its text, and the rows in an <code>eva-radio-group</code>. The radios of one group share a <code>name</code>: that is what makes them exclusive and what gives them arrow-key navigation. The text classes are the checkbox's, <code>eva-check-label</code> and <code>eva-check-jp</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-radio-group" role="radiogroup" aria-label="Supply mode">
+          <label class="eva-radio-row">
+            <input type="radio" class="eva-radio-btn" name="power" value="external" checked>
+            <span class="eva-check-label">External Umbilical Cable</span>
+            <span class="eva-check-jp">外部電源</span>
+          </label>
+          <label class="eva-radio-row">
+            <input type="radio" class="eva-radio-btn" name="power" value="internal">
+            <span class="eva-check-label">Internal Battery</span>
+            <span class="eva-check-jp">内部通常</span>
+          </label>
+        </div>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const group = document.querySelector(".eva-radio-group");
+        group.addEventListener("change", (event) => {
+          console.log(event.target.value);
+        });
+        // the current value, at any time
+        group.querySelector("input:checked")?.value;
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc"><code>disabled</code> on a radio dims its row and takes it out of the arrow-key cycle.</p>
+      <template>
+        <div class="eva-radio-group" role="radiogroup" aria-label="Sealed supply mode">
+          <label class="eva-radio-row">
+            <input type="radio" class="eva-radio-btn" name="rd-sealed" value="a" checked disabled>
+            <span class="eva-check-label">S2 Engine · Sealed</span><span class="eva-check-jp">封印</span>
+          </label>
+          <label class="eva-radio-row">
+            <input type="radio" class="eva-radio-btn" name="rd-sealed" value="b" disabled>
+            <span class="eva-check-label">Positron Feed · Offline</span><span class="eva-check-jp">陽電子</span>
+          </label>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Without a row">
+      <p class="eva-example-desc">The button works alone, with an <code>aria-label</code>.</p>
+      <template>
+        <div class="eva-wrap-row" role="radiogroup" aria-label="Channel">
+          <input type="radio" class="eva-radio-btn" name="rd-bare" aria-label="A">
+          <input type="radio" class="eva-radio-btn" name="rd-bare" aria-label="B" checked>
+          <input type="radio" class="eva-radio-btn" name="rd-bare" aria-label="C" disabled>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Radio group is a set of classes on native elements.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-radio-group</td><td>div</td><td>A column of rows. Give it <code>role="radiogroup"</code> and a name.</td></tr>
+          <tr><td>eva-radio-row</td><td>label</td><td>One option: the button, the label and an optional Japanese label at the right edge.</td></tr>
+          <tr><td>eva-radio-btn</td><td>input type="radio"</td><td>The button. Required; the others are optional.</td></tr>
+          <tr><td>eva-check-label</td><td>span</td><td>The row's text.</td></tr>
+          <tr><td>eva-check-jp</td><td>span</td><td>The Japanese label.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The native attributes of the input that matter:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>name</td><td>string</td><td>—</td><td>Required in practice. Radios with one name, in one form, are one group: one checked at a time, one tab stop, one submitted value.</td></tr>
+          <tr><td>value</td><td>string</td><td>"on"</td><td>What the group submits while this radio is checked.</td></tr>
+          <tr><td>checked</td><td>boolean</td><td>false</td><td>The initial choice. The live state is the <code>checked</code> property. With none checked the group has no value.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed, with its row, and skipped by the keyboard. A <code>&lt;fieldset disabled&gt;</code> around the group disables all of it.</td></tr>
+          <tr><td>required</td><td>boolean</td><td>false</td><td>On any radio of the group: the form will not submit until one is chosen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native ones. Both bubble, so listen on the group.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>change</td><td>—</td><td>Fired on the radio that became checked, not on the one that lost the choice. <code>event.target.value</code> is the new value.</td></tr>
+          <tr><td>input</td><td>—</td><td>Fired with <code>change</code>, just before it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab / Shift+Tab</td><td>Move into the group, to the checked radio, and out of it. The group is one tab stop.</td></tr>
+          <tr><td>ArrowDown / ArrowRight</td><td>Check the next radio, wrapping to the first.</td></tr>
+          <tr><td>ArrowUp / ArrowLeft</td><td>Check the previous radio, wrapping to the last.</td></tr>
+          <tr><td>Space</td><td>Check the focused radio when none is checked yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The row is a <code>&lt;label&gt;</code>, so its text names the radio. Name the group with <code>aria-label</code> or <code>aria-labelledby</code> on the <code>role="radiogroup"</code> element, or use a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>. For a compact, horizontal choice with the same semantics, see <a href="segmented-control.html">Segmented Control</a>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

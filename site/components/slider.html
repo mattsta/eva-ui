@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider · eva-ui</title>
+<meta name="description" content="Slider: one class on a native range input, with an optional label and readout row.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Range slider control. One class on a native <code>&lt;input type="range"&gt;</code>, with an optional row that puts a label before it and a readout after. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" id="sld-demo" style="width: 100%; max-width: 460px">
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">A.T. FIELD</span>
+          <input type="range" class="eva-slider" aria-label="Counter A.T. Field output" min="0" max="100" step="1" value="74">
+          <output class="eva-ctrl-val">74%</output>
+        </div>
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">COOLANT</span>
+          <input type="range" class="eva-slider" aria-label="Bio-core coolant pressure" min="0" max="100" step="1" value="48">
+          <output class="eva-ctrl-val">48%</output>
+        </div>
+      </div>
+
+      <script type="module">
+        // one listener for every row: the readout is the slider's next sibling
+        document.getElementById("sld-demo").addEventListener("input", (event) => {
+          event.target.nextElementSibling.value = `${event.target.value}%`;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Add <code>eva-slider</code> to a range input inside an <code>.eva-shell</code>. Dragging, the keyboard, <code>min</code>, <code>max</code>, <code>step</code>, form submission and the <code>input</code> and <code>change</code> events are the browser's. The filled part of the track is drawn by the stylesheet, so nothing has to follow the value.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-ctrl-row">
+          <span class="eva-ctrl-lbl">A.T. FIELD</span>
+          <input type="range" class="eva-slider" aria-label="Counter A.T. Field output" min="0" max="100" value="74">
+          <output class="eva-ctrl-val">74%</output>
+        </div>
+      </script>
+    </eva-site-code>
+    <p>The readout is ordinary text. Keep it in step from the <code>input</code> event, which fires continuously while the thumb moves.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const slider = document.querySelector(".eva-slider");
+        const readout = slider.nextElementSibling;
+
+        slider.addEventListener("input", () => {
+          readout.value = `${slider.value}%`;   // slider.valueAsNumber is the number
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Ends and steps">
+      <p class="eva-example-desc">The track is empty at <code>min</code> and full at <code>max</code>. <code>step</code> sets the increment: here the third slider stops only at 0, 25, 50, 75 and 100.</p>
+      <template>
+        <div class="eva-stack-md" id="sld-ends" style="width: 100%; max-width: 460px">
+          <div class="eva-ctrl-row">
+            <span class="eva-ctrl-lbl">MINIMUM</span>
+            <input type="range" class="eva-slider" aria-label="Minimum" min="0" max="100" step="1" value="0">
+            <output class="eva-ctrl-val">0%</output>
+          </div>
+          <div class="eva-ctrl-row">
+            <span class="eva-ctrl-lbl">MAXIMUM</span>
+            <input type="range" class="eva-slider" aria-label="Maximum" min="0" max="100" step="1" value="100">
+            <output class="eva-ctrl-val">100%</output>
+          </div>
+          <div class="eva-ctrl-row">
+            <span class="eva-ctrl-lbl">STEP 25</span>
+            <input type="range" class="eva-slider" aria-label="Stepped" min="0" max="100" step="25" value="50">
+            <output class="eva-ctrl-val">50%</output>
+          </div>
+        </div>
+
+        <script type="module">
+          document.getElementById("sld-ends").addEventListener("input", (event) => {
+            event.target.nextElementSibling.value = `${event.target.value}%`;
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Disabled">
+      <p class="eva-example-desc">The native <code>disabled</code> attribute dims the slider, stops the thumb and takes it out of the tab order.</p>
+      <template>
+        <div class="eva-ctrl-row" style="max-width: 460px">
+          <span class="eva-ctrl-lbl">SEALED</span>
+          <input type="range" class="eva-slider" aria-label="Sealed" min="0" max="100" step="1" value="30" disabled>
+          <output class="eva-ctrl-val">30%</output>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Without a row">
+      <p class="eva-example-desc">The row is optional. A bare slider takes the width of its container; without <code>min</code> and <code>max</code> the range is the native 0 to 100.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <input type="range" class="eva-slider" aria-label="Bare slider" value="62">
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Slider is a class, not an element. These are the native attributes of the input that carries <code>eva-slider</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-slider"</td><td>—</td><td>Required. On an <code>&lt;input type="range"&gt;</code>.</td></tr>
+          <tr><td>value</td><td>number</td><td>50</td><td>The starting value. Read the current one from the <code>value</code> or <code>valueAsNumber</code> property.</td></tr>
+          <tr><td>min</td><td>number</td><td>0</td><td>Minimum value.</td></tr>
+          <tr><td>max</td><td>number</td><td>100</td><td>Maximum value.</td></tr>
+          <tr><td>step</td><td>number | "any"</td><td>1</td><td>Step increment.</td></tr>
+          <tr><td>disabled</td><td>boolean</td><td>false</td><td>Dimmed, not focusable, not submitted.</td></tr>
+          <tr><td>aria-label</td><td>string</td><td>—</td><td>Accessible name, when no <code>&lt;label&gt;</code> points at the input.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Row classes</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Class</th><th>On</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>eva-ctrl-row</td><td>div</td><td>A full-width flex row: label, slider, readout. The slider takes the space left over.</td></tr>
+            <tr><td>eva-ctrl-lbl</td><td>span | label</td><td>The label before the slider, at least 72 px wide so rows line up.</td></tr>
+            <tr><td>eva-ctrl-val</td><td>output | span</td><td>The readout after it: right-aligned tabular figures, at least 40 px wide.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Custom properties</h3>
+      <p>Set these on the input to resize or recolour it. Modern and Mono set their own values: a hairline track and a 6 px thumb.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>--eva-slider-track-h</td><td>length</td><td>5px</td><td>Thickness of the track.</td></tr>
+            <tr><td>--eva-slider-fill-h</td><td>length</td><td>5px</td><td>Thickness of the filled part.</td></tr>
+            <tr><td>--eva-slider-thumb-w</td><td>length</td><td>11px</td><td>Thumb width.</td></tr>
+            <tr><td>--eva-slider-thumb-h</td><td>length</td><td>18px</td><td>Thumb height.</td></tr>
+            <tr><td>--eva-slider-thumb-y</td><td>length</td><td>0px</td><td>Vertical offset of the thumb from the centre of the track.</td></tr>
+            <tr><td>--eva-slider-track</td><td>color</td><td>var(--eva-border-soft)</td><td>Track colour.</td></tr>
+            <tr><td>--eva-slider-fill</td><td>color</td><td>var(--eva-accent)</td><td>Colour of the filled part.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None of its own. The input fires the native <code>input</code> event continuously while the value changes and <code>change</code> once when the user lets go.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <p>The browser's range input keys.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ArrowRight, ArrowUp</td><td>One step up.</td></tr>
+          <tr><td>ArrowLeft, ArrowDown</td><td>One step down.</td></tr>
+          <tr><td>PageUp, PageDown</td><td>A larger step up or down.</td></tr>
+          <tr><td>Home, End</td><td>To <code>min</code>, to <code>max</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The input has the native <code>slider</code> role and reports its value, minimum and maximum itself.</li>
+      <li>Give it a name: <code>aria-label</code>, or make the row's label a <code>&lt;label for&gt;</code> that points at the input. A plain <code>eva-ctrl-lbl</code> span does not name it.</li>
+      <li>When the number alone is not what should be read ("74" for 74%), set <code>aria-valuetext</code> from the same <code>input</code> listener that updates the readout.</li>
+    </ul>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

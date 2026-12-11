@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase Plot · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/phase-plot.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Phase Plot</h1><span data-demo-themes></span></header>
+    <section style="max-width: 560px">
+      <div class="demo-row" data-scenarios>
+        <button class="eva-btn" type="button" data-scenario="locked">LOCKED</button>
+        <button class="eva-btn" type="button" data-scenario="drifting">DRIFTING</button>
+        <button class="eva-btn" type="button" data-scenario="lost">LOST</button>
+      </div>
+      <eva-phase-plot data-live data-preset="critical"></eva-phase-plot>
+    </section>
+    <section style="max-width: 560px">
+      <h2>Bare: leads and axis only</h2>
+      <eva-phase-plot data-preset="critical" caption="" unit="" show-scale="false" show-labels="false"></eva-phase-plot>
+    </section>
+    <section style="max-width: 560px">
+      <h2>Shared model with a tile and a plate</h2>
+      <div class="demo-row" style="align-items: center">
+        <eva-stat-tile id="shared-tile" label="WORST" unit="°" caption=""></eva-stat-tile>
+        <eva-status-plate id="shared-plate"></eva-status-plate>
+      </div>
+      <eva-phase-plot id="shared-plot"></eva-phase-plot>
+    </section>
+  </main>
+</div>
+<script type="module">
+  import "../js/components/stat-tile.js";
+  import "../js/components/status-plate.js";
+  import { SyncModel, signed, syncPreset } from "../js/lib/sync-model.js";
+
+  // by alert level: channels, scenario, threshold and duration from a preset
+  for (const part of document.querySelectorAll("[data-preset]")) Object.assign(part, syncPreset(part.dataset.preset));
+
+  // one model drives a tile, a plate and a plot from the same reading
+  const channels = [{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}];
+  const model = new SyncModel(channels, { scenario: "drifting" });
+  const tile = document.querySelector("#shared-tile");
+  const plate = document.querySelector("#shared-plate");
+  const tones = { lock: "ok", drift: "warn", out: "alert" };
+  const show = () => {
+    const r = model.reading;
+    tile.value = signed(r.worst.offset);
+    tile.caption = r.worst.label;
+    tile.tone = r.state === "out" ? "alert" : r.state === "drift" ? "warn" : "default";
+    plate.tone = tones[r.state];
+    plate.label = r.state.toUpperCase();
+  };
+  model.addEventListener("reading", show);
+  show();
+  document.querySelector("#shared-plot").model = model;
+</script>
+<script type="module">
+  // scenario buttons drive the first part in their section
+  for (const row of document.querySelectorAll("[data-scenarios]")) {
+    const part = row.parentElement.querySelector("[data-live]");
+    row.addEventListener("click", (e) => {
+      const scenario = e.target.closest("[data-scenario]")?.dataset.scenario;
+      if (scenario) part.scenario = scenario;
+    });
+  }
+</script>
+</body>
+</html>

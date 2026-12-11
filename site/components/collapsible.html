@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collapsible · eva-ui</title>
+<meta name="description" content="A single panel that opens and closes, built on a native details element.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Toggleable content panel. One native <code>&lt;details&gt;</code> with a head that names the content and a button label that follows the state. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <details class="eva-collapsible" open>
+        <summary class="eva-coll-head">
+          <div>
+            <div class="eva-coll-jp">機密記録 · FILE 4088</div>
+            <div class="eva-coll-title">ENTRY PLUG BIO-METRICS</div>
+          </div>
+          <span class="eva-btn" data-variant="secondary">
+            <span data-eva-when="open">CONCEAL</span><span data-eva-when="closed">DECLASSIFY</span>
+          </span>
+        </summary>
+        <div class="eva-coll-panel">
+          <div class="eva-kv-row"><span>PLUG DEPTH</span><strong class="eva-txt-alert">−14.6 (NEGATIVE)</strong></div>
+          <div class="eva-kv-row"><span>LCL OXYGENATION</span><strong class="eva-txt-mint">99.9984%</strong></div>
+          <div class="eva-kv-row"><span>EGO BOUNDARY</span><strong>STABLE · MONITOR A10</strong></div>
+        </div>
+      </details>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>The <code>&lt;summary class="eva-coll-head"&gt;</code> is the control, and the <code>eva-btn</code> inside it, a <code>&lt;span&gt;</code> drawn as a button, is the part that takes the press, the hover and the focus ring: the rest of the head does not respond. Elements marked <code>data-eva-when="open"</code> and <code>data-eva-when="closed"</code> inside the summary show in that state only, which is how the label swaps without script. Add <code>open</code> to start expanded.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <details class="eva-collapsible" open>
+          <summary class="eva-coll-head">
+            <div>
+              <div class="eva-coll-jp">機密記録 · FILE 4088</div>
+              <div class="eva-coll-title">ENTRY PLUG BIO-METRICS</div>
+            </div>
+            <span class="eva-btn" data-variant="secondary">
+              <span data-eva-when="open">CONCEAL</span>
+              <span data-eva-when="closed">DECLASSIFY</span>
+            </span>
+          </summary>
+          <div class="eva-coll-panel">
+            <div class="eva-kv-row"><span>PLUG DEPTH</span><strong>−14.6</strong></div>
+          </div>
+        </details>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Closed">
+      <p class="eva-example-desc">Without <code>open</code> the panel starts collapsed and the label reads its closed text.</p>
+      <template>
+        <details class="eva-collapsible">
+          <summary class="eva-coll-head">
+            <div>
+              <div class="eva-coll-jp">機密記録 · FILE 4089</div>
+              <div class="eva-coll-title">DUMMY PLUG TELEMETRY</div>
+            </div>
+            <span class="eva-btn" data-variant="secondary">
+              <span data-eva-when="open">CONCEAL</span><span data-eva-when="closed">DECLASSIFY</span>
+            </span>
+          </summary>
+          <div class="eva-coll-panel">
+            <div class="eva-kv-row"><span>SIGNAL</span><strong>SOUND ONLY</strong></div>
+          </div>
+        </details>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Driven from script">
+      <p class="eva-example-desc">The <code>open</code> property opens and closes the panel from elsewhere, and <code>toggle</code> reports every change, whoever made it.</p>
+      <template>
+        <div class="eva-stack-md eva-center" style="width: 100%">
+          <details class="eva-collapsible" id="coll-ext">
+            <summary class="eva-coll-head">
+              <div>
+                <div class="eva-coll-jp">機密記録 · FILE 4090</div>
+                <div class="eva-coll-title">CAGE 7 COOLANT LOG</div>
+              </div>
+              <span class="eva-btn" data-variant="secondary">
+                <span data-eva-when="open">CONCEAL</span><span data-eva-when="closed">DECLASSIFY</span>
+              </span>
+            </summary>
+            <div class="eva-coll-panel">
+              <div class="eva-kv-row"><span>BAKELITE LEVEL</span><strong>FULL</strong></div>
+              <div class="eva-kv-row"><span>THERMAL LOAD</span><strong class="eva-txt-mint">38.4°C</strong></div>
+            </div>
+          </details>
+          <div class="eva-wrap-row">
+            <button type="button" class="eva-btn" data-variant="primary" id="coll-ext-toggle">TOGGLE FROM OUTSIDE</button>
+            <span class="eva-inline-meta">STATE: <strong id="coll-ext-out">closed</strong></span>
+          </div>
+        </div>
+
+        <script type="module">
+          const panel = document.getElementById("coll-ext");
+          const out = document.getElementById("coll-ext-out");
+          document.getElementById("coll-ext-toggle").addEventListener("click", () => {
+            panel.open = !panel.open;
+          });
+          panel.addEventListener("toggle", (event) => {
+            out.textContent = event.newState;
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Collapsible is a set of classes on a native <code>&lt;details&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>Element</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-collapsible</td><td>details</td><td>The frame. Full width, up to 460 px.</td></tr>
+          <tr><td>eva-coll-head</td><td>summary</td><td>The trigger row: the title block on the left, the button label on the right.</td></tr>
+          <tr><td>eva-coll-jp</td><td>div</td><td>The small line above the title.</td></tr>
+          <tr><td>eva-coll-title</td><td>div</td><td>The title.</td></tr>
+          <tr><td>eva-btn</td><td>span</td><td>Inside the head: the button label. It takes the <a href="button.html">button</a> variants and is the only part of the head that responds to the pointer; the focus ring is drawn around it.</td></tr>
+          <tr><td>eva-coll-panel</td><td>div</td><td>The content: a column with an 8 px gap.</td></tr>
+          <tr><td>eva-kv-row</td><td>div</td><td>Optional. A label and value row for the panel: a <code>&lt;span&gt;</code> and a <code>&lt;strong&gt;</code>, pushed apart.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>open</td><td>boolean</td><td>false</td><td>On the <code>&lt;details&gt;</code>: the panel is expanded. The browser adds and removes it; set it, or the <code>open</code> property, from script.</td></tr>
+          <tr><td>data-eva-when</td><td>"open" | "closed"</td><td>—</td><td>On any element inside the summary: shown only in that state.</td></tr>
+          <tr><td>--eva-disclosure-duration</td><td>time</td><td>0s</td><td>Custom property. The panel cuts open and shut by default; give a time (<code>160ms</code>) to slide instead. The slide needs a browser that can animate to <code>height: auto</code>; elsewhere the panel cuts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>The native one, on the <code>&lt;details&gt;</code>. It does not bubble.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>toggle</td><td>ToggleEvent: oldState, newState</td><td>After the panel opened or closed, by a press, a key or script. <code>newState</code> is <code>"open"</code> or <code>"closed"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Keyboard</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Key</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tab / Shift+Tab</td><td>Move to the head, then through anything focusable in an open panel.</td></tr>
+          <tr><td>Enter / Space</td><td>Open or close the panel.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <p>The summary is announced as a disclosure control with its state, and everything in it is its name: the title lines and whichever label is showing. The hidden label is <code>display: none</code>, so it is not read. A closed panel is out of the accessibility tree and the tab order. For several panels in one frame, use an <a href="accordion.html">Accordion</a>.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

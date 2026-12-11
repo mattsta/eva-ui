@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction · eva-ui</title>
+<meta name="description" content="What eva-ui is, what it is built on, and how these docs are laid out.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">What eva-ui is, what it is built on, and how these docs are laid out.</p>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">What it is</h2>
+    <p>eva-ui is a UI kit styled after 1990s command-console screens: flat, saturated, boxed, and always reporting something. It is plain CSS and plain JavaScript modules. There is no framework underneath, no build step and no dependency: you link a stylesheet and a module, and write HTML.</p>
+    <p>The inputs and overlays (button, select, dialog, tabs and so on) are the usual controls. The telemetry pieces are what set it apart: <a href="../components/connectors.html">Connectors</a>, <a href="../components/hex-field.html">Hex Field</a>, <a href="../components/flow.html">Logic Flow</a>, <a href="../blocks/sync-block.html">Sync Block</a>, charts, meters and a system map. They show a system holding, drifting or failing, and they run on one clock.</p>
+    <p>It is a port of <a href="https://www.ff.bio/ui/evangelion">EVA-UI</a>, a React component library, to the web platform. The look, geometry, timings and sample data are upstream's. The API is HTML: classes, attributes, custom elements and DOM events. Both are MIT licensed.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">What it is built on</h2>
+    <p>The browser. Components come in three kinds, and each page says which kind it documents.</p>
+    <ul>
+      <li><strong>CSS only.</strong> A class on a native element: <code>eva-btn</code> on a <code>&lt;button&gt;</code>, <code>eva-switch</code> on a checkbox, <code>eva-accordion</code> around <code>&lt;details&gt;</code>. Badge, button, card, alert, table, input, checkbox, radio, switch, slider, segmented control, accordion and collapsible need no script at all.</li>
+      <li><strong>A native element plus a small module.</strong> <code>&lt;dialog&gt;</code>, the <code>popover</code> attribute and the customizable <code>&lt;select&gt;</code> do the work. The module fills gaps between browsers and adds what CSS cannot: placement fallbacks, tooltips, the toast stack, an input's clear button.</li>
+      <li><strong>Custom elements.</strong> <code>&lt;eva-progress&gt;</code>, <code>&lt;eva-hex-field&gt;</code>, <code>&lt;eva-system-map&gt;</code> and the rest. They render into the light DOM, never a shadow root, so the stylesheets and the theme cascade apply and you can restyle them with ordinary CSS.</li>
+    </ul>
+    <p>There is no CSS-in-JS and no runtime theme engine. A theme is a set of custom properties on one wrapper element, <code>.eva-shell</code>. There are six: Original, Red, Episode B&amp;W, Sound Only, Modern and Mono. A component has the same markup, geometry and drawing in all of them. See <a href="theming.html">Theming</a>.</p>
+    <p>The target is current evergreen browsers. Modern platform features are used freely, with a fallback where support is still uneven.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">How the docs are organized</h2>
+    <ul>
+      <li><strong>Getting started</strong> (this section): introduction, installation, theming, motion and sound.</li>
+      <li><strong>Components</strong>: one page per component, in the order of the sidebar. Each has a live preview with its source, installation, usage, examples, and a reference for attributes, properties and events.</li>
+      <li><strong>Blocks</strong>: larger pieces assembled from components, such as the synchronization dashboard.</li>
+      <li><strong>Typeset</strong>: the type specimen for each theme, on the <a href="../typeset.html">Typeset</a> page.</li>
+      <li><strong>Overview</strong>: a single dashboard that puts many of the pieces on one screen.</li>
+    </ul>
+    <p>The previous and next arrows beside each title walk the sidebar in order. Press <code>⌘K</code> or <code>Ctrl K</code> (or <code>/</code>) to search. Every preview has a CODE tab showing the exact markup that is running, and COPY CODE copies it. The top bar switches theme, sound and the optional post-processing layer for the whole site.</p>
+    <p>This site is itself built with eva-ui and nothing else: the pages are static HTML files.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Principles</h2>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Native first</h3>
+      <p>Where the platform has the control, eva-ui styles it instead of rebuilding it. Focus, keyboard use, form submission and validation then come from the browser. Where it builds a widget itself (tabs, toggle group), it follows the WAI-ARIA pattern: roles, roving focus, arrow keys. Telemetry that changes on its own, such as a status plate, announces politely instead of interrupting.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">The same component in every theme</h3>
+      <p>Themes never fork a component. If a piece looks different in Modern, it is because a token or a rule in the themes stylesheet changed. The two canvas pieces read a skin table that custom properties can override. You can switch theme at runtime without rebuilding anything.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Yours to override</h3>
+      <p>Every rule in the kit sits in one cascade layer, <code>eva</code>. Any rule you write outside a layer wins, whatever its specificity. Elements keep their children in the light DOM, events bubble as ordinary <code>eva-*</code> DOM events, and nothing is hidden behind a shadow boundary.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Motion rules</h3>
+      <p>Every blink runs on one 500 ms beat, nothing flashes more than three times a second, and every move uses one ease-out curve. Everything respects <code>prefers-reduced-motion</code>. The full set is on <a href="motion-and-sound.html">Motion and Sound</a>.</p>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

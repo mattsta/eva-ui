@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waveform · eva-ui</title>
+<meta name="description" content="eva-waveform: a live dual-phase waveform on a canvas, with an optional axis, header, readout and legend.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Live dual-phase waveform with optional axis, header, readout and legend.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 620px">
+        <div class="eva-harmonics-frame">
+          <eva-waveform id="wf-demo" phase="14" aria-label="KESTREL-04 phase waveform"></eva-waveform>
+        </div>
+
+        <div class="eva-ctrl-row" id="wf-demo-controls">
+          <span class="eva-ctrl-lbl">PHASE</span>
+          <input type="range" class="eva-slider" id="wf-demo-phase" aria-label="Phase offset" min="-50" max="50" step="1" value="14" style="flex: 1 1 120px">
+          <output class="eva-ctrl-val" id="wf-demo-out" for="wf-demo-phase">+14</output>
+          <label class="eva-toggle"><input type="checkbox" id="wf-demo-reference">REFERENCE</label>
+          <label class="eva-toggle"><input type="checkbox" id="wf-demo-axis" checked>AXIS</label>
+        </div>
+      </div>
+
+      <script type="module">
+        import { signed } from "../../js/lib/waveform.js";
+
+        const wave = document.getElementById("wf-demo");
+        const phase = document.getElementById("wf-demo-phase");
+        const out = document.getElementById("wf-demo-out");
+
+        document.getElementById("wf-demo-controls").addEventListener("input", () => {
+          wave.phase = phase.valueAsNumber;
+          out.value = signed(phase.valueAsNumber);
+          wave.reference = document.getElementById("wf-demo-reference").checked;
+          wave.axis = document.getElementById("wf-demo-axis").checked;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/waveform.css" js="components/waveform.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>With no text attributes the element is the bare plot and fills its parent, so give the parent a height (or set <code>height</code>). A <code>heading</code>, <code>subtitle</code>, <code>readout</code> or <code>legend</code> each add a piece of card chrome; as a card the plot is 200 px tall.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <!-- bare: fills its parent, no chrome -->
+        <div style="height: 210px">
+          <eva-waveform phase="12"></eva-waveform>
+        </div>
+
+        <!-- as a card -->
+        <eva-waveform phase="31" heading="KESTREL-04" subtitle="Phase alignment, live"
+          readout='{"label":"OFFSET","unit":"°"}' legend></eva-waveform>
+      </script>
+    </eva-site-code>
+    <p><code>ticks</code>, <code>readout</code>, <code>legend</code> and <code>colors</code> take structured data: a JSON attribute, a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>, or an object set as a property. <code>readout</code> and <code>legend</code> are also switches: written bare they show their defaults.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const wave = document.querySelector("eva-waveform");
+        wave.phase = -18;
+        wave.ticks = { min: 0, max: 100, step: 25 };
+        wave.tickFormat = (n) => `${n}%`;      // a function: property only
+        wave.legend = [{ label: "PRIMARY", tone: "signal" }];
+        wave.paused = true;
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare">
+      <p class="eva-example-desc">With no header and axis and grid off, the plot is only the tubes between two rails.</p>
+      <template>
+        <div style="width: 100%; max-width: 520px">
+          <eva-waveform height="140" axis="false" grid="false"></eva-waveform>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Header, readout and legend">
+      <p class="eva-example-desc">A heading, subtitle, offset readout and legend turn the plot into a labelled card. The phase is past the tolerance of 22, so the offset tube and the readout take the alert colour.</p>
+      <template>
+        <div style="width: 100%; max-width: 560px">
+          <eva-waveform phase="31" heading="KESTREL-04" subtitle="Phase alignment · out of tolerance"
+            readout='{"label":"OFFSET","unit":"°"}' legend></eva-waveform>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Custom colours (theme tokens) and axis">
+      <p class="eva-example-desc">The reference traces take theme tokens through <code>colors</code>, and <code>ticks</code> sets the axis. The tick formatter is a function, so it is set as a property.</p>
+      <template>
+        <div style="width: 100%; max-width: 560px">
+          <eva-waveform id="wf-percent" reference heading="Reference carrier" legend
+            ticks='{"min":0,"max":100,"step":25}'
+            colors='{"carrier":"var(--eva-border-soft)","reference":["var(--eva-accent)","var(--eva-ink)"]}'></eva-waveform>
+        </div>
+
+        <script type="module">
+          document.getElementById("wf-percent").tickFormat = (n) => `${n}%`;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Readout switch, custom legend, no rails" height="340">
+      <p class="eva-example-desc">A bare <code>readout</code> attribute shows PHASE and the signed phase. Legend rows take a tone or an explicit colour. Half speed, two cycles, rails off.</p>
+      <template>
+        <div style="width: 100%; max-width: 560px">
+          <eva-waveform phase="-18" speed="0.5" cycles="2" amplitude="0.3" rails="false" heading="Coolant loop" readout
+            legend='[{"label":"PRIMARY","tone":"signal"},{"label":"RETURN","tone":"offset"},{"label":"LIMIT","color":"#5ee39b"}]'></eva-waveform>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Paused, restyled from CSS">
+      <p class="eva-example-desc">A paused wave keeps its frame. The canvas colours here come from <code>--wf-*</code> custom properties in a style attribute.</p>
+      <template>
+        <div style="width: 100%; max-width: 520px">
+          <eva-waveform paused height="160" phase="8"
+            style="--wf-bg: #04100a; --wf-main-1: #2ac448; --wf-main-2: #5ee39b; --wf-main-3: #c8f5d8; --wf-offset: #1e8e62; --wf-back: rgba(42, 196, 72, 0.25); --wf-rail: #5ee39b; --wf-scale: #5ee39b; --wf-grid: rgba(94, 227, 155, 0.6)"></eva-waveform>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>phase</td><td>number</td><td>12</td><td>Separation of the offset tube from the signal, −50 to +50.</td></tr>
+          <tr><td>tolerance</td><td>number</td><td>22</td><td><code>|phase|</code> above this paints the offset tube, and the readout, in the alert colour.</td></tr>
+          <tr><td>reference</td><td>boolean</td><td>false</td><td>Show one steady reference tube instead of signal and offset.</td></tr>
+          <tr><td>amplitude</td><td>number</td><td>0.36</td><td>Wave height as a share of the plot, 0 to 0.5.</td></tr>
+          <tr><td>speed</td><td>number</td><td>1</td><td>Animation speed multiplier. 0 holds the frame.</td></tr>
+          <tr><td>cycles</td><td>number</td><td>1.25</td><td>Wave periods across the width.</td></tr>
+          <tr><td>paused</td><td>boolean</td><td>false</td><td>Stop the animation; the last frame stays. It also stops off-screen, in hidden tabs and under reduced motion.</td></tr>
+          <tr><td>axis</td><td>boolean</td><td>true</td><td>Tick marks and numbers along the bottom. <code>axis="false"</code> drops them.</td></tr>
+          <tr><td>ticks</td><td>Ticks | null</td><td>{ min: -5, max: 5, step: 1 }</td><td>JSON. Axis range and step.</td></tr>
+          <tr><td><small>tickFormat</small></td><td>(n) =&gt; string</td><td>signed</td><td>Property only. Formats the tick numbers; by default −5 … +5 with a sign. <code>ticks.format</code> set as a property does the same.</td></tr>
+          <tr><td>grid</td><td>boolean</td><td>true</td><td>Crosshair marks over the plot.</td></tr>
+          <tr><td>rails</td><td>boolean</td><td>true</td><td>Top and bottom rails.</td></tr>
+          <tr><td>heading</td><td>string | null</td><td>null</td><td>Header title. Any of heading, subtitle or readout turns on the header and card chrome.</td></tr>
+          <tr><td>subtitle</td><td>string | null</td><td>null</td><td>Line under the heading.</td></tr>
+          <tr><td>readout</td><td>boolean | Readout</td><td>null</td><td>Value box in the header. Bare, it shows PHASE and the signed phase; as JSON, <code>value</code> defaults to the signed phase.</td></tr>
+          <tr><td>legend</td><td>boolean | LegendItem[]</td><td>null</td><td>Swatches under the plot. Bare, it lists the visible tubes; as JSON, each row takes a tone or a colour.</td></tr>
+          <tr><td>header</td><td>boolean</td><td>true</td><td><code>header="false"</code> hides the header even when heading or readout are given.</td></tr>
+          <tr><td>colors</td><td>Colors | null</td><td>null</td><td>JSON. Canvas colours; any CSS colour, including <code>var(--token)</code>. Wins over the custom properties below.</td></tr>
+          <tr><td>height</td><td>number | CSS length</td><td>null</td><td>Plot height; a number is px. Bare, the plot fills its parent; as a card it is 200 px.</td></tr>
+          <tr><td>aria-label<small>ariaLabel</small></td><td>string</td><td>—</td><td>Accessible name of the canvas. Defaults to <code>"{heading}: live waveform"</code>, else <code>"Live dual-phase waveform"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        // ticks
+        { min?: number, max?: number, step?: number, format?: (n: number) => string }
+
+        // readout
+        { label?: string, value?: string | number, unit?: string }
+
+        // legend
+        [{ label: string, tone?: "signal" | "offset" | "carrier" | "reference", color?: string }]
+
+        // colors
+        {
+          background?: string,
+          grid?: string,
+          carrier?: string,
+          signal?: string | [front, middle, back],
+          offset?: string | [ok, alert],
+          reference?: string | [first, second],
+          rail?: string,
+          scale?: string,
+        }
+      </script>
+    </eva-site-code>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Slots</h3>
+      <p>A direct child with <code>slot="heading"</code> or <code>slot="subtitle"</code> supplies rich header content when the attribute is not set.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. The waveform only displays.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Canvas skin</h2>
+    <p>The canvas takes its colours, stroke weights and label face from the theme's skin (<code>original</code>, <code>modern</code> or <code>mono</code>). Each value can be overridden with a custom property on the element or an ancestor; the element re-reads them about once a second while it animates, and on every repaint otherwise. The order of precedence is <code>colors</code>, then the custom property, then the skin.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>--wf-bg</td><td>color | "transparent"</td><td>Canvas fill. Transparent in Modern and Mono, so the card shows through.</td></tr>
+          <tr><td>--wf-grid</td><td>color</td><td>Crosshair marks.</td></tr>
+          <tr><td>--wf-grid-width</td><td>number</td><td>Crosshair stroke width.</td></tr>
+          <tr><td>--wf-back</td><td>color</td><td>The dim carrier tube.</td></tr>
+          <tr><td>--wf-main-1 … -3</td><td>color</td><td>The signal tube, front to back.</td></tr>
+          <tr><td>--wf-ref-1, --wf-ref-2</td><td>color</td><td>The reference tube.</td></tr>
+          <tr><td>--wf-offset</td><td>color</td><td>The offset tube in tolerance.</td></tr>
+          <tr><td>--wf-offset-alert</td><td>color</td><td>The offset tube out of tolerance.</td></tr>
+          <tr><td>--wf-strand</td><td>number</td><td>Strand width multiplier.</td></tr>
+          <tr><td>--wf-rail</td><td>color</td><td>Top and bottom rails.</td></tr>
+          <tr><td>--wf-rail-height</td><td>number</td><td>Rail thickness in px.</td></tr>
+          <tr><td>--wf-scale</td><td>color</td><td>Tick marks and numbers.</td></tr>
+          <tr><td>--wf-font</td><td>font shorthand</td><td>Canvas font for the tick numbers. <code>{wide}</code> in the value becomes <code>--eva-font-wide</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The card chrome (header, readout, legend) is ordinary CSS and reads its own tokens, set by the stylesheet per theme: <code>--wf-card</code>, <code>--wf-border</code>, <code>--wf-ink</code>, <code>--wf-muted</code>, <code>--wf-accent</code> and <code>--wf-alert</code>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The canvas has <code>role="img"</code> and a name from <code>aria-label</code>, the heading, or the default.</li>
+      <li>The readout is an <code>aria-live="polite"</code> region, so a changed value is announced. Legend swatches are hidden; their labels are text.</li>
+      <li>Under reduced motion the wave is painted as one still frame.</li>
+      <li>The alert state is shown by colour on the canvas. Put the state in the subtitle or readout as well when it matters.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/waveform.js</code> registers <code>&lt;eva-waveform&gt;</code> and exports <code>EvaWaveform</code>, the element class. <code>js/lib/waveform.js</code> holds the logic, with no DOM access:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>signed</td><td>(n) =&gt; string</td><td>A signed integer label: <code>"-5"</code>, <code>"0"</code>, <code>"+5"</code>.</td></tr>
+          <tr><td>isAlert</td><td>(phase, tolerance, reference) =&gt; boolean</td><td>True when the offset tube is out of tolerance; never in reference mode.</td></tr>
+          <tr><td>readoutBox</td><td>(readout, phase) =&gt; { label, value, unit } | null</td><td>The header value box for a <code>readout</code> value.</td></tr>
+          <tr><td>legendItems</td><td>(legend, reference) =&gt; LegendItem[]</td><td>The legend rows: <code>true</code> lists the visible tubes, an array is used as given.</td></tr>
+          <tr><td>waveformLabel</td><td>(ariaLabel, title) =&gt; string</td><td>The accessible name of the canvas.</td></tr>
+          <tr><td>flagOrJson</td><td>(v) =&gt; null | true | any</td><td>Reads a switch-or-data option as it arrives from an attribute or a property.</td></tr>
+          <tr><td>colorVars</td><td>(colors) =&gt; Record&lt;string, string&gt;</td><td>The <code>colors</code> option as <code>--wf-*</code> custom properties.</td></tr>
+          <tr><td>toneVar</td><td>(tone, skin, alert) =&gt; string</td><td>The CSS value a legend swatch paints with.</td></tr>
+          <tr><td>pair, triple</td><td>(v) =&gt; string[]</td><td>One colour or a list, as a list of two or three.</td></tr>
+          <tr><td>axisTicks</td><td>(w, ticks?) =&gt; { n, x, zero, label }[]</td><td>The axis ticks for a plot <code>w</code> wide.</td></tr>
+          <tr><td>plotGeometry</td><td>(options) =&gt; { topY, botY, midY, amp, drift, span }</td><td>Vertical layout and wave constants for a plot of a given height.</td></tr>
+          <tr><td>crosshairs</td><td>(w, geo) =&gt; { x, y }[]</td><td>Centres of the crosshair marks: four columns by three rows.</td></tr>
+          <tr><td>waveY, strandSamples, tubeRings, signalBand</td><td>functions</td><td>The wave itself: height at a point, the samples of one strand, the cross-section rings of a tube, and which signal band a strand takes.</td></tr>
+          <tr><td>frameSeconds</td><td>(dtMs) =&gt; number</td><td>Seconds to advance for a frame, capped at 80 ms.</td></tr>
+          <tr><td>TUBE_STEPS, TUBE_DEPTH</td><td>number</td><td>96 line segments per strand; 1.25 rad phase lead across a tube.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/skins.js</code> exports <code>HARMONICS_SKIN</code>, the default canvas values of the three skins, and <code>resolveHarmonicsSkin(skin, read)</code>, which applies the <code>--wf-*</code> overrides.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

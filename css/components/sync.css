@@ -1,0 +1,358 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-sync.css by tools/import-upstream-css.py. */
+
+/* EvaSyncBlock and its parts (components/evangelion/sync/): phase synchronization. Original look first, then :is([data-theme="modern"], [data-theme="mono"]) overrides.
+   One drawing for every theme: SVG parts on a shared 1000-unit scale plus an
+   HTML head and readout row. The themes change
+   colour, face, weight and borders only.
+
+   1 original · 2 FUI (modern, --fx-* only) · 3 mono tweaks. */
+
+/* ============================================================================
+   1 · ORIGINAL: the show's monitor. Orange frame and caps in outline boxes,
+   pale-yellow traces, cream reference, red stepped alarm. Flat, no glow.
+   ============================================================================ */
+/* tokens live on the block and on every part, so a part works on its own */
+.eva-sync,
+.eva-sync-part {
+  --sy-frame: var(--eva-accent, #f08724);
+  --sy-frame-soft: rgba(240, 135, 36, 0.34);
+  --sy-grid: rgba(240, 135, 36, 0.2);
+  --sy-ink: #f4e8dc;
+  --sy-muted: rgba(244, 232, 220, 0.58);
+  --sy-bg: #060405;
+  --sy-ref: #f4e8dc;
+  --sy-lock: #f3d76a;
+  --sy-drift: #f08724;
+  --sy-out: #e31c18;
+  --sy-out-ink: #3a0603;
+  --sy-mint: #5ee39b;
+  --sy-band: rgba(94, 227, 155, 0.1);
+  --sy-band-edge: rgba(94, 227, 155, 0.55);
+  --sy-label: var(--eva-font-telop), "Barlow Condensed", sans-serif;
+  --sy-num: var(--eva-font-display), "League Gothic", sans-serif;
+  --sy-mono: var(--eva-font-mono), monospace;
+  --sy-jp: var(--eva-font-mincho), serif;
+}
+.eva-sync-part { font-family: var(--sy-label); }
+/* the drawing parts are custom elements wrapping their svg */
+eva-phase-plot,
+eva-scope,
+eva-offset-strips { display: block; min-width: 0; }
+
+.eva-sync {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sy-bg);
+  border: 2px solid var(--sy-frame);
+  color: var(--sy-ink);
+  font-family: var(--sy-label);
+}
+
+/* ---- head ---- */
+.eva-sync-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--sy-frame);
+}
+.eva-sync-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 10px 2px;
+  border: 2px solid var(--sy-frame);
+  border-radius: 6px;
+  color: var(--sy-frame);
+  font: 700 18px/1 var(--sy-label);
+  letter-spacing: 0.06em;
+}
+.eva-sync-title-jp { font: 800 15px/1 var(--sy-jp); letter-spacing: 0.04em; }
+.eva-sync-source {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--sy-frame);
+  font: 700 13px/1.05 var(--sy-label);
+  letter-spacing: 0.06em;
+}
+.eva-sync-meta { color: var(--sy-muted); font: 400 11px/1 var(--sy-mono); letter-spacing: 0.04em; }
+.eva-sync-plate {
+  display: inline-block;
+  padding: 5px 10px 4px;
+  border: 2px solid currentColor;
+  font: 700 15px/1 var(--sy-label);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.eva-sync-plate i { margin-left: 6px; font: 800 13px/1 var(--sy-jp); font-style: normal; }
+.eva-sync-head .eva-sync-plate { margin-left: auto; }
+.eva-sync-plate[data-tone="neutral"] { color: var(--sy-muted); }
+.eva-sync-plate[data-tone="ok"] { color: var(--sy-mint); }
+.eva-sync-plate[data-tone="warn"] { color: var(--sy-drift); }
+.eva-sync-plate[data-tone="alert"] { color: var(--sy-out-ink); background: var(--sy-out); border-color: var(--sy-out); }
+
+/* ---- readouts ---- */
+.eva-sync-readouts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 2px solid var(--sy-frame);
+}
+.eva-sync-ro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 9px;
+  min-width: 0;
+}
+.eva-sync-readouts > .eva-sync-ro + .eva-sync-ro { border-left: 1px solid var(--sy-frame-soft); }
+.eva-sync-ro-k {
+  color: var(--sy-frame);
+  font: 700 12px/1 var(--sy-label);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.eva-sync-ro-k i { margin-left: 5px; font: 800 10px/1 var(--sy-jp); font-style: normal; color: var(--sy-muted); }
+.eva-sync-ro-v {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--sy-ink);
+  font-variant-numeric: tabular-nums;
+}
+.eva-sync-ro-v b { font: 400 40px/1 var(--sy-num); letter-spacing: 0.01em; }
+.eva-sync-ro-v small { font: 700 15px/1 var(--sy-label); color: var(--sy-muted); }
+.eva-sync-ro-sub {
+  min-height: 1em;
+  color: var(--sy-muted);
+  font: 400 11px/1 var(--sy-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eva-sync-ro[data-tone="ok"] .eva-sync-ro-v { color: var(--sy-mint); }
+.eva-sync-ro[data-tone="warn"] .eva-sync-ro-v { color: var(--sy-drift); }
+.eva-sync-ro[data-tone="alert"] .eva-sync-ro-v { color: var(--sy-out); }
+
+/* ---- the drawing ---- */
+.eva-sync-scroll { overflow-x: auto; padding: 12px 12px 6px; }
+/* plot and scope side by side at 470:480 with a 50-unit gap, strips under
+   them, so every part keeps the 1000-unit scale of the strips */
+.eva-sync-plots { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 640px; }
+.eva-sync-plots[data-plot][data-scope] { grid-template-columns: minmax(0, 470fr) minmax(0, 480fr); column-gap: 5%; }
+.eva-sync-plots-wide { grid-column: 1 / -1; }
+.eva-sync-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.eva-sync-svg text { fill: var(--sy-muted); }
+.eva-sync-cap {
+  fill: var(--sy-frame) !important;
+  font: 700 12px var(--sy-label);
+  letter-spacing: 0.1em;
+}
+.eva-sync-cap-jp { font: 800 10px var(--sy-jp); letter-spacing: 0.04em; }
+.eva-sync-lbl { fill: var(--sy-ink) !important; font: 700 12px var(--sy-label); letter-spacing: 0.06em; }
+.eva-sync-num { font: 400 11px var(--sy-mono); }
+.eva-sync-num[data-zero] { fill: var(--sy-ink) !important; }
+.eva-sync-unit { font: 700 10px var(--sy-label); letter-spacing: 0.1em; }
+
+.eva-sync-axis { stroke: var(--sy-frame); stroke-width: 2; }
+.eva-sync-tick { stroke: var(--sy-frame); stroke-width: 1.2; }
+.eva-sync-tick[data-zero] { stroke: var(--sy-ink); stroke-width: 2; }
+.eva-sync-band { fill: var(--sy-band); }
+.eva-sync-limit { stroke: var(--sy-band-edge); stroke-width: 1.5; }
+
+.eva-sync-scope-bg { fill: none; }
+.eva-sync-scope-frame { fill: none; stroke: var(--sy-frame); stroke-width: 1.5; }
+.eva-sync-grid { stroke: var(--sy-grid); stroke-width: 1; }
+.eva-sync-grid[data-zero] { stroke: var(--sy-frame-soft); stroke-width: 1.2; }
+
+/* traces: cream reference under, channels over */
+.eva-sync-ref { fill: none; stroke: var(--sy-ref); stroke-width: 3; stroke-linejoin: round; }
+.eva-sync-trace,
+.eva-sync-fan,
+.eva-sync-hist { fill: none; stroke: var(--sy-lock); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+.eva-sync-end { fill: var(--sy-lock); }
+.eva-sync-trace[data-state="drift"],
+.eva-sync-fan-row[data-state="drift"] .eva-sync-fan { stroke: var(--sy-drift); stroke-width: 1.5; }
+.eva-sync-fan-row[data-state="drift"] .eva-sync-end { fill: var(--sy-drift); }
+.eva-sync-trace[data-state="out"],
+.eva-sync-fan-row[data-state="out"] .eva-sync-fan { stroke: var(--sy-out); stroke-width: 1.8; }
+.eva-sync-fan-row[data-state="out"] .eva-sync-end { fill: var(--sy-out); }
+.eva-sync-fan-row[data-state="out"] .eva-sync-lbl { fill: var(--sy-out) !important; }
+
+/* history strips */
+.eva-sync-strip { fill: none; stroke: var(--sy-frame-soft); stroke-width: 1; }
+.eva-sync-zero { stroke: var(--sy-grid); stroke-width: 1; }
+.eva-sync-edge { stroke: var(--sy-band-edge); stroke-width: 1; opacity: 0.5; }
+.eva-sync-now { stroke: var(--sy-frame); stroke-width: 2; }
+.eva-sync-hist { stroke-width: 1.6; }
+.eva-sync-hist[data-out] { stroke: var(--sy-out); stroke-width: 2; }
+.eva-sync-val { fill: var(--sy-ink) !important; font: 400 15px var(--sy-mono); font-variant-numeric: tabular-nums; }
+.eva-sync-row[data-state="drift"] .eva-sync-val { fill: var(--sy-drift) !important; }
+.eva-sync-row[data-state="out"] .eva-sync-val { fill: var(--sy-out) !important; }
+.eva-sync-row[data-state="out"] .eva-sync-lbl { fill: var(--sy-out) !important; }
+.eva-sync-row[data-state="out"] .eva-sync-strip { stroke: var(--sy-out); }
+
+/* per-channel stepped tag */
+.eva-sync-tag rect { fill: none; stroke: var(--sy-frame-soft); stroke-width: 1.5; }
+.eva-sync-tag text { font: 700 12px var(--sy-label); letter-spacing: 0.08em; }
+.eva-sync-tag-jp { font: 800 11px var(--sy-jp); letter-spacing: 0.02em; }
+.eva-sync-row[data-state="lock"] .eva-sync-tag text { fill: var(--sy-mint); }
+.eva-sync-row[data-state="drift"] .eva-sync-tag rect { stroke: var(--sy-drift); }
+.eva-sync-row[data-state="drift"] .eva-sync-tag text { fill: var(--sy-drift); }
+.eva-sync-row[data-state="out"] .eva-sync-tag rect { fill: var(--sy-out); stroke: var(--sy-out); }
+.eva-sync-row[data-state="out"] .eva-sync-tag text { fill: var(--sy-out-ink); }
+
+/* big alarm plate over the scope, shown only when a channel is out */
+.eva-sync-alarm { display: none; }
+.eva-sync-scope[data-state="out"] .eva-sync-alarm { display: inline; }
+.eva-sync-alarm rect { fill: var(--sy-out); stroke: var(--sy-out); stroke-width: 2; }
+.eva-sync-alarm text { fill: var(--sy-out-ink) !important; font: 700 22px var(--sy-label); letter-spacing: 0.08em; }
+.eva-sync-alarm .eva-sync-alarm-jp { font: 800 16px var(--sy-jp); letter-spacing: 0.12em; }
+
+/* stepped blink: on / off, never a fade */
+@keyframes eva-sync-blink {
+  0%, 62% { opacity: 1; }
+  63%, 100% { opacity: 0.22; }
+}
+.eva-sync-scope[data-state="out"] .eva-sync-alarm,
+.eva-sync-row[data-state="out"] .eva-sync-tag { animation: eva-sync-blink calc(var(--eva-beat, 500ms) * 2) steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .eva-sync-scope[data-state="out"] .eva-sync-alarm,
+  .eva-sync-row[data-state="out"] .eva-sync-tag { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .eva-sync-head { flex-wrap: wrap; }
+  .eva-sync-head .eva-sync-plate { margin-left: 0; }
+  .eva-sync-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eva-sync-readouts > .eva-sync-ro:nth-child(3) { border-left: 0; }
+  .eva-sync-readouts > .eva-sync-ro:nth-child(n + 3) { border-top: 1px solid var(--sy-frame-soft); }
+  .eva-sync-ro-v b { font-size: 32px; }
+  .eva-sync-ro-k { white-space: normal; line-height: 1.25; }
+  .eva-sync-ro-k i { margin-left: 0; display: inline-block; }
+}
+
+/* ============================================================================
+   2 · FUI (modern): Sera zinc card, Geist, hairlines. Amber live data,
+   vermilion alarm, the blue second series for the reference.
+   ============================================================================ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-sync, .eva-sync-part) {
+  --sy-frame: var(--fx-grey);
+  --sy-frame-soft: var(--fx-line-2);
+  --sy-grid: var(--fx-line);
+  --sy-ink: var(--fx-white);
+  --sy-muted: var(--fx-grey);
+  --sy-bg: var(--fx-card);
+  --sy-ref: var(--fx-blue-lit);
+  --sy-lock: var(--fx-yellow-mid);
+  --sy-drift: var(--fx-yellow);
+  --sy-out: var(--fx-red);
+  --sy-out-ink: var(--fx-ink);
+  --sy-mint: var(--fx-grey);
+  --sy-band: var(--fx-off);
+  --sy-band-edge: var(--fx-grey-mid);
+  --sy-label: var(--eva-font-wide), ui-sans-serif, sans-serif;
+  --sy-num: var(--eva-font-geist), ui-sans-serif, sans-serif;
+  --sy-mono: var(--eva-font-geist-mono), ui-monospace, monospace;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync {
+  border: 0;
+  border-radius: var(--fx-radius-card);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-head,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-readouts { border-bottom: 1px solid var(--fx-line); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-head { padding: 14px 16px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-title {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--fx-white);
+  font: 600 13px/1 var(--sy-label);
+  letter-spacing: 0.12em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-title-jp { color: var(--fx-grey); font-size: 12px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-source { color: var(--fx-grey); font: 500 10px/1.2 var(--sy-label); letter-spacing: 0.1em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-meta { color: var(--fx-grey-mid); font: 400 10px/1 var(--sy-mono); letter-spacing: 0; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-plate {
+  padding: 5px 9px;
+  border-width: 1px;
+  font: 500 10px/1 var(--sy-label);
+  letter-spacing: 0.12em;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-plate i { font-size: 11px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-plate:is([data-tone="ok"], [data-tone="neutral"]) { color: var(--fx-grey); border-color: var(--fx-line-2); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-plate[data-tone="warn"] { color: var(--fx-yellow); border-color: var(--fx-yellow-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro { padding: 12px 16px; gap: 4px; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-readouts > .eva-sync-ro + .eva-sync-ro { border-left-color: var(--fx-line); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro-k { color: var(--fx-grey); font: 500 10px/1 var(--sy-label); letter-spacing: 0.12em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro-k i { color: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro-v b { font: 600 30px/1.05 var(--sy-num); letter-spacing: -0.02em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro-v small { font: 500 12px/1 var(--sy-label); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ro-sub { font-size: 10px; color: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-scroll { padding: 16px 16px 10px; }
+
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-cap { fill: var(--fx-grey) !important; font: 500 10px var(--sy-label); letter-spacing: 0.14em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-cap-jp { fill: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-lbl { font: 500 11px var(--sy-label); letter-spacing: 0.08em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-num { font: 400 10px var(--sy-mono); fill: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-unit { font: 500 9px var(--sy-label); letter-spacing: 0.12em; fill: var(--fx-grey-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-axis { stroke: var(--fx-grey-mid); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-tick { stroke: var(--fx-grey-mid); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-tick[data-zero] { stroke: var(--fx-white); stroke-width: 1.5; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-limit { stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-scope-bg { fill: var(--fx-plate); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-scope-frame { stroke: var(--fx-line-2); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-grid[data-zero] { stroke: var(--fx-line-2); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-ref { stroke-width: 2; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-trace,
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-fan { stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-trace[data-state="drift"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-fan-row[data-state="drift"] .eva-sync-fan { stroke-width: 1.2; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-trace[data-state="out"],
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-fan-row[data-state="out"] .eva-sync-fan { stroke-width: 1.4; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-strip { fill: var(--fx-plate); stroke: var(--fx-line); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-now { stroke: var(--fx-grey-mid); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-hist { stroke-width: 1.2; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-hist[data-out] { stroke-width: 1.5; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-val { font: 500 13px var(--sy-mono); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-row[data-state="out"] .eva-sync-strip { stroke: var(--fx-frame-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-tag rect { stroke: var(--fx-line-2); stroke-width: 1; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-tag text { font: 500 10px var(--sy-label); letter-spacing: 0.12em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-row[data-state="lock"] .eva-sync-tag text { fill: var(--fx-grey); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-row[data-state="drift"] .eva-sync-tag rect { stroke: var(--fx-yellow-mid); }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-alarm rect { stroke-width: 0; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-alarm text { font: 600 18px var(--sy-label); letter-spacing: 0.1em; }
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-sync-alarm .eva-sync-alarm-jp { font-size: 14px; }
+
+/* ============================================================================
+   3 · MONO: greys only. Escalation reads as brightness and weight:
+   dim lock, light drift, white out; the reference a mid-grey heavy line.
+   ============================================================================ */
+.eva-shell[data-theme="mono"] :is(.eva-sync, .eva-sync-part) {
+  --sy-ref: #8a8a8a;
+  --sy-lock: #5f5f5f;
+  --sy-drift: #b4b4b4;
+  --sy-out: #ffffff;
+  --sy-out-ink: #0a0a0a;
+}
+.eva-shell[data-theme="mono"] .eva-sync-ref { stroke-width: 2.6; }
+.eva-shell[data-theme="mono"] .eva-sync-trace[data-state="out"],
+.eva-shell[data-theme="mono"] .eva-sync-fan-row[data-state="out"] .eva-sync-fan { stroke-width: 1.8; }
+.eva-shell[data-theme="mono"] .eva-sync-hist[data-out] { stroke-width: 2; }
+.eva-shell[data-theme="mono"] .eva-sync-row[data-state="out"] .eva-sync-strip { stroke: #8a8a8a; }
+
+/* phones: the plot, the scope and the strips stack at the full column width
+   instead of scrolling a 640 px drawing sideways. The plot and the scope
+   shrink to about 0.7 of their drawing, so their type is drawn larger to
+   land at its usual size; the strips re-lay themselves out (data-compact). */
+@media (max-width: 600px) {
+  .eva-sync-plots { min-width: 0; }
+  .eva-sync-plots[data-plot][data-scope] { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .eva-sync-scroll { overflow-x: visible; }
+  .eva-shell :is(.eva-sync-phase, .eva-sync-scope) :is(.eva-sync-cap, .eva-sync-unit, .eva-sync-lbl) { font-size: 15px !important; }
+  .eva-shell :is(.eva-sync-phase, .eva-sync-scope) .eva-sync-num { font-size: 14px !important; }
+  .eva-shell :is(.eva-sync-phase, .eva-sync-scope) .eva-sync-cap-jp { font-size: 13px !important; }
+}

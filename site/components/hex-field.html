@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex Field · eva-ui</title>
+<meta name="description" content="eva-hex-field: a live hexagonal lattice on a canvas in three modes, with an optional label plate, tags, alarm and caution bands.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A live hexagonal field for anything that holds, breaks or spreads: a shield or quota holding, a zone breached, an incident spreading across a fleet. Every piece of chrome is optional.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 448px">
+        <eva-hex-field id="hf-demo" mode="operation" intensity="74" nameplate="防壁" eyebrow="KESTREL-04"
+          heading="SHIELD HOLDING" subtitle="LOAD AT 74% OF LIMIT"></eva-hex-field>
+
+        <div class="eva-ctrl-row" id="hf-demo-controls">
+          <div class="eva-seg" role="radiogroup" aria-label="Field mode">
+            <label class="eva-seg-item"><input type="radio" name="hf-demo-mode" value="operation" checked>OPERATION</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="hf-demo-mode" value="breach">BREACH</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="hf-demo-mode" value="spread">SPREAD</label>
+          </div>
+          <input type="range" class="eva-slider" id="hf-demo-intensity" aria-label="Field intensity" min="20" max="100" step="1" value="74" style="flex: 1 1 40px; min-width: 40px">
+          <output class="eva-ctrl-val" id="hf-demo-out" for="hf-demo-intensity">74%</output>
+          <label class="eva-toggle"><input type="checkbox" id="hf-demo-label" checked>LABEL</label>
+          <label class="eva-toggle"><input type="checkbox" id="hf-demo-bands" checked>BANDS</label>
+        </div>
+
+        <div class="eva-ctrl-row" id="hf-demo-curves">
+          <div class="eva-seg" role="radiogroup" aria-label="Spread curve">
+            <label class="eva-seg-item"><input type="radio" name="hf-demo-curve" value="linear" checked>LINEAR</label>
+            <label class="eva-seg-item"><input type="radio" name="hf-demo-curve" value="exponential">EXPONENTIAL</label>
+            <label class="eva-seg-item"><input type="radio" name="hf-demo-curve" value="logistic">LOGISTIC</label>
+            <label class="eva-seg-item"><input type="radio" name="hf-demo-curve" value="ease-out">EASE-OUT</label>
+          </div>
+        </div>
+
+        <div class="eva-ctrl-row" id="hf-demo-clock">
+          <input type="range" class="eva-slider" id="hf-demo-seconds" aria-label="Seconds to cover the field" min="2" max="20" step="1" value="8" style="flex: 1 1 40px; min-width: 40px">
+          <output class="eva-ctrl-val" id="hf-demo-seconds-out" for="hf-demo-seconds">8s</output>
+          <label class="eva-toggle"><input type="checkbox" id="hf-demo-loop">LOOP</label>
+          <button type="button" class="eva-toggle" id="hf-demo-replay">REPLAY</button>
+        </div>
+      </div>
+
+      <script type="module">
+        const field = document.getElementById("hf-demo");
+        const controls = document.getElementById("hf-demo-controls");
+        const curves = document.getElementById("hf-demo-curves");
+        const clock = document.getElementById("hf-demo-clock");
+        const intensity = document.getElementById("hf-demo-intensity");
+        const out = document.getElementById("hf-demo-out");
+        const seconds = document.getElementById("hf-demo-seconds");
+        const secondsOut = document.getElementById("hf-demo-seconds-out");
+        const loop = document.getElementById("hf-demo-loop");
+        const TAGS = [{ code: "ZONE A-17", label: "EDGE CACHE" }];
+        const ALARM = { line: "AFFECTED AREA", word: "ALERT" };
+
+        function update() {
+          const mode = controls.querySelector('input[name="hf-demo-mode"]:checked').value;
+          const curve = curves.querySelector('input[name="hf-demo-curve"]:checked').value;
+          const n = intensity.valueAsNumber;
+          const s = seconds.valueAsNumber;
+          const spread = mode === "spread";
+          out.value = `${n}%`;
+          secondsOut.value = `${s}s`;
+
+          // the intensity slider belongs to operation and breach, the curve and clock rows to spread
+          if (spread) {
+            intensity.remove();
+            out.remove();
+            controls.after(curves, clock);
+          } else {
+            controls.firstElementChild.after(intensity, out);
+            curves.remove();
+            clock.remove();
+          }
+
+          Object.assign(field, {
+            mode,
+            intensity: n,
+            heading: spread ? "FAULT SPREADING" : mode === "breach" ? "SHIELD BREACHED" : "SHIELD HOLDING",
+            subtitle: spread ? `FULL IN ${s}S · ${curve.toUpperCase()}` : `LOAD AT ${n}% OF LIMIT`,
+            tags: mode === "operation" ? [] : TAGS,
+            alarm: mode === "operation" ? null : ALARM,
+            spreadCurve: curve,
+            spreadDuration: s,
+            spreadLoop: loop.checked,
+            label: document.getElementById("hf-demo-label").checked,
+            bands: document.getElementById("hf-demo-bands").checked,
+          });
+        }
+
+        for (const row of [controls, curves, clock]) row.addEventListener("input", update);
+        clock.querySelector("#hf-demo-replay").addEventListener("click", () => field.restart());
+        update();
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/hex-field.css" js="components/hex-field.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with a <code>mode</code>, an <code>intensity</code> and a <code>heading</code>. It takes the width of its container, draws the lattice on a canvas and lays the label plate over it. Change an attribute or the matching property and the field follows.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-hex-field mode="operation" intensity="74" heading="SHIELD HOLDING"></eva-hex-field>
+      </script>
+    </eva-site-code>
+    <p><code>tags</code> and <code>alarm</code> are structured. Pass them as a JSON attribute, as a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>, or as a property.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-hex-field mode="spread" alarm='{"line":"AFFECTED AREA","word":"ALERT"}'>
+          <script type="application/json" data-prop="tags">
+            [{ "code": "ZONE A-17", "label": "EDGE CACHE" }]
+          <\/script>
+        </eva-hex-field>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const field = document.querySelector("eva-hex-field");
+        field.mode = "breach";
+        field.intensity = 86;
+        field.tags = [{ code: "ZONE A-17", label: "EDGE CACHE" }];
+        field.alarm = null;
+        field.label = false;     // same as label="false"
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare">
+      <p class="eva-example-desc">Turn off the label, bands, frame and pointer to get only the hex pattern. A switch that defaults to on is turned off with <code>="false"</code>.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field label="false" bands="false" frame="false" interactive="false"></eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Title only, plain bands">
+      <p class="eva-example-desc">A heading and an intensity give a labelled field between the default caution bands.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field intensity="58" heading="QUOTA HOLDING"></eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Breach, fully labelled">
+      <p class="eva-example-desc">Breach mode at high intensity, with an eyebrow, heading, subtitle and nameplate.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field mode="breach" intensity="86" nameplate="防壁" eyebrow="KESTREL-04"
+            heading="SHIELD BREACHED" subtitle="ISOLATE THE ZONE"></eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Spread, exponential">
+      <p class="eva-example-desc">The front starts slowly from the seed and runs away across the field over 6 seconds, then starts again. No plate (<code>heading=""</code>), a tag and an alarm.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field mode="spread" spread-duration="6" spread-curve="exponential" spread-loop bands="bottom" heading=""
+            tags='[{"code":"ZONE A-17","label":"EDGE CACHE"}]'
+            alarm='{"line":"AFFECTED AREA","word":"ALERT"}'></eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Spread from real progress">
+      <p class="eva-example-desc">Set <code>spread-progress</code> to tie the front to your own data, such as the share of hosts affected. Here it is fixed at 40%.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field mode="spread" spread-progress="0.4" heading="40% OF HOSTS"></eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Spread curves">
+      <p class="eva-example-desc">Logistic, ease-out, and a function set as the <code>spreadCurve</code> property (six steps), each over 5 seconds on a loop.</p>
+      <template>
+        <div class="eva-wrap-row" style="width: 100%">
+          <div style="width: 210px"><eva-hex-field mode="spread" spread-duration="5" spread-curve="logistic" spread-loop bands="false" heading="LOGISTIC"></eva-hex-field></div>
+          <div style="width: 210px"><eva-hex-field mode="spread" spread-duration="5" spread-curve="ease-out" spread-loop bands="false" heading="EASE-OUT"></eva-hex-field></div>
+          <div style="width: 210px"><eva-hex-field id="hf-stepped" mode="spread" spread-duration="5" spread-loop bands="false" heading="STEPPED"></eva-hex-field></div>
+        </div>
+
+        <script type="module">
+          // a curve can be a function of time 0..1, set as a property
+          document.getElementById("hf-stepped").spreadCurve = (t) => Math.floor(t * 6) / 6;
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Slotted lines and one band">
+      <p class="eva-example-desc">A child with a <code>slot</code> attribute supplies rich content for a line when its attribute is not set. <code>bands="top"</code> keeps only the upper band.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-hex-field mode="breach" intensity="40" bands="top" nameplate="警告">
+            <span slot="heading">ZONE <b>B-02</b></span>
+            <span slot="subtitle">CONTAINMENT AT <b>40%</b></span>
+          </eva-hex-field>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="A.T. field monitor">
+      <p class="eva-example-desc"><code>&lt;eva-at-field-monitor&gt;</code> is the same element under its earlier attribute names: <code>unit-label</code>, <code>headline</code>, <code>subline</code>, <code>header-jp</code> and <code>show-overlay</code>.</p>
+      <template>
+        <div style="width: 100%; max-width: 320px">
+          <eva-at-field-monitor mode="breach" intensity="80" header-jp="絶対領域" unit-label="UNIT-01"
+            headline="A.T. FIELD DEPLOYED" subline="PHASE SPACE NEUTRALIZED"></eva-at-field-monitor>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>mode</td><td>"operation" | "breach" | "spread"</td><td>"operation"</td><td>A calm cluster, a fixed breached body, or a front that grows from a seed until it covers a dense mesh.</td></tr>
+          <tr><td>intensity</td><td>number</td><td>74</td><td>Field strength, 0 to 100, in operation and breach. Also read out in the default accessible name.</td></tr>
+          <tr><td>label</td><td>boolean</td><td>true</td><td>Show the labels in any mode: the plate, tags and alarm. <code>label="false"</code> removes all of them.</td></tr>
+          <tr><td>eyebrow</td><td>string</td><td>""</td><td>Small line above the heading. Omit to drop it.</td></tr>
+          <tr><td>heading</td><td>string</td><td>"FIELD ACTIVE"</td><td>The plate's main line. <code>heading=""</code> drops it.</td></tr>
+          <tr><td>subtitle</td><td>string</td><td>""</td><td>Line under the rule. The rule only shows when there is a heading and a subtitle.</td></tr>
+          <tr><td>nameplate</td><td>string</td><td>""</td><td>Plate in the middle of the top band. Omit for a plain band.</td></tr>
+          <tr><td>bands</td><td>boolean | "top" | "bottom"</td><td>true</td><td>Caution bands above and below the field.</td></tr>
+          <tr><td>frame</td><td>boolean</td><td>true</td><td>The outer frame line.</td></tr>
+          <tr><td>interactive</td><td>boolean</td><td>true</td><td>Pointer glow and click ripples.</td></tr>
+          <tr><td>tags</td><td>Tag[]</td><td>[]</td><td>JSON. Callout tags at the top left, in any mode.</td></tr>
+          <tr><td>alarm</td><td>Alarm | null</td><td>null</td><td>JSON. Alarm plate at the top right, in any mode.</td></tr>
+          <tr><td>spread-duration<small>spreadDuration</small></td><td>number</td><td>8</td><td>Spread mode: seconds for the front to cover the whole field. Changing it mid-run keeps the front where it is.</td></tr>
+          <tr><td>spread-curve<small>spreadCurve</small></td><td>"linear" | "exponential" | "logistic" | "ease-out" | (t) =&gt; number</td><td>"linear"</td><td>Spread mode: how the front advances. The property also takes a function mapping time (0 to 1) to reach (0 to 1). An unknown name is linear.</td></tr>
+          <tr><td>spread-loop<small>spreadLoop</small></td><td>boolean</td><td>false</td><td>Spread mode: once covered, hold for 1.6 s and start again from the seed. Off, the field stays covered.</td></tr>
+          <tr><td>spread-progress<small>spreadProgress</small></td><td>number | null</td><td>null</td><td>Spread mode: drive the front yourself, 0 (seed) to 1 (covered), for example from a real incident count. Overrides the clock.</td></tr>
+          <tr><td>aria-label<small>ariaLabel</small></td><td>string</td><td>"Hex field, {mode}, {intensity}%"</td><td>Accessible name of the canvas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        // tags
+        [{ code: string, label: string }]
+
+        // alarm
+        { line?: string, word: string }
+      </script>
+    </eva-site-code>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Slots</h3>
+      <p>Direct children with <code>slot="eyebrow"</code>, <code>"heading"</code>, <code>"subtitle"</code> or <code>"nameplate"</code> are moved into that line when its attribute is not set. They are captured once, when the element mounts.</p>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Switches that default to on</h3>
+      <p><code>label</code>, <code>bands</code>, <code>frame</code> and <code>interactive</code> are on unless the attribute is <code>"false"</code>. Setting the property to <code>false</code> does the same.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>restart()</td><td>void</td><td>Spread mode: starts the front again from the seed.</td></tr>
+          <tr><td>refreshSkin()</td><td>void</td><td>Re-reads the <code>--hf-*</code> custom properties and redraws. Call it after changing one from script; a theme change calls it for you.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. The field only displays; pointer glow and click ripples are decoration and report nothing.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Canvas skin</h2>
+    <p>The canvas draws the same thing in every theme; a skin supplies the colours and stroke weights. There are three skins (<code>original</code>, shared by Red, Episode B&amp;W and Sound Only, then <code>modern</code> and <code>mono</code>). Any value can be overridden with a custom property set on the element or an ancestor. They are read when the element mounts and when the theme changes; after changing one from script, call <code>refreshSkin()</code>.</p>
+    <eva-site-code label="css">
+      <script type="text/plain">
+        eva-hex-field.cold {
+          --hf-wire-1: #2a6f8f;
+          --hf-wire-4: #2ac4b0;
+          --hf-operation-1: rgba(120, 220, 255, 0.94);
+          --hf-bloom-operation: 120, 220, 255;
+        }
+      </script>
+    </eva-site-code>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>--hf-spread-bg</td><td>color</td><td>Spread mode: the flat ground.</td></tr>
+          <tr><td>--hf-spread-wire</td><td>color</td><td>Spread mode: the neutral mesh.</td></tr>
+          <tr><td>--hf-bg-1 … -3</td><td>color</td><td>Background gradient, top to bottom.</td></tr>
+          <tr><td>--hf-wire-1 … -4</td><td>color</td><td>Wireframe gradient, top to bottom.</td></tr>
+          <tr><td>--hf-wire-width</td><td>number</td><td>Wireframe stroke width.</td></tr>
+          <tr><td>--hf-wire-alpha</td><td>number</td><td>Wireframe opacity.</td></tr>
+          <tr><td>--hf-operation-1 … -3</td><td>color</td><td>Operation cell fills: hot, mid, low.</td></tr>
+          <tr><td>--hf-breach-1 … -3</td><td>color</td><td>Breach and spread cell fills: hot, mid, low.</td></tr>
+          <tr><td>--hf-bloom-operation</td><td>"r, g, b"</td><td>Additive bloom colour in operation, as three numbers.</td></tr>
+          <tr><td>--hf-bloom-operation-alpha</td><td>number</td><td>Its peak alpha.</td></tr>
+          <tr><td>--hf-bloom-breach</td><td>"r, g, b"</td><td>Additive bloom colour in breach and spread.</td></tr>
+          <tr><td>--hf-bloom-breach-alpha</td><td>number</td><td>Its peak alpha.</td></tr>
+          <tr><td>--hf-ruler-width</td><td>number</td><td>Side ruler stroke width.</td></tr>
+          <tr><td>--hf-ruler-alpha</td><td>number</td><td>Side ruler opacity.</td></tr>
+          <tr><td>--hf-grille-x</td><td>number</td><td>Alpha of the vertical grille lines. 0 in Modern and Mono.</td></tr>
+          <tr><td>--hf-grille-y</td><td>number</td><td>Alpha of the scanlines. 0 in Modern and Mono.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The canvas has <code>role="img"</code> and a name that states the mode and intensity, or your <code>aria-label</code>.</li>
+      <li>The plate is an <code>aria-live="polite"</code> region, so a changed heading or subtitle is announced. The bottom band, the rule and the spread overlay are hidden from assistive technology; the top band is exposed only when it carries a nameplate.</li>
+      <li>Under reduced motion the field is drawn once and again on change, never animated, and a spread field is shown covered unless <code>spread-progress</code> is set.</li>
+      <li>Nothing in the element takes focus. Pointer glow and ripples carry no information.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/hex-field.js</code> registers <code>&lt;eva-hex-field&gt;</code> and <code>&lt;eva-at-field-monitor&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaHexField</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>EvaAtFieldMonitor</td><td>class</td><td>The subclass behind <code>&lt;eva-at-field-monitor&gt;</code>, with the earlier attribute names.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/hex-field.js</code> holds the maths, with no DOM access. The exports most useful outside the element:</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CURVES</td><td>Record&lt;string, (t) =&gt; number&gt;</td><td>The named spread curves: <code>linear</code>, <code>exponential</code>, <code>logistic</code>, <code>ease-out</code>.</td></tr>
+          <tr><td>resolveCurve</td><td>(curve) =&gt; (t) =&gt; number</td><td>A curve function from a name or a function; unknown names are linear.</td></tr>
+          <tr><td>clamp01</td><td>(v) =&gt; number</td><td>Clamp to 0..1; anything that is not a finite number is 0.</td></tr>
+          <tr><td>SPREAD_HOLD_S</td><td>number</td><td>1.6: seconds a covered field holds before a looping spread starts again.</td></tr>
+          <tr><td>RIPPLE_MS</td><td>number</td><td>1100: milliseconds a click ripple lives.</td></tr>
+          <tr><td>SPREAD_SEED</td><td>{ x, y }</td><td>Where the spread starts, as a share of the width and height.</td></tr>
+          <tr><td>fieldStrength</td><td>(intensity) =&gt; number</td><td>Field strength 0.15..1 from an intensity of 0..100.</td></tr>
+          <tr><td>hexLattice</td><td>(w, h, dense?) =&gt; { cols, rows, dx, dy, r }</td><td>The pointy-top lattice for a canvas of that size; <code>dense</code> is the spread mesh.</td></tr>
+          <tr><td>hexVertex</td><td>(cx, cy, r, i) =&gt; [x, y]</td><td>Vertex <code>i</code> (0 to 5) of a hexagon.</td></tr>
+          <tr><td>stepSpread</td><td>(clock, now, options) =&gt; number</td><td>Advances a spread clock <code>{ t, hold, last }</code> and returns the reach, 0 to 1.</td></tr>
+          <tr><td>spreadThresholds, spreadReach, spreadEnergy, spreadBoil, spreadLevel</td><td>functions</td><td>Per-cell spread maths: when a cell is taken and how hot it is drawn.</td></tr>
+          <tr><td>operationEnergy, breachEnergy, pointerEnergy, rippleEnergy, cellLevel</td><td>functions</td><td>Per-cell energy of the other modes, the pointer glow and click ripples, and the fill level it maps to.</td></tr>
+          <tr><td>rulerTicks</td><td>(h) =&gt; { y, len }[]</td><td>Tick marks of the side rulers.</td></tr>
+          <tr><td>bandsOf</td><td>(bands) =&gt; { top, bottom }</td><td>Which caution bands a <code>bands</code> value shows.</td></tr>
+          <tr><td>hash2, vnoise, fbm</td><td>(x, y) =&gt; number</td><td>The seeded lattice hash, value noise and three-octave noise behind the patterns.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/skins.js</code> holds the skin tables.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>FIELD_SKIN</td><td>Record&lt;"original" | "modern" | "mono", FieldSkin&gt;</td><td>The default colours and weights of each skin.</td></tr>
+          <tr><td>resolveFieldSkin</td><td>(skin, read) =&gt; FieldSkin</td><td>A skin with each value replaced by its <code>--hf-*</code> property when <code>read(name)</code> returns one.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

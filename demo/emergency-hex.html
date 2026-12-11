@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergency Hex · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/emergency-hex.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Emergency Hex</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="demo-row" style="align-items: center; gap: 40px">
+        <div class="eva-hex-cluster" role="group" aria-label="Three emergency tiles">
+          <eva-emergency-hex decorative style="left: 0; top: 25.6%"></eva-emergency-hex>
+          <eva-emergency-hex decorative style="left: 38.4%; top: 0"></eva-emergency-hex>
+          <eva-emergency-hex decorative style="left: 38.4%; top: 50.4%"></eva-emergency-hex>
+        </div>
+        <div class="eva-hex-row">
+          <eva-emergency-hex size="96"></eva-emergency-hex>
+          <eva-emergency-hex size="96" word="EVACUATE" tone="amber"></eva-emergency-hex>
+          <eva-emergency-hex size="96" word="STANDBY" tone="grey"></eva-emergency-hex>
+          <eva-emergency-hex size="96" lit></eva-emergency-hex>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Default</h2>
+      <eva-emergency-hex></eva-emergency-hex>
+    </section>
+
+    <section>
+      <h2>Custom word, size and tone</h2>
+      <div class="eva-hex-row">
+        <eva-emergency-hex word="LOCKDOWN" size="140" tone="amber"></eva-emergency-hex>
+        <eva-emergency-hex word="STANDBY" size="140" tone="grey"></eva-emergency-hex>
+      </div>
+    </section>
+
+    <section>
+      <h2>Lit, without grain</h2>
+      <div class="eva-hex-row">
+        <eva-emergency-hex word="KESTREL-04" size="160" lit grain="false"></eva-emergency-hex>
+        <eva-emergency-hex word="IGNITE" size="160" ignite id="strike"></eva-emergency-hex>
+        <button class="eva-btn" type="button" id="restrike">STRIKE AGAIN</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module">
+  // re-inserting the tile replays its strike
+  document.getElementById("restrike").addEventListener("click", () => {
+    const tile = document.getElementById("strike");
+    tile.replaceWith(tile);
+  });
+</script>
+</body>
+</html>

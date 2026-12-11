@@ -1,0 +1,271 @@
+/* eva-ui: derived from EVA-UI (https://www.ff.bio/ui/evangelion), MIT.
+   Imported from evangelion-hex-field.css by tools/import-upstream-css.py. */
+
+/* ============================================================================
+   A.T. FIELD HEXAGONAL MONITOR (Measured from taste/at-field)
+   ============================================================================ */
+.eva-atf {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid #e06a26;
+  background: #040807;
+  box-shadow: var(--eva-glow);
+  overflow: hidden;
+  user-select: none;
+}
+
+.eva-atf-band {
+  position: relative;
+  height: 32px;
+  flex: 0 0 auto;
+  border-top: 2px solid #f08724;
+  border-bottom: 2px solid #f08724;
+  background: repeating-linear-gradient(
+    -62deg,
+    #eaa626 0 13px,
+    #47190d 13px 25px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 10px rgba(240, 135, 36, 0.35);
+}
+
+.eva-atf-band-top {
+  border-top: 0;
+}
+
+.eva-atf-band-bot {
+  height: 28px;
+  border-bottom: 0;
+}
+
+.eva-atf-nameplate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  background: #3d0e0a;
+  border-inline: 2px solid #f08724;
+  box-shadow:
+    inset 4px 0 0 #3d0e0a,
+    inset -4px 0 0 #3d0e0a,
+    inset 6px 0 0 rgba(240, 135, 36, 0.85),
+    inset -6px 0 0 rgba(240, 135, 36, 0.85);
+}
+
+.eva-atf-nameplate span {
+  display: inline-block;
+  font: 800 17px/1 var(--eva-font-mincho), serif;
+  letter-spacing: 0.06em;
+  color: #f49058;
+  text-shadow: 0 0 8px rgba(240, 135, 36, 0.72);
+  transform: scaleX(0.92);
+}
+
+.eva-atf-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  aspect-ratio: 447 / 371;
+  min-height: 280px;
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+.eva-atf-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Double-framed glowing amber operation callout plate */
+.eva-atf-plate-outer {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  width: min(76%, 320px);
+  padding: 4px;
+  border: 2px solid #f08724;
+  border-radius: 10px;
+  background: rgba(14, 6, 3, 0.56);
+  box-shadow:
+    0 0 14px rgba(240, 135, 36, 0.45),
+    inset 0 0 10px rgba(240, 135, 36, 0.18);
+  pointer-events: none;
+}
+
+.eva-atf-plate-inner {
+  border: 2px solid #f08724;
+  border-radius: 6px;
+  padding: 8px 12px 9px;
+  color: #f49058;
+  text-shadow: 0 0 8px rgba(240, 135, 36, 0.65);
+}
+
+.eva-atf-unit {
+  font: 700 clamp(22px, 3vw, 32px)/0.92 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.03em;
+  color: #ff9d4c;
+}
+
+.eva-atf-headline {
+  margin-top: 2px;
+  font: 500 clamp(17px, 2.4vw, 24px)/1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+
+.eva-atf-rule {
+  height: 2px;
+  margin: 5px 0 4px;
+  background: #f08724;
+  box-shadow: 0 0 6px rgba(240, 135, 36, 0.7);
+}
+
+.eva-atf-subline {
+  font: 500 clamp(11px, 1.5vw, 15px)/1.05 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* callouts in any mode: tags top left, the alarm plate top right */
+.eva-atf-spread {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 4.5% 5%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  color: #ff9a4a;
+  text-shadow: 0 0 6px rgba(240, 135, 36, 0.6);
+}
+.eva-atf-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.eva-atf-tag {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 8px 4px;
+  border: 2px solid #f08724;
+  background: rgba(10, 4, 2, 0.62);
+  box-shadow: 0 0 10px rgba(240, 135, 36, 0.35);
+}
+.eva-atf-tag-code {
+  font: 600 clamp(9px, 1.1vw, 12px)/1 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.03em;
+}
+.eva-atf-tag-label {
+  font: 700 clamp(13px, 1.7vw, 19px)/1.05 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.eva-atf-alarm {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 3px 9px 2px;
+  border: 2px solid #f08724;
+  outline: 2px solid #f08724;
+  outline-offset: 3px;
+  background: rgba(10, 4, 2, 0.62);
+  box-shadow: 0 0 12px rgba(240, 135, 36, 0.4);
+}
+.eva-atf-alarm-line {
+  font: 600 clamp(9px, 1.1vw, 12px)/1.1 var(--eva-font-telop), sans-serif;
+  border-bottom: 2px solid #f08724;
+  padding-bottom: 2px;
+}
+.eva-atf-alarm-word {
+  font: 800 clamp(22px, 3.2vw, 36px)/0.95 var(--eva-font-telop), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* EvaHexField: optional chrome. Base look lives in evangelion.css (.eva-atf). */
+.eva-shell .eva-atf[data-frame="none"] {
+  border: 0;
+  box-shadow: none;
+}
+
+/* a top band without a nameplate is a plain stripe, as thin as the bottom one */
+.eva-shell .eva-atf-band-top:empty {
+  height: 28px;
+}
+
+/* ---- A.T. field chrome: same bands, nameplate and callout, drawn thin ------ */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-band {
+  border: 0;
+  border-block: 1px solid var(--fx-line-2);
+  background: repeating-linear-gradient(-62deg, var(--fx-yellow-mid) 0 1px, transparent 1px 10px);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-nameplate {
+  background: var(--fx-card);
+  border-inline: 1px solid var(--fx-line-2);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-nameplate span {
+  font-size: 14px;
+  color: var(--fx-yellow);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-plate-outer {
+  border: 1px solid var(--fx-line-2);
+  background: color-mix(in srgb, var(--fx-card-2) 92%, transparent);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-plate-inner {
+  border: 1px solid transparent;
+  color: var(--fx-yellow-mid);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-unit {
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--fx-yellow);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-headline {
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--fx-white);
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-subline {
+  font-size: 8px;
+  white-space: normal;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-rule {
+  height: 1px;
+  background: var(--fx-line-2);
+  box-shadow: none;
+}
+
+/* A.T. field "spread" tags: themed colours only */
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-spread {
+  color: var(--fx-yellow);
+  text-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) :is(.eva-atf-tag, .eva-atf-alarm) {
+  border-color: var(--fx-yellow-mid);
+  outline-color: var(--fx-yellow-mid);
+  background: color-mix(in srgb, var(--fx-card, #18181b) 78%, transparent);
+  box-shadow: none;
+}
+.eva-shell:is([data-theme="modern"], [data-theme="mono"]) .eva-atf-alarm-line {
+  border-color: var(--fx-yellow-mid);
+}

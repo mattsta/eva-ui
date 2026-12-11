@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Block · eva-ui</title>
+<meta name="description" content="eva-sync-block: a synchronization dashboard built from the sync parts on one SyncModel clock.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">A synchronization dashboard: whether several repeating or streaming signals stay in step with a reference, and when one drifts past the limit. Replicas against a primary, clocks across a fleet, audio against video, workers in a training run. Built from the sync parts on one clock.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%">
+        <div class="eva-wrap-row" style="justify-content: space-between">
+          <div class="eva-wrap-row">
+            <div class="eva-seg" role="radiogroup" aria-label="Sync scenario" id="sb-demo-scenarios">
+              <label class="eva-seg-item" data-tone="mint"><input type="radio" name="sb-demo-scenario" value="locked" checked>LOCKED</label>
+              <label class="eva-seg-item"><input type="radio" name="sb-demo-scenario" value="drifting">DRIFTING</label>
+              <label class="eva-seg-item" data-tone="alert"><input type="radio" name="sb-demo-scenario" value="lost">LOST</label>
+            </div>
+            <div class="eva-seg" role="radiogroup" aria-label="Spread" id="sb-demo-spread">
+              <label class="eva-seg-item"><input type="radio" name="sb-demo-spread" value="1" checked>SPREAD 1×</label>
+              <label class="eva-seg-item"><input type="radio" name="sb-demo-spread" value="2.5">2.5×</label>
+            </div>
+            <div class="eva-seg" role="radiogroup" aria-label="Alarm plates" id="sb-demo-plates">
+              <label class="eva-seg-item"><input type="radio" name="sb-demo-plates" value="on" checked>PLATES ON</label>
+              <label class="eva-seg-item"><input type="radio" name="sb-demo-plates" value="off">OFF</label>
+            </div>
+          </div>
+          <span class="eva-inline-meta">STATE <strong id="sb-demo-state">LOCK</strong> · OUT <strong id="sb-demo-out">0/6</strong></span>
+        </div>
+        <eva-sync-block id="sb-demo"></eva-sync-block>
+      </div>
+
+      <script type="module">
+        import { syncPreset } from "../../js/lib/sync-model.js";
+
+        // six links, starting locked, with a ±30° limit
+        const block = document.getElementById("sb-demo");
+        const { channels } = syncPreset("critical");
+        Object.assign(block, { channels, scenario: "locked", threshold: 30, duration: 6000 });
+
+        document.getElementById("sb-demo-scenarios").addEventListener("change", (event) => {
+          block.scenario = event.target.value;
+        });
+        document.getElementById("sb-demo-spread").addEventListener("change", (event) => {
+          block.spread = Number(event.target.value);
+        });
+        document.getElementById("sb-demo-plates").addEventListener("change", (event) => {
+          const on = event.target.value === "on";
+          block.showStatus = on;
+          block.scopeAlarm = on ? "OUT OF PHASE" : "";
+        });
+
+        const state = document.getElementById("sb-demo-state");
+        const out = document.getElementById("sb-demo-out");
+        block.addEventListener("eva-statechange", (event) => {
+          state.textContent = event.detail.state.toUpperCase();
+          out.textContent = `${event.detail.out.length}/${channels.length}`;
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/sync.css" js="components/sync-block.js">
+      <code>sync-block.js</code> imports the five parts it is built from: <code>stat-tile.js</code>, <code>status-plate.js</code>, <code>phase-plot.js</code>, <code>scope.js</code> and <code>offset-strips.js</code>. They all share <code>components/sync.css</code>.
+    </eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>The block is for several signals that should move in step with a reference. Each channel's offset is drawn three ways: where it lands on the ± scale (<a href="../components/phase-plot.html">Phase Plot</a>), how its wave sits on the reference (<a href="../components/scope.html">Scope</a>), and its history against the limit (<a href="../components/offset-strips.html">Offset Strips</a>), with four <a href="../components/stat-tile.html">Stat Tile</a> readouts and a <a href="../components/status-plate.html">Status Plate</a>, all on one <code>SyncModel</code> clock.</p>
+    <p>Scripted: give it <code>channels</code> and a <code>scenario</code>. Every scenario change eases from where the channels are now.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-sync-block scenario="drifting" duration="6000" threshold="30"
+          channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},
+                     {"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},
+                     {"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-sync-block>
+      </script>
+    </eva-site-code>
+    <p><code>channels</code> and <code>offsets</code> are structured data. Pass them as JSON attributes as above, as properties, or in child <code>&lt;script type="application/json" data-prop="…"&gt;</code> elements. Controlled: set <code>offsets</code> to your own measurements in degrees, and the scenario and noise are ignored.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-sync-block>
+          <script type="application/json" data-prop="channels">
+            [
+              { "id": "a", "label": "LINK 01" },
+              { "id": "b", "label": "LINK 02" },
+              { "id": "c", "label": "LINK 03" }
+            ]
+          <\/script>
+          <script type="application/json" data-prop="offsets">
+            { "a": 2, "b": -4, "c": 36 }
+          <\/script>
+        </eva-sync-block>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { syncPreset } from "eva-ui/js/lib/sync-model.js";
+
+        const block = document.querySelector("eva-sync-block");
+
+        // by alert level: channels, scenario, threshold and duration at once
+        Object.assign(block, syncPreset("critical"));
+
+        block.scenario = "lost";                    // eases over block.duration ms
+        block.offsets = { l1: 2, l2: -4, l3: 36 };  // controlled; null goes back to the scenario
+
+        block.addEventListener("eva-statechange", (event) => {
+          console.log(event.detail.state, event.detail.out);
+        });
+      </script>
+    </eva-site-code>
+    <p>For your own layout, skip the block and hand one <code>SyncModel</code> to the parts you want. The block's model is also available as <code>block.syncModel</code>, to put a further part elsewhere on the page on the same clock.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { SyncModel } from "eva-ui/js/lib/sync-model.js";
+
+        const model = new SyncModel(channels, { scenario: "drifting" });
+        document.querySelector("eva-phase-plot").model = model;
+        document.querySelector("eva-offset-strips").model = model;
+
+        // text readouts: a few times a second, and at once on a state change
+        model.addEventListener("reading", () => {
+          tile.value = model.reading.ratio.toFixed(1);
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Minimal: plate and strips">
+      <p class="eva-example-desc">With the title, the meta line, the readouts, the plot and the scope off, the source line, the plate and the strips remain. An empty string hides a text; <code>show-*="false"</code> drops a section.</p>
+      <template>
+        <eva-sync-block scenario="drifting" threshold="30" heading="" heading-jp="" meta=""
+          show-readouts="false" show-plot="false" show-scope="false"
+          channels='[{"id":"a","label":"LINK 01","target":9,"drift":8},{"id":"b","label":"LINK 02","target":-17,"drift":-12,"noise":2},{"id":"c","label":"LINK 03","target":47,"drift":18}]'></eva-sync-block>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Controlled: replication lag as phase">
+      <p class="eva-example-desc"><code>offsets</code> reads replica lag as phase, where 360 degrees is one four-second checkpoint cycle (<code>frequency="0.25"</code>). The worst offset is given in degrees and in ms.</p>
+      <template>
+        <eva-sync-block frequency="0.25" heading="REPLICATION" heading-jp="複製" source="PRIMARY K4-DB · 4 REPLICAS"
+          channels='[{"id":"r1","label":"REPLICA 1"},{"id":"r2","label":"REPLICA 2"},{"id":"r3","label":"REPLICA 3"},{"id":"r4","label":"REPLICA 4"}]'
+          offsets='{"r1":3,"r2":-6,"r3":41,"r4":12}'></eva-sync-block>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Lost: every channel slipping">
+      <p class="eva-example-desc">The <code>lost</code> scenario with a three-second transition (<code>duration="3000"</code>): every channel slips off the reference.</p>
+      <template>
+        <eva-sync-block id="sb-lost"></eva-sync-block>
+
+        <script type="module">
+          import { syncPreset } from "../../js/lib/sync-model.js";
+
+          const { channels } = syncPreset("critical");
+          Object.assign(document.getElementById("sb-lost"), { channels, scenario: "lost", duration: 3000 });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>channels</td><td>SyncChannel[] (JSON)</td><td>[]</td><td>One row per channel; shape below.</td></tr>
+          <tr><td>scenario</td><td>"locked" | "drifting" | "lost"</td><td>"locked"</td><td>Where the channels are heading. Locked: back to phase. Drifting: out to each <code>target</code>. Lost: the target, then slipping at <code>drift</code> °/s with four times the noise and a tangled scope. A change eases from the current state.</td></tr>
+          <tr><td>duration</td><td>number</td><td>6000</td><td>How long a scenario change takes, ms. 0 under <code>prefers-reduced-motion</code>.</td></tr>
+          <tr><td>offsets</td><td>Record&lt;id, number&gt; (JSON)</td><td>null</td><td>Controlled mode: the exact offset of each channel, degrees (wrapped to ±180). Overrides scenario and noise; the history still scrolls.</td></tr>
+          <tr><td>threshold</td><td>number</td><td>30</td><td>The limit, degrees. Past it a channel is out; past half of it, drifting. States change in steps with a small hysteresis, so noise cannot make them chatter.</td></tr>
+          <tr><td>range</td><td>number</td><td>90</td><td>The ± scale of the plot axis and the strips, degrees. Offsets beyond it pin to the edge.</td></tr>
+          <tr><td>frequency</td><td>number</td><td>1</td><td>Reference frequency, Hz, for converting degrees to ms.</td></tr>
+          <tr><td>history</td><td>number</td><td>12</td><td>Seconds of offset history in each strip, sampled every 50 ms.</td></tr>
+          <tr><td>paused</td><td>boolean</td><td>false</td><td>Hold the current frame.</td></tr>
+          <tr><td>spread</td><td>number</td><td>1</td><td>Scales how far the channels fan apart when drifting or lost (their targets and slip). Around 2.5 the scope traces separate into distinct waves instead of a braid. Read live.</td></tr>
+          <tr><td>heading</td><td>string</td><td>"SYNCHRONIZATION"</td><td>Title in the header. <code>""</code> hides it.</td></tr>
+          <tr><td>heading-jp<small>headingJp</small></td><td>string</td><td>"同期"</td><td>Japanese part of the title. <code>""</code> hides it.</td></tr>
+          <tr><td>source</td><td>string</td><td>"KESTREL-04 · PHASE MONITOR"</td><td>Source line beside the title. <code>""</code> hides it.</td></tr>
+          <tr><td>meta</td><td>string</td><td>"{n} CH · REF {f} Hz · LIMIT ±{threshold}°"</td><td>Line after the source, written from the channels, frequency and threshold unless set. <code>""</code> hides it.</td></tr>
+          <tr><td>show-header<small>showHeader</small></td><td>boolean</td><td>true</td><td>The whole header. <code>"false"</code> turns it off.</td></tr>
+          <tr><td>show-status<small>showStatus</small></td><td>boolean</td><td>true</td><td>The IN PHASE / PHASE DRIFT / OUT OF PHASE plate in the header. Off, the title and source stay.</td></tr>
+          <tr><td>show-readouts<small>showReadouts</small></td><td>boolean</td><td>true</td><td>The four stat tiles.</td></tr>
+          <tr><td>show-plot<small>showPlot</small></td><td>boolean</td><td>true</td><td>The phase plot. With only one of plot and scope, it takes the full width.</td></tr>
+          <tr><td>show-scope<small>showScope</small></td><td>boolean</td><td>true</td><td>The scope.</td></tr>
+          <tr><td>show-strips<small>showStrips</small></td><td>boolean</td><td>true</td><td>The offset strips.</td></tr>
+          <tr><td>scope-alarm<small>scopeAlarm</small></td><td>string</td><td>"OUT OF PHASE"</td><td>The scope's alarm plate, drawn over its top left while a channel is past the limit. <code>""</code> hides it.</td></tr>
+          <tr><td>scope-alarm-jp<small>scopeAlarmJp</small></td><td>string</td><td>"位相逸脱"</td><td>Second line of the alarm plate. <code>""</code> hides it.</td></tr>
+          <tr><td><small>onStateChange</small></td><td>(reading: SyncReading) =&gt; void</td><td>—</td><td>Property only. Called when any channel's stepped state or the aggregate changes. The <code>eva-statechange</code> event carries the same reading.</td></tr>
+          <tr><td><small>syncModel</small></td><td>SyncModel | null</td><td>—</td><td>Read-only property. The block's model; hand it to further parts to put them on the same clock.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // channels: SyncChannel[]
+          {
+            id: string,
+            label: string,        // at the left of its row, e.g. "LINK 03"
+            frequency?: number,   // Hz; defaults to the reference. Shapes the scope trace and the ms readout
+            amplitude?: number,   // 0..1 of the scope's half height; default 1
+            phase?: number,       // fixed offset in every scenario, degrees; default 0
+            noise?: number,       // jitter on the offset, degrees; default 1.2
+            target?: number,      // offset it eases to when "drifting" or "lost", degrees; default 0
+            drift?: number,       // slip rate once "lost", degrees per second; default 0
+          }
+
+          // offsets: exact offsets by channel id, degrees
+          { a: 2, b: -4, c: 36 }
+
+          // SyncReading: model.reading, and the detail of every event
+          {
+            ratio: number,        // 0..100: the mean of max(0, cos offset) over the channels
+            worst: { id, label, offset, ms },   // the channel furthest from the reference
+            drift: number,        // the fastest channel's offset change over the last second, °/s
+            fastest: { id, label },             // the channel that rate belongs to
+            out: string[],        // ids past the limit
+            state: "lock" | "drift" | "out",    // the worst channel state
+            states: Record<id, "lock" | "drift" | "out">,
+            offsets: Record<id, number>,        // current offsets, degrees in -180..180
+          }
+        </script>
+      </eva-site-code>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Readouts</h3>
+      <ul>
+        <li><strong>SYNC RATIO</strong> is the mean of max(0, cos offset): 100% in phase, 87% at a 30° offset, 0% at 90° or worse.</li>
+        <li><strong>WORST OFFSET</strong> is the channel furthest from the reference, in degrees and in ms at that channel's frequency. Its tone follows the aggregate state.</li>
+        <li><strong>DRIFT RATE</strong> is the fastest offset change over the last second, with the channel it belongs to.</li>
+        <li><strong>OUT OF PHASE</strong> counts the channels past the limit.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-statechange</td><td>SyncReading</td><td>Any channel's stepped state, or the aggregate, changed. Bubbles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The host carries <code>data-state</code> (<code>lock</code>, <code>drift</code> or <code>out</code>) and <code>data-scenario</code> (the scenario, or <code>controlled</code>) for styling.</p>
+  </section>
+
+  <section class="eva-doc-section" id="syncmodel">
+    <h2 class="eva-doc-h2">SyncModel</h2>
+    <p>The clock behind every part, exported from <code>js/lib/sync-model.js</code>. It eases every channel's offset between scenarios (or follows controlled offsets), steps each channel's state with a little hysteresis, and keeps a short offset history. It is an <code>EventTarget</code>, not an element.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { SyncModel } from "eva-ui/js/lib/sync-model.js";
+
+        const model = new SyncModel(channels, { scenario: "drifting", threshold: 30 });
+
+        const off = model.subscribe((frame) => draw(frame));          // every frame
+        model.addEventListener("reading", () => show(model.reading)); // a few times a second
+
+        model.start(el);          // run while el is on screen
+        model.scenario = "lost";  // eases from where the channels are now
+        model.stop();
+      </script>
+    </eva-site-code>
+    <p>A part that is handed a model observes it with its own drawing, which starts the clock if nobody did; the clock stops again when the last part leaves. Call <code>start()</code> yourself only for a model with no part attached. Frames run while at least one observed element is on screen and the tab is visible. Under <code>prefers-reduced-motion</code> the model draws still frames and scenario changes jump to their end.</p>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Options</h3>
+      <p><code>new SyncModel(channels, options)</code>. Every option except <code>clock</code> is also a property of the model, and <code>model.set({ … })</code> changes several at once.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>scenario</td><td>"locked" | "drifting" | "lost"</td><td>"locked"</td><td>Where the channels are heading. Every change starts a new transition from where they are now.</td></tr>
+            <tr><td>duration</td><td>number</td><td>6000</td><td>How long a scenario change takes, ms.</td></tr>
+            <tr><td>offsets</td><td>Record&lt;id, number&gt; | null</td><td>null</td><td>Controlled mode: exact offsets by channel id, degrees. Overrides scenario and noise.</td></tr>
+            <tr><td>threshold</td><td>number</td><td>30</td><td>The limit, degrees: past it a channel is out; past half of it, drifting.</td></tr>
+            <tr><td>range</td><td>number</td><td>90</td><td>The offset scale runs from −range to +range degrees.</td></tr>
+            <tr><td>frequency</td><td>number</td><td>1</td><td>Reference frequency, Hz, used for the ms readout and the scope.</td></tr>
+            <tr><td>history</td><td>number</td><td>12</td><td>Seconds of offset history kept.</td></tr>
+            <tr><td>paused</td><td>boolean</td><td>false</td><td>Freeze on the current frame.</td></tr>
+            <tr><td>spread</td><td>number</td><td>1</td><td>Scales how far the channels fan apart (targets and slip). Read live.</td></tr>
+            <tr><td>onStateChange</td><td>(reading) =&gt; void</td><td>null</td><td>Called when a stepped state changes: any channel's, or the aggregate.</td></tr>
+            <tr><td>enabled</td><td>boolean</td><td>true</td><td><code>false</code>: no clock runs.</td></tr>
+            <tr><td>clock</td><td>() =&gt; number</td><td>performance.now() / 1000</td><td>The time source, seconds. Constructor only.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Changing the channels, <code>threshold</code>, <code>range</code>, <code>frequency</code> or <code>history</code> rebuilds the simulation and fires <code>config</code>.</p>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Properties</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>channels</td><td>Required&lt;SyncChannel&gt;[]</td><td>The channels with every default filled in. Replace them with <code>set({ channels })</code>.</td></tr>
+            <tr><td>reading</td><td>SyncReading</td><td>The live readings, refreshed about eight times a second and at once when any stepped state changes.</td></tr>
+            <tr><td>frame</td><td>SyncFrame | null</td><td>The latest frame, or <code>null</code> before the first.</td></tr>
+            <tr><td>controlled</td><td>boolean</td><td>True while <code>offsets</code> is set.</td></tr>
+            <tr><td>active</td><td>boolean</td><td>True while a simulation exists (started and enabled).</td></tr>
+            <tr><td>running</td><td>boolean</td><td>True while the clock is producing frames on its own.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Methods</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>set(options)</td><td>void</td><td>Change several options at once; <code>channels</code> may be passed too. An absent key is left alone; <code>offsets: null</code> leaves controlled mode.</td></tr>
+            <tr><td>subscribe(fn)</td><td>() =&gt; void</td><td>Call <code>fn(frame)</code> every frame, and at once with the latest frame if there is one. Returns the unsubscribe function.</td></tr>
+            <tr><td>observe(el)</td><td>() =&gt; void</td><td>Run the clock only while <code>el</code> (or another observed element) is on screen. A model nobody started is started by its first observer and stopped when the last one leaves. Returns the unobserve function.</td></tr>
+            <tr><td>start(el?)</td><td>this</td><td>Start the clock and draw the first frame. With an element it runs only while an observed element is on screen; with none, whenever the tab is visible.</td></tr>
+            <tr><td>stop()</td><td>this</td><td>Stop the clock, forget the observed elements and drop the simulation.</td></tr>
+            <tr><td>step(t?, force?)</td><td>SyncFrame | null</td><td>Draw one frame by hand at time <code>t</code> (seconds; defaults to the clock). <code>force</code> refreshes the reading even if it is not due. For tests and scripted playback.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Model events</h3>
+      <p>Plain events on the model, listened to with <code>addEventListener</code>. Each has <code>event.detail</code> set to the reading.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>reading</td><td>SyncReading</td><td><code>model.reading</code> was refreshed.</td></tr>
+            <tr><td>statechange</td><td>SyncReading</td><td>A stepped state changed: any channel's, or the aggregate.</td></tr>
+            <tr><td>config</td><td>SyncReading</td><td>The channels, threshold, range, frequency or history changed. Parts rebuild their drawing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // SyncFrame: what subscribe() hands over, by channel index
+          {
+            t: number,                 // seconds
+            offsets: number[],         // degrees in -180..180
+            states: ("lock" | "drift" | "out")[],
+            loss: number,              // 0..1: how far into "lost" the channels are
+            controlled: boolean,       // true when the offsets are controlled (no noise)
+            history: Float32Array[],   // per channel, oldest to newest, one sample every 50 ms
+          }
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The header plate is an <code>&lt;eva-status-plate&gt;</code>: <code>role="status"</code>, so a change of the aggregate state is announced politely. With <code>show-status="false"</code> nothing announces it; listen for <code>eva-statechange</code> and say it your own way.</li>
+      <li>The readouts are text. The three drawings are each one <code>&lt;svg role="img"&gt;</code> with a generated name giving the channel count and the limit.</li>
+      <li>The state is never colour alone: the plate and the strip tags change their wording. Mono maps the colours to greys.</li>
+      <li>The plots keep a minimum width of 640 px and scroll sideways inside the block on narrower screens.</li>
+      <li>Under <code>prefers-reduced-motion</code> the block draws still frames and a scenario change jumps to its end.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/sync-block.js</code> registers <code>&lt;eva-sync-block&gt;</code> and, through its imports, the five parts.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaSyncBlock</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>SYNC_BLOCK_PLATE</td><td>Record&lt;SyncState, { tone, label, jp }&gt;</td><td>The header plate per aggregate state: IN PHASE, PHASE DRIFT, OUT OF PHASE.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">js/lib/sync-model.js</h3>
+      <p>The model, what a part needs to draw from one, and the simulation as pure functions with no DOM access.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>SyncModel</td><td>class</td><td>The observable model, above.</td></tr>
+            <tr><td>syncPreset</td><td>(alert) =&gt; { channels, scenario, threshold, duration }</td><td>Six links and a scenario for <code>"standby"</code> (locked), <code>"contact"</code> (drifting, all inside the limit), <code>"critical"</code> (drifting, two links past it) or <code>"berserk"</code> (lost, every link slipping, over 3 s). Assign it onto the block or a part.</td></tr>
+            <tr><td>signed</td><td>(v, digits = 1) =&gt; string</td><td><code>"+1.2"</code>, <code>"−3.4"</code>, <code>"0.0"</code>, with a true minus sign.</td></tr>
+            <tr><td>tickLabel</td><td>(v) =&gt; string</td><td><code>"±0"</code>, <code>"+30"</code>, <code>"−30"</code>.</td></tr>
+            <tr><td>SyncSource</td><td>class</td><td>A part's link to its model: <code>resolve()</code> picks the model handed to the host or builds one from its props, <code>watch(el, draw)</code> observes and subscribes, <code>dispose()</code> lets go. For writing a new part.</td></tr>
+            <tr><td>SYNC_SOURCE_PROPS</td><td>object</td><td>The props every part shares (<code>model</code>, <code>channels</code> and the model options), to spread into an element's <code>static props</code>.</td></tr>
+            <tr><td>FLAG_ON, isOn</td><td>prop, (v) =&gt; boolean</td><td>A Boolean prop that defaults to on, and how to read one.</td></tr>
+            <tr><td>syncOptionsOf</td><td>(host) =&gt; SyncModelOptions</td><td>The model options held by a part's props.</td></tr>
+            <tr><td>SYNC_STEP</td><td>number</td><td>History sample period: 0.05 s.</td></tr>
+            <tr><td>TEXT_EVERY</td><td>number</td><td>How often the reading is refreshed: 0.12 s.</td></tr>
+            <tr><td>LEVEL</td><td>Record&lt;SyncScenario, { s, l }&gt;</td><td>Per scenario, how far the targets (<code>s</code>) and the slip (<code>l</code>) are applied.</td></tr>
+            <tr><td>resolveChannels</td><td>(list, frequency = 1) =&gt; Required&lt;SyncChannel&gt;[]</td><td>Fill in every channel default.</td></tr>
+            <tr><td>initialReading</td><td>(channels, offsets?) =&gt; SyncReading</td><td>The reading before any frame: every channel locked at 0, or at its controlled offset.</td></tr>
+            <tr><td>createSim</td><td>(channels, t0, { scenario, history, offsets, spread }?) =&gt; SyncSim</td><td>A simulation resting in a scenario at time <code>t0</code>, with its history filled in.</td></tr>
+            <tr><td>retargetSim</td><td>(sim, scenario, t, seconds) =&gt; void</td><td>Start a transition to a scenario from where the channels are at time <code>t</code>.</td></tr>
+            <tr><td>advanceSim</td><td>(sim, t, offsets?, spread = 1) =&gt; number</td><td>Append the history samples due by time <code>t</code>; returns how many.</td></tr>
+            <tr><td>drawSim</td><td>(sim, t, { threshold, offsets, spread }?) =&gt; { frame, changed }</td><td>Compute the frame at time <code>t</code> and step every channel's state.</td></tr>
+            <tr><td>readSim</td><td>(sim, offsets) =&gt; SyncReading</td><td>The readings for a frame.</td></tr>
+            <tr><td>offsetAt</td><td>(sim, k, t, controlled?, spread = 1) =&gt; number</td><td>Offset of channel <code>k</code> at time <code>t</code>, degrees in −180..180.</td></tr>
+            <tr><td>nextState</td><td>(prev, abs, limit) =&gt; SyncState</td><td>A channel's next stepped state, with hysteresis on the way back down.</td></tr>
+            <tr><td>levels, slipAt</td><td>function</td><td>Target level, slip level and eased progress of a transition at time <code>t</code>; the accumulated slip of one channel.</td></tr>
+            <tr><td>clamp, wrapDeg, ease, easeInt, vnoise</td><td>function</td><td>Maths: clamp to a range, wrap degrees into −180..180, smoothstep and its integral, smooth value noise in −1..1.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

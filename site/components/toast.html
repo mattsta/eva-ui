@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast · eva-ui</title>
+<meta name="description" content="Toast: dismissible notification banners as static markup, or raised from script with showToast().">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Dismissible notification banners ("telops"): a kanji tag, a message and a close button, in three tones. Write one as static markup, or raise it from script with <code>showToast()</code>.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-stack-md" style="width: 100%; max-width: 500px">
+        <div class="eva-wrap-row" id="tst-demo-buttons">
+          <button type="button" class="eva-btn" data-variant="nominal" data-telop="mint">NOMINAL TELOP</button>
+          <button type="button" class="eva-btn" data-variant="primary" data-telop="amber">WARNING TELOP</button>
+          <button type="button" class="eva-btn" data-variant="emergency" data-telop="emergency">EMERGENCY TELOP</button>
+        </div>
+        <!-- an in-flow stack: one toast written as markup, and the container the buttons add to -->
+        <div id="tst-demo-stack" class="eva-toast-stack" aria-live="polite" style="min-height: 172px">
+          <div class="eva-toast" data-variant="amber">
+            <span class="eva-toast-jp">使徒識別</span>
+            <span class="eva-toast-msg">BLOOD TYPE CONFIRMED: PATTERN BLUE</span>
+            <button type="button" class="eva-toast-x" aria-label="Dismiss notification">×</button>
+          </div>
+        </div>
+      </div>
+
+      <script type="module">
+        import { showToast } from "../../js/eva.js";
+
+        const TELOPS = {
+          mint: { jp: "冷却完了", message: "COOLANT FLOOD COMPLETE (96%)", variant: "mint" },
+          amber: { jp: "使徒接近", message: "TARGET CLOSING · RANGE 280M", variant: "amber" },
+          emergency: { jp: "非常事態", message: "SYNC EXCEEDS 400% · BERSERK", variant: "emergency" },
+        };
+        const stack = document.getElementById("tst-demo-stack");
+
+        document.getElementById("tst-demo-buttons").addEventListener("click", (event) => {
+          const button = event.target.closest("[data-telop]");
+          // the stack keeps its telops until they are dismissed; the newest pushes out the fourth
+          if (button) showToast({ ...TELOPS[button.dataset.telop], container: stack, duration: 0, role: "status" });
+        });
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/overlays.css" js="components/toast.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>A toast is plain markup: <code>.eva-toast</code> with a <code>data-variant</code>, holding the tag, the message and, if it can be dismissed, the close button. Static toasts need no script. With the module loaded, a click on any <code>.eva-toast-x</code> removes its toast.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-toast" data-variant="emergency" role="alert">
+          <span class="eva-toast-jp">非常事態</span>
+          <span class="eva-toast-msg">SYNC EXCEEDS 400%</span>
+          <button type="button" class="eva-toast-x" aria-label="Dismiss notification">×</button>
+        </div>
+      </script>
+    </eva-site-code>
+    <p><code>showToast()</code> builds the same markup and adds it to a stack. By default that is a floating region in the top right corner, created on first use inside the page's <code>.eva-shell</code> so the theme applies. A toast leaves after five seconds; the timer pauses while the pointer or focus is on it.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        import { showToast } from "eva-ui/js/eva.js";   // or js/components/toast.js
+
+        const toast = showToast({ jp: "冷却完了", message: "COOLANT FLOOD COMPLETE", variant: "mint" });
+
+        toast.element;     // the .eva-toast element
+        toast.dismiss();   // remove it early
+
+        showToast("LINK RESTORED");   // a string is the message
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Floating region">
+      <p class="eva-example-desc">Without a <code>container</code>, toasts go to the floating region: newest on top, three at most, each gone after five seconds. The region is a manual popover, so it also sits above open dialogs.</p>
+      <template>
+        <div class="eva-wrap-row" id="tst-float">
+          <button type="button" class="eva-btn" data-float="mint">showToast() · NOMINAL</button>
+          <button type="button" class="eva-btn" data-float="emergency">showToast() · EMERGENCY</button>
+        </div>
+
+        <script type="module">
+          import { showToast } from "../../js/eva.js";
+
+          const TELOPS = {
+            mint: { jp: "冷却完了", message: "COOLANT FLOOD COMPLETE (96%)", variant: "mint" },
+            emergency: { jp: "非常事態", message: "SYNC EXCEEDS 400% · BERSERK", variant: "emergency" },
+          };
+          document.getElementById("tst-float").addEventListener("click", (event) => {
+            const button = event.target.closest("[data-float]");
+            if (button) showToast(TELOPS[button.dataset.float]);
+          });
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Static variants">
+      <p class="eva-example-desc">The three tones as markup, with no close button. <code>role="status"</code> is announced politely; use <code>role="alert"</code> for the emergency tone so it interrupts.</p>
+      <template>
+        <div class="eva-toast-stack" style="width: 100%; max-width: 500px">
+          <div class="eva-toast" data-variant="mint" role="status"><span class="eva-toast-jp">冷却完了</span><span class="eva-toast-msg">COOLANT FLOOD COMPLETE (96%)</span></div>
+          <div class="eva-toast" data-variant="amber" role="status"><span class="eva-toast-jp">使徒接近</span><span class="eva-toast-msg">TARGET CLOSING · RANGE 280M</span></div>
+          <div class="eva-toast" data-variant="emergency" role="alert"><span class="eva-toast-jp">非常事態</span><span class="eva-toast-msg">SYNC EXCEEDS 400% · BERSERK</span></div>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Position, lifetime and dismissal">
+      <p class="eva-example-desc"><code>position</code> moves the floating region, for every toast in it. <code>duration: 0</code> keeps a toast until it is dismissed, and <code>eva-dismiss</code> says why each one left.</p>
+      <template>
+        <div class="eva-stack-md eva-center">
+          <div class="eva-wrap-row" id="tst-opts">
+            <button type="button" class="eva-btn" data-position="bottom-center">BOTTOM CENTER · 2 S</button>
+            <button type="button" class="eva-btn" data-position="top-right" data-keep>TOP RIGHT · KEPT</button>
+            <button type="button" class="eva-btn" data-variant="emergency" id="tst-opts-clear">DISMISS LAST</button>
+          </div>
+          <div class="eva-inline-meta">LAST EVA-DISMISS: <strong id="tst-opts-out">NONE</strong></div>
+        </div>
+
+        <script type="module">
+          import { showToast } from "../../js/eva.js";
+
+          const out = document.getElementById("tst-opts-out");
+          let last = null;
+
+          document.getElementById("tst-opts").addEventListener("click", (event) => {
+            const button = event.target.closest("[data-position]");
+            if (!button) return;
+            const keep = button.hasAttribute("data-keep");
+            last = showToast({
+              message: keep ? "HELD UNTIL DISMISSED" : "GONE IN TWO SECONDS",
+              position: button.dataset.position,
+              duration: keep ? 0 : 2000,
+            });
+          });
+          document.getElementById("tst-opts-clear").addEventListener("click", () => last?.dismiss());
+
+          // the event bubbles, so one listener hears every toast
+          document.addEventListener("eva-dismiss", (event) => {
+            out.textContent = event.detail.reason.toUpperCase();
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>The attributes of the <code>.eva-toast</code> element.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>class</td><td>"eva-toast"</td><td>—</td><td>Required.</td></tr>
+          <tr><td>data-variant</td><td>"amber" | "mint" | "emergency"</td><td>"amber"</td><td>Border and kanji highlight tone.</td></tr>
+          <tr><td>role</td><td>"status" | "alert"</td><td>—</td><td>ARIA live announcement role. Write it yourself on static markup; <code>showToast()</code> sets it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Parts</h3>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Class</th><th>On</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>eva-toast-jp</td><td>span</td><td>The kanji tag before the message. Optional.</td></tr>
+            <tr><td>eva-toast-msg</td><td>span</td><td>The message.</td></tr>
+            <tr><td>eva-toast-x</td><td>button</td><td>The close button. With the module loaded, a click removes the toast. Give it an <code>aria-label</code>.</td></tr>
+            <tr><td>eva-toast-stack</td><td>div</td><td>A column of toasts with an 8 px gap. Pass one to <code>showToast()</code> as <code>container</code> to keep toasts in the page flow.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">showToast(options)</h3>
+      <p>Returns <code>{ element, dismiss }</code>. A string argument is shorthand for <code>{ message }</code>.</p>
+      <div class="eva-table-wrap">
+        <table class="eva-table eva-props-table">
+          <thead>
+            <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>message</td><td>string | Node</td><td>""</td><td>The telop text.</td></tr>
+            <tr><td>jp</td><td>string</td><td>—</td><td>The kanji tag before the message. Without it the message takes the first column.</td></tr>
+            <tr><td>variant</td><td>"amber" | "mint" | "emergency"</td><td>"amber"</td><td>Tone.</td></tr>
+            <tr><td>duration</td><td>number</td><td>5000</td><td>Milliseconds before it leaves. 0 keeps it until dismissed. Paused while hovered or focused.</td></tr>
+            <tr><td>role</td><td>"status" | "alert"</td><td>by variant</td><td><code>"alert"</code> for the emergency variant, otherwise <code>"status"</code>.</td></tr>
+            <tr><td>dismissible</td><td>boolean</td><td>true</td><td>Show the × button.</td></tr>
+            <tr><td>max</td><td>number</td><td>3</td><td>Toasts kept in the stack. Adding one more dismisses the oldest.</td></tr>
+            <tr><td>container</td><td>Element</td><td>—</td><td>A <code>.eva-toast-stack</code> to add to instead of the floating region.</td></tr>
+            <tr><td>shell</td><td>Element</td><td>first .eva-shell</td><td>The shell that owns the floating region, when a page has several.</td></tr>
+            <tr><td>position</td><td>"top-right" | "top-left" | "top-center" | "bottom-right" | "bottom-left" | "bottom-center"</td><td>"top-right"</td><td>Where the floating region sits. It is set on the region, so it moves every toast in it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-dismiss</td><td>{ reason: "timeout" | "user" | "overflow" | "api" }</td><td>Dispatched on a toast just before it is removed: its time ran out, the user pressed ×, a newer toast pushed it out of a full stack, or <code>dismiss()</code> / <code>dismissToast()</code> was called. Bubbles. The toast leaves at once, with no exit transition.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>A toast raised from script has <code>role="status"</code> (polite) or, for the emergency variant, <code>role="alert"</code> (assertive), and <code>aria-atomic="true"</code> so the whole telop is read.</li>
+      <li>The floating region is a <code>role="region"</code> named "Notifications" with <code>aria-live="polite"</code>. Put <code>aria-live</code> on your own stack too if toasts are added to it without a role.</li>
+      <li>The close button is a real button named "Dismiss notification". Hovering or focusing a toast pauses its timer, so there is time to read it and reach the button.</li>
+      <li>Do not put anything a user must act on in a toast that times out.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/toast.js</code> installs the click handler for <code>.eva-toast-x</code> and exports three functions. <code>showToast</code> is also exported from <code>js/eva.js</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>showToast</td><td>(options | string) =&gt; { element, dismiss }</td><td>Build a toast and add it to a stack. Options above.</td></tr>
+          <tr><td>dismissToast</td><td>(toast, reason = "api") =&gt; void</td><td>Remove a toast element at once. Works on static markup too.</td></tr>
+          <tr><td>toastRegion</td><td>(shell?, position?) =&gt; HTMLElement</td><td>The floating stack of a shell, created on first use. <code>shell</code> defaults to the first <code>.eva-shell</code> in the page.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

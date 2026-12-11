@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area Chart · eva-ui</title>
+<meta name="description" content="eva-area-chart: an area chart card with curves, stacking, axes, a legend, a tooltip and a range toggle, recoloured by theme.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Area charts in the manner of shadcn/ui's: curves, stacking, axes, legend, tooltip and a range toggle, drawn in plain SVG and recoloured by theme.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-ac-gallery">
+        <eva-area-chart id="ac-demo-power" class="eva-ac-wide" heading="Power draw" heading-jp="電力消費"
+          description="Internal battery against the external umbilical, last 90 days"
+          x-key="day" stacked axes legend height="250"
+          series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'
+          ranges='[{"label":"90 D","points":90},{"label":"30 D","points":30},{"label":"7 D","points":7}]'></eva-area-chart>
+
+        <eva-area-chart heading="Sync ratio" heading-jp="同調率" description="January to June" x-key="month"
+          series='[{"key":"sync","label":"SYNC","tone":"amber"}]'
+          footer="Up 5.2% this month" footer-note="Pilot trials, unit KESTREL-04"></eva-area-chart>
+
+        <eva-area-chart heading="Field output" heading-jp="出力" description="Stacked: sync and field" x-key="month"
+          series='[{"key":"field","label":"FIELD","tone":"red"},{"key":"sync","label":"SYNC","tone":"amber"}]'
+          stacked legend></eva-area-chart>
+
+        <eva-area-chart heading="Relay load" heading-jp="負荷" description="Step: the load changes in steps" x-key="month"
+          series='[{"key":"load","label":"LOAD","tone":"mint"}]'
+          curve="step" axes></eva-area-chart>
+
+        <eva-area-chart heading="Share of draw" heading-jp="比率" description="Expanded: each month to 100%" x-key="month"
+          series='[{"key":"load","label":"LOAD","tone":"blue"},{"key":"field","label":"FIELD","tone":"red"},{"key":"sync","label":"SYNC","tone":"amber"}]'
+          expanded curve="linear" legend></eva-area-chart>
+      </div>
+
+      <script type="module">
+        import { AREA_MONTHS, areaDays } from "../../js/lib/charts.js";
+
+        document.getElementById("ac-demo-power").data = areaDays(90);
+        for (const chart of document.querySelectorAll(".eva-ac-gallery eva-area-chart:not(#ac-demo-power)")) chart.data = AREA_MONTHS;
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/area-chart.css" js="components/area-chart.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element its rows, the field that holds the x label (<code>x-key</code>) and the <code>series</code> to draw: one <code>{ key, label, tone? }</code> per area, where <code>key</code> is a numeric field of the rows. The chart measures its own width and redraws when it changes.</p>
+    <p>Structured data (<code>data</code>, <code>series</code>, <code>ranges</code>) can be passed three ways. Short lists fit in a JSON attribute. Rows usually go in a child <code>&lt;script type="application/json" data-prop="data"&gt;</code>, which is read once when the element connects.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-area-chart heading="Power draw" x-key="day" stacked axes legend
+            series='[{"key":"external","label":"EXTERNAL","tone":"blue"},
+                     {"key":"internal","label":"INTERNAL","tone":"amber"}]'
+            ranges='[{"label":"90 D","points":90},{"label":"7 D","points":7}]'>
+          <script type="application/json" data-prop="data">
+            [{ "day": "D-02", "external": 140, "internal": 180 },
+             { "day": "D-01", "external": 152, "internal": 171 }]
+          <\/script>
+        </eva-area-chart>
+      </script>
+    </eva-site-code>
+    <p>Or set the property from script, which is the way to update a chart with live data. Assign a new array: the element does not watch an array for changes made in place.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const chart = document.querySelector("eva-area-chart");
+        chart.data = await fetch("/api/power").then((r) => r.json());
+        chart.formatY = (value) => `${value} kW`;   // functions are properties only
+
+        chart.addEventListener("eva-hover", (event) => {
+          console.log(event.detail.index, event.detail.datum);
+        });
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Stacked" align="stretch">
+      <p class="eva-example-desc"><code>stacked</code> piles the series on top of each other, bottom to top in series order, here with <code>axes</code> and a <code>legend</code>.</p>
+      <template>
+        <div style="width:100%">
+          <eva-area-chart id="ac-stacked" heading="KESTREL-04 POWER DRAW" x-key="day" stacked axes legend
+            series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'></eva-area-chart>
+        </div>
+
+        <script type="module">
+          import { areaDays } from "../../js/lib/charts.js";
+
+          document.getElementById("ac-stacked").data = areaDays(30);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Expanded" align="stretch">
+      <p class="eva-example-desc"><code>expanded</code> scales every x to 100%, so the chart shows each series' share of the total. The axis and the tooltip read in percent.</p>
+      <template>
+        <div style="width:100%">
+          <eva-area-chart id="ac-expanded" heading="POWER SOURCE SHARE" x-key="day" expanded legend
+            series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'></eva-area-chart>
+        </div>
+
+        <script type="module">
+          import { areaDays } from "../../js/lib/charts.js";
+
+          document.getElementById("ac-expanded").data = areaDays(30);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Single series, step curve" align="stretch">
+      <p class="eva-example-desc">One series with <code>curve="step"</code> draws hard steps between samples instead of a smooth line. <code>height</code> sets the plot height.</p>
+      <template>
+        <div style="width:100%">
+          <eva-area-chart id="ac-step" heading="INTERNAL RESERVE DRAW" x-key="day" curve="step" height="180"
+            series='[{"key":"internal","label":"INTERNAL","tone":"red"}]'></eva-area-chart>
+        </div>
+
+        <script type="module">
+          import { areaDays } from "../../js/lib/charts.js";
+
+          document.getElementById("ac-step").data = areaDays(30);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Range toggle and events" align="stretch">
+      <p class="eva-example-desc"><code>ranges</code> adds a toggle to the header; each entry keeps the last <code>points</code> rows, and the first is active to begin with. The chart reports the choice with <code>eva-range</code> and the row under the pointer with <code>eva-hover</code>.</p>
+      <template>
+        <div class="eva-stack-md">
+          <eva-area-chart id="ac-range" heading="EXTERNAL FEED" x-key="day" axes height="180"
+            series='[{"key":"external","label":"EXTERNAL","tone":"mint"}]'
+            ranges='[{"label":"30 D","points":30},{"label":"14 D","points":14},{"label":"7 D","points":7}]'></eva-area-chart>
+          <div class="eva-inline-meta">RANGE: <strong id="ac-range-out">30 D</strong> · HOVER: <strong id="ac-range-hover">—</strong></div>
+        </div>
+
+        <script type="module">
+          import { areaDays } from "../../js/lib/charts.js";
+
+          const chart = document.getElementById("ac-range");
+          chart.data = areaDays(30);
+          chart.addEventListener("eva-range", (event) => {
+            document.getElementById("ac-range-out").textContent = event.detail.label;
+          });
+          chart.addEventListener("eva-hover", (event) => {
+            const { datum } = event.detail;
+            document.getElementById("ac-range-hover").textContent = datum ? `${datum.day} = ${datum.external}` : "—";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. JSON props accept a JSON attribute, a property or a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data</td><td>Row[] (JSON)</td><td>[]</td><td>One row per x, left to right.</td></tr>
+          <tr><td>x-key<small>xKey</small></td><td>string</td><td>""</td><td>The field of a row that holds its x label.</td></tr>
+          <tr><td>series</td><td>Series[] (JSON)</td><td>[]</td><td><code>{ key, label, tone? }</code> per area. Tones: <code>amber</code>, <code>red</code>, <code>blue</code>, <code>mint</code>, <code>grey</code>; each theme maps them to its own palette. Without a tone a series takes amber, blue, red, mint by position.</td></tr>
+          <tr><td>curve</td><td>"natural" | "linear" | "step"</td><td>"natural"</td><td><code>natural</code> is a monotone curve that never overshoots the data. <code>step</code> changes value halfway between samples.</td></tr>
+          <tr><td>stacked</td><td>boolean</td><td>false</td><td>Areas sit on top of each other.</td></tr>
+          <tr><td>expanded</td><td>boolean</td><td>false</td><td>Stacked and scaled to 100% at every x.</td></tr>
+          <tr><td>axes</td><td>boolean</td><td>false</td><td>Y axis tick labels. The x labels always show.</td></tr>
+          <tr><td>legend</td><td>boolean</td><td>false</td><td>Series swatches under the plot.</td></tr>
+          <tr><td>ranges</td><td>Range[] (JSON)</td><td>null</td><td>A range toggle in the header: <code>{ label, points }</code>, each keeping the last <code>points</code> rows. The first entry is active at the start.</td></tr>
+          <tr><td>height</td><td>number</td><td>220</td><td>Plot height in px.</td></tr>
+          <tr><td>heading</td><td>string</td><td>""</td><td>Card title. Also the accessible name of the drawing.</td></tr>
+          <tr><td>heading-jp<small>headingJp</small></td><td>string</td><td>""</td><td>Japanese label beside the title.</td></tr>
+          <tr><td>description</td><td>string</td><td>""</td><td>Line under the title.</td></tr>
+          <tr><td>footer</td><td>string</td><td>""</td><td>Main footer line. For markup, use a child <code>&lt;span slot="footer"&gt;</code> instead.</td></tr>
+          <tr><td>footer-note<small>footerNote</small></td><td>string</td><td>""</td><td>Quieter footer line. For markup, a child <code>&lt;span slot="footer-note"&gt;</code>.</td></tr>
+          <tr><td><small>formatX</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats x labels in the ticks and the tooltip. Default: <code>String(value)</code>.</td></tr>
+          <tr><td><small>formatY</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats values in the ticks and the tooltip. Default: a rounded integer, <code>1.5k</code> from 1000.</td></tr>
+          <tr><td><small>range</small></td><td>number</td><td>0</td><td>Property only. The <code>points</code> of the active range; 0 shows every row. Setting it does not emit <code>eva-range</code>.</td></tr>
+          <tr><td><small>hoverIndex</small></td><td>number | null</td><td>null</td><td>Read only. The hovered row, counted within the rows shown.</td></tr>
+          <tr><td><small>plotWidth</small></td><td>number</td><td>560</td><td>Read only. The measured plot width in px (never under 240).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // data: one object per x; the x-key field is the label, series keys are numbers
+          Row    = { [field: string]: number | string }
+          // series
+          Series = { key: string, label: string, tone?: "amber" | "red" | "blue" | "mint" | "grey" }
+          // ranges
+          Range  = { label: string, points: number }
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>setHover(index)</td><td>void</td><td>Show the cursor and tooltip on row <code>index</code>; <code>null</code> clears them. Emits <code>eva-hover</code>.</td></tr>
+          <tr><td>invalidate()</td><td>void</td><td>Recompute the geometry and redraw.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-hover</td><td>{ index, datum }</td><td>The pointer moved to another row, or left the plot (<code>index</code> and <code>datum</code> are then <code>null</code>).</td></tr>
+          <tr><td>eva-range</td><td>{ label, points }</td><td>A range button was pressed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The drawing is an <code>&lt;svg role="img"&gt;</code> named by <code>heading</code>, or "Area chart" without one. Its values are not exposed to assistive technology: put the figures that matter in <code>description</code>, the footer or a table beside the chart.</li>
+      <li>The range toggle is a group of native buttons with <code>aria-pressed</code>, so Tab reaches each and Enter or Space picks it.</li>
+      <li>The tooltip follows the pointer only. There is no keyboard cursor; <code>setHover()</code> lets a page add one.</li>
+      <li>Mono draws every tone in greys, so label the series (<code>legend</code>) rather than rely on colour.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/area-chart.js</code> registers <code>&lt;eva-area-chart&gt;</code>. It also holds what the three chart cards share, which <code>bar-chart.js</code> and <code>line-chart.js</code> import.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaAreaChart</td><td>class</td><td>The element class.</td></tr>
+          <tr><td>EvaChartElement</td><td>class</td><td>The base of the three charts: card text, measured width, hover, range, footer slots. A subclass sets <code>rootClass</code> and <code>label</code> and implements <code>geometry(p)</code> and <code>view(p, geo)</code>.</td></tr>
+          <tr><td>v</td><td>(tag, attrs, ...children) =&gt; object</td><td>Describes an element for <code>patch</code>.</td></tr>
+          <tr><td>patch</td><td>(parent, children) =&gt; void</td><td>Makes a parent's children match the descriptions, reusing elements by key so running animations carry on.</td></tr>
+          <tr><td>headView, legendView, footView, tipView, statusView, rangesView</td><td>functions</td><td>The shared card parts, as descriptions.</td></tr>
+          <tr><td>curveOf</td><td>(name) =&gt; string</td><td>A known curve name, else <code>"natural"</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>js/lib/charts.js</code> holds the maths and the sample data. It is pure (no DOM), so it also runs in Node.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>areaGeometry</td><td>({ rows, series, width, height, axes?, stacked?, expanded? }) =&gt; object</td><td>Plot geometry: each row's x, the upper and lower line of each series, the ticks.</td></tr>
+          <tr><td>linePath</td><td>(points, curve) =&gt; string</td><td>SVG path data through <code>[x, y]</code> points.</td></tr>
+          <tr><td>bandPath</td><td>(top, base, curve) =&gt; string</td><td>The closed area between two lines.</td></tr>
+          <tr><td>monotonePath</td><td>(points) =&gt; string</td><td>The <code>natural</code> curve: a monotone cubic.</td></tr>
+          <tr><td>niceMax</td><td>(value) =&gt; number</td><td>The next round axis maximum: 1, 2, 2.5, 5 or 10 times a power of ten.</td></tr>
+          <tr><td>nearestIndex</td><td>(xs, x) =&gt; number</td><td>Index of the value nearest to <code>x</code>.</td></tr>
+          <tr><td>lastRows</td><td>(data, range) =&gt; Row[]</td><td>The last <code>range</code> rows, or all of them for 0.</td></tr>
+          <tr><td>toneOf</td><td>(series, index, tones) =&gt; string</td><td>A series' tone: its own, or the palette entry for its index.</td></tr>
+          <tr><td>AREA_TONES</td><td>string[]</td><td>The default tones by series index: amber, blue, red, mint.</td></tr>
+          <tr><td>formatLabel, formatCompact</td><td>(value) =&gt; string</td><td>The default x and y formatters.</td></tr>
+          <tr><td>tipOnLeft</td><td>(x, width) =&gt; boolean</td><td>Whether the tooltip goes to the cursor's left.</td></tr>
+          <tr><td>AREA_MONTHS</td><td>Row[]</td><td>Sample: six months of <code>{ month, sync, field, load }</code>.</td></tr>
+          <tr><td>areaDays</td><td>(n = 90, seed = 7) =&gt; Row[]</td><td>Sample: <code>n</code> days of <code>{ day, internal, external }</code>, the same for a given seed.</td></tr>
+          <tr><td>seededRandom</td><td>(seed) =&gt; () =&gt; number</td><td>A seeded generator of numbers in [0, 1).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

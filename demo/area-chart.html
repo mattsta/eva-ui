@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area Chart · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/area-chart.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Area Chart</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="eva-ac-gallery">
+        <eva-area-chart id="power" class="eva-ac-wide" heading="Power draw" heading-jp="電力消費"
+          description="Internal battery against the external umbilical, last 90 days"
+          x-key="day" stacked axes legend height="250"
+          series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'
+          ranges='[{"label":"90 D","points":90},{"label":"30 D","points":30},{"label":"7 D","points":7}]'></eva-area-chart>
+        <eva-area-chart heading="Sync ratio" heading-jp="同調率" description="January to June" x-key="month"
+          series='[{"key":"sync","label":"SYNC","tone":"amber"}]'
+          footer="Up 5.2% this month" footer-note="Pilot trials, unit KESTREL-04" data-months></eva-area-chart>
+        <eva-area-chart heading="Field output" heading-jp="出力" description="Stacked: sync and field" x-key="month"
+          series='[{"key":"field","label":"FIELD","tone":"red"},{"key":"sync","label":"SYNC","tone":"amber"}]'
+          stacked legend data-months></eva-area-chart>
+        <eva-area-chart heading="Relay load" heading-jp="負荷" description="Step: the load changes in steps" x-key="month"
+          series='[{"key":"load","label":"LOAD","tone":"mint"}]'
+          curve="step" axes data-months></eva-area-chart>
+        <eva-area-chart heading="Share of draw" heading-jp="比率" description="Expanded: each month to 100%" x-key="month"
+          series='[{"key":"load","label":"LOAD","tone":"blue"},{"key":"field","label":"FIELD","tone":"red"},{"key":"sync","label":"SYNC","tone":"amber"}]'
+          expanded curve="linear" legend data-months></eva-area-chart>
+      </div>
+    </section>
+    <section>
+      <h2>Stacked</h2>
+      <eva-area-chart heading="KESTREL-04 POWER DRAW" x-key="day" stacked axes legend data-days
+        series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'></eva-area-chart>
+    </section>
+    <section>
+      <h2>Expanded</h2>
+      <eva-area-chart heading="POWER SOURCE SHARE" x-key="day" expanded legend data-days
+        series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'></eva-area-chart>
+    </section>
+    <section>
+      <h2>Single series, step curve</h2>
+      <eva-area-chart heading="INTERNAL RESERVE DRAW" x-key="day" curve="step" height="180" data-days
+        series='[{"key":"internal","label":"INTERNAL","tone":"red"}]'></eva-area-chart>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { AREA_MONTHS, areaDays } from "../js/lib/charts.js";
+
+document.querySelector("#power").data = areaDays(90);
+for (const chart of document.querySelectorAll("[data-months]")) chart.data = AREA_MONTHS;
+const days = areaDays(30);
+for (const chart of document.querySelectorAll("[data-days]")) chart.data = days;
+// For static screenshots: ?hover=<chart index>:<0..1 across the plot> moves a
+// synthetic pointer over that chart; ?plot=<px> sizes every plot to that width.
+const params = new URLSearchParams(location.search);
+const charts = [...document.querySelectorAll("eva-area-chart")];
+const frames = (n) => new Promise((done) => { const step = () => (n-- > 0 ? requestAnimationFrame(step) : done()); step(); });
+await frames(2);
+if (params.has("plot")) {
+  for (const chart of charts) {
+    const plot = chart.querySelector(".eva-ac-plot");
+    chart.style.width = `${chart.getBoundingClientRect().width - plot.getBoundingClientRect().width + Number(params.get("plot"))}px`;
+    chart.style.boxSizing = "border-box";
+  }
+  await frames(2);
+}
+for (const spec of params.getAll("hover")) {
+  const [index, at] = spec.split(":").map(Number);
+  const svg = charts[index]?.querySelector("svg");
+  if (!svg) continue;
+  const r = svg.getBoundingClientRect();
+  svg.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * at, clientY: r.top + r.height / 2, bubbles: true }));
+}
+</script>
+</body>
+</html>

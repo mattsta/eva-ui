@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Chart · eva-ui</title>
+<meta name="description" content="eva-line-chart: a monitor trace on an amber ruler with alarm boxes in Original, a plain line chart card in Modern and Mono.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">One markup, two readings. Original: a monitor trace on a signed amber ruler and mint rules, with red alarm boxes at the limit. Modern and Mono: a shadcn-style line chart card.</p>
+
+  <eva-site-example align="stretch">
+    <template>
+      <div class="eva-ac-gallery">
+        <eva-line-chart id="lc-demo-link" class="eva-ac-wide" heading="Link monitor" heading-jp="波形表示"
+          description="Phase 4 · link A" x-key="t" curve="linear" max="12" ticks="12" limit="10.5" height="340"
+          series='[{"key":"link","label":"LINK A","tone":"amber"}]'
+          status='[{"label":"UNIT","value":"KESTREL-04"},{"label":"READ BY","value":"NODE 3"}]'></eva-line-chart>
+
+        <eva-line-chart id="lc-demo-months" heading="Sync ratio" heading-jp="同調率" description="January to June" x-key="month"
+          series='[{"key":"sync","label":"SYNC","tone":"amber"},{"key":"field","label":"FIELD","tone":"mint"}]'
+          dots legend ticks="4" footer="Up 5.2% this month" footer-note="Pilot trials, unit KESTREL-04"></eva-line-chart>
+
+        <eva-line-chart id="lc-demo-drift" heading="Reference drift" heading-jp="基準" description="Step: the reference moves in steps" x-key="t"
+          series='[{"key":"ref","label":"REF","tone":"blue"}]' curve="step" ticks="5"></eva-line-chart>
+      </div>
+
+      <script type="module">
+        import { LINE_MONTHS, lineTrace } from "../../js/lib/charts.js";
+
+        const trace = lineTrace(64);
+        const link = document.getElementById("lc-demo-link");
+        link.data = trace;
+        // the monitor's ruler reads +00 to +12
+        link.formatY = (value) => `+${String(Math.round(value)).padStart(2, "0")}`;
+        document.getElementById("lc-demo-months").data = LINE_MONTHS;
+        document.getElementById("lc-demo-drift").data = trace.filter((_, i) => i % 4 === 0);
+      </script>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/area-chart.css,components/charts.css" js="components/line-chart.js">The line chart shares the area chart's card, tooltip and legend, so it needs both stylesheets. Its module imports <code>area-chart.js</code> itself.</eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Give the element its rows, the field that holds the x label (<code>x-key</code>) and the <code>series</code> to draw, one line each. The theme's stylesheet picks the reading; the markup is the same in all of them. Each line draws itself in when the chart first appears.</p>
+    <p>Structured data (<code>data</code>, <code>series</code>, <code>alarm</code>, <code>status</code>) can be passed three ways: as a JSON attribute, as a child <code>&lt;script type="application/json" data-prop="…"&gt;</code> read once when the element connects, or as a property.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-line-chart heading="Link monitor" x-key="t" curve="linear"
+            max="12" ticks="12" limit="10.5"
+            series='[{"key":"link","label":"LINK A","tone":"amber"}]'>
+          <script type="application/json" data-prop="data">
+            [{ "t": "T+00", "link": 0.3 },
+             { "t": "T+01", "link": 4.8 },
+             { "t": "T+02", "link": 10.8 }]
+          <\/script>
+        </eva-line-chart>
+      </script>
+    </eva-site-code>
+    <p>From script, assign new values to the properties. Assign a new array rather than changing one in place.</p>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const chart = document.querySelector("eva-line-chart");
+        chart.data = [...chart.data.slice(1), { t: "T+03", link: 9.1 }];
+        chart.formatY = (value) => `+${String(Math.round(value)).padStart(2, "0")}`;
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Limit and alarm" align="stretch">
+      <p class="eva-example-desc"><code>limit</code> draws a dashed value line, and the <code>alarm</code> boxes show while any value reaches it. <code>max</code> fixes the top of the scale and <code>ticks</code> sets the number of labelled marks.</p>
+      <template>
+        <div style="width:100%">
+          <eva-line-chart id="lc-limit" x-key="t" curve="linear" max="12" ticks="12" limit="10.5"
+            series='[{"key":"link","label":"LINK A","tone":"amber"}]'
+            alarm='["NEAR LIMIT","DANGER"]'></eva-line-chart>
+        </div>
+
+        <script type="module">
+          import { lineTrace } from "../../js/lib/charts.js";
+
+          document.getElementById("lc-limit").data = lineTrace(48);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Two series with dots" align="stretch">
+      <p class="eva-example-desc">Two series share one plot, with <code>dots</code> on every point and a <code>legend</code> under it. The default <code>natural</code> curve is smooth and never overshoots the data.</p>
+      <template>
+        <div style="width:100%">
+          <eva-line-chart id="lc-pair" x-key="t" dots legend height="220"
+            series='[{"key":"link","label":"LINK A","tone":"amber"},{"key":"ref","label":"REFERENCE","tone":"blue"}]'></eva-line-chart>
+        </div>
+
+        <script type="module">
+          import { lineTrace } from "../../js/lib/charts.js";
+
+          document.getElementById("lc-pair").data = lineTrace(12);
+        </script>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Step curve with status" align="stretch">
+      <p class="eva-example-desc"><code>curve="step"</code> holds each value until halfway to the next sample, and <code>status</code> adds a line to the header.</p>
+      <template>
+        <div style="width:100%">
+          <eva-line-chart id="lc-step" x-key="t" curve="step" height="200"
+            series='[{"key":"link","label":"LINK A","tone":"mint"}]'
+            status='[{"label":"UNIT","value":"KESTREL-04"}]'></eva-line-chart>
+        </div>
+
+        <script type="module">
+          import { lineTrace } from "../../js/lib/charts.js";
+
+          document.getElementById("lc-step").data = lineTrace(24);
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. JSON props accept a JSON attribute, a property or a child <code>&lt;script type="application/json" data-prop="…"&gt;</code>.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>data</td><td>Row[] (JSON)</td><td>[]</td><td>One row per x, left to right.</td></tr>
+          <tr><td>x-key<small>xKey</small></td><td>string</td><td>""</td><td>The field of a row that holds its x label.</td></tr>
+          <tr><td>series</td><td>Series[] (JSON)</td><td>[]</td><td><code>{ key, label, tone? }</code> per line. Without a tone a series takes amber, mint, blue, red by position.</td></tr>
+          <tr><td>curve</td><td>"natural" | "linear" | "step"</td><td>"natural"</td><td><code>natural</code> is a monotone curve that never overshoots. <code>step</code> changes value halfway between samples.</td></tr>
+          <tr><td>limit</td><td>number</td><td>null</td><td>A dashed value line. While any value is at or past it the alarm boxes show.</td></tr>
+          <tr><td>alarm</td><td>string[] (JSON)</td><td>["NEAR LIMIT", "DANGER"]</td><td>Alarm box words. Original blinks them once a second; Modern and Mono show small badges. An empty list shows none.</td></tr>
+          <tr><td>status</td><td>Status[] (JSON)</td><td>null</td><td>Status lines in the header: <code>{ label, value, tone? }</code>. Tones: <code>amber</code> (default), <code>red</code>, <code>mint</code>.</td></tr>
+          <tr><td>ticks</td><td>number</td><td>6</td><td>Labelled y marks above zero. Original adds four minor ruler ticks for each.</td></tr>
+          <tr><td>max</td><td>number</td><td>null</td><td>Fixed y maximum; values past it are clamped. Otherwise a round number over the data and the limit.</td></tr>
+          <tr><td>dots</td><td>boolean</td><td>false</td><td>A marker on every point.</td></tr>
+          <tr><td>legend</td><td>boolean</td><td>false</td><td>Series swatches under the plot.</td></tr>
+          <tr><td>height</td><td>number</td><td>260</td><td>Plot height in px.</td></tr>
+          <tr><td>heading</td><td>string</td><td>""</td><td>Card title. Also the accessible name of the drawing.</td></tr>
+          <tr><td>heading-jp<small>headingJp</small></td><td>string</td><td>""</td><td>Japanese label beside the title.</td></tr>
+          <tr><td>description</td><td>string</td><td>""</td><td>Line under the title.</td></tr>
+          <tr><td>footer</td><td>string</td><td>""</td><td>Main footer line. For markup, use a child <code>&lt;span slot="footer"&gt;</code> instead.</td></tr>
+          <tr><td>footer-note<small>footerNote</small></td><td>string</td><td>""</td><td>Quieter footer line. For markup, a child <code>&lt;span slot="footer-note"&gt;</code>.</td></tr>
+          <tr><td><small>formatX</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats x labels in the ticks and the tooltip.</td></tr>
+          <tr><td><small>formatY</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. Formats values in the ruler and the tooltip. Default: integers as they are, one decimal otherwise, <code>1.5k</code> from 1000.</td></tr>
+          <tr><td><small>hoverIndex</small></td><td>number | null</td><td>null</td><td>Read only. The hovered row.</td></tr>
+          <tr><td><small>plotWidth</small></td><td>number</td><td>560</td><td>Read only. The measured plot width in px.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Data shapes</h3>
+      <eva-site-code label="js">
+        <script type="text/plain">
+          // data: one object per x; the x-key field is the label, series keys are numbers
+          Row    = { [field: string]: number | string }
+          // series
+          Series = { key: string, label: string, tone?: "amber" | "mint" | "blue" | "red" | "grey" }
+          // status
+          Status = { label: string, value: string, tone?: "amber" | "red" | "mint" }
+          // alarm
+          string[]
+        </script>
+      </eva-site-code>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Methods</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>setHover(index)</td><td>void</td><td>Show the cursor and tooltip on row <code>index</code>; <code>null</code> clears them. Emits <code>eva-hover</code>.</td></tr>
+          <tr><td>invalidate()</td><td>void</td><td>Recompute the geometry and redraw.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Event</th><th>Detail</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-hover</td><td>{ index, datum }</td><td>The pointer moved to another row, or left the plot (<code>index</code> and <code>datum</code> are then <code>null</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The drawing is an <code>&lt;svg role="img"&gt;</code> named by <code>heading</code>, or "Line chart" without one. Its values are not exposed to assistive technology: state what matters in the status lines, the footer or a table beside the chart.</li>
+      <li>The alarm boxes sit in an <code>aria-live="polite"</code> region, so reaching the limit is announced once, with the alarm words.</li>
+      <li>The tooltip follows the pointer only; <code>setHover()</code> lets a page add a keyboard cursor.</li>
+      <li>In Original the alarm boxes blink once a second. Mono draws every tone in greys, so use a <code>legend</code> when there is more than one line.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/line-chart.js</code> registers <code>&lt;eva-line-chart&gt;</code> and exports <code>EvaLineChart</code>, a subclass of <code>EvaChartElement</code> from <a href="area-chart.html#module">area-chart.js</a>. The maths and the sample data are in <code>js/lib/charts.js</code>, which is pure and also runs in Node.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>lineGeometry</td><td>({ data, series, width, height, limit?, ticks?, max? }) =&gt; object</td><td>Plot geometry: the points of each line, the labelled values, the ruler ticks, the column rules, and <code>tripped</code>, whether the alarm shows.</td></tr>
+          <tr><td>linePath</td><td>(points, curve) =&gt; string</td><td>SVG path data through <code>[x, y]</code> points.</td></tr>
+          <tr><td>monotonePath</td><td>(points) =&gt; string</td><td>The <code>natural</code> curve: a monotone cubic.</td></tr>
+          <tr><td>LINE_TONES</td><td>string[]</td><td>The default tones by series index: amber, mint, blue, red.</td></tr>
+          <tr><td>formatLineValue</td><td>(value) =&gt; string</td><td>The default y formatter.</td></tr>
+          <tr><td>niceMax, nearestIndex, toneOf, formatLabel, tipOnLeft</td><td>functions</td><td>Shared with the <a href="area-chart.html#module">area chart</a>.</td></tr>
+          <tr><td>lineTrace</td><td>(n = 64, seed = 4) =&gt; Row[]</td><td>Sample: <code>{ t, link, ref }</code>. A link trace on a 0 to 12 scale that climbs, holds high and unsteady, then falls away in steps, beside a slow reference.</td></tr>
+          <tr><td>LINE_MONTHS</td><td>Row[]</td><td>Sample: six months of <code>{ month, sync, field }</code>.</td></tr>
+          <tr><td>seededRandom</td><td>(seed) =&gt; () =&gt; number</td><td>A seeded generator of numbers in [0, 1).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

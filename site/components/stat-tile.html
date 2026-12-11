@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat Tile · eva-ui</title>
+<meta name="description" content="eva-stat-tile: one labelled readout with a key, a large value, a unit and a caption.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">One labelled readout: a key, a large value with its unit and a caption under it. The tone colours the value. Every piece is optional, and it is not tied to any model.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-wrap-row" style="gap: 28px">
+        <eva-stat-tile label="QUEUE DEPTH" label-jp="待機" value="1,284" unit="jobs" caption="KESTREL-04 · INGEST"></eva-stat-tile>
+        <eva-stat-tile label="P99 LATENCY" value="482" unit="ms" caption="BUDGET 400 ms" tone="warn"></eva-stat-tile>
+        <eva-stat-tile label="ERROR RATE" value="2.4" unit="%" caption="LIMIT 1.0 %" tone="alert"></eva-stat-tile>
+        <eva-stat-tile label="UPTIME" value="99.98" unit="%" tone="ok"></eva-stat-tile>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="components/sync.css" js="components/stat-tile.js"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write the element with the pieces you want. The <code>value</code> is text, shown as given: format the number yourself. A piece whose attribute is absent is left out of the DOM, so nothing is reserved for it. Change an attribute or the matching property and the tile updates.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <eva-stat-tile label="P99 LATENCY" value="482" unit="ms" caption="BUDGET 400 ms" tone="warn"></eva-stat-tile>
+      </script>
+    </eva-site-code>
+    <eva-site-code label="js">
+      <script type="text/plain">
+        const tile = document.querySelector("eva-stat-tile");
+        const p99 = 371;
+
+        tile.value = p99.toLocaleString("en-US");
+        tile.tone = p99 > 400 ? "warn" : "ok";
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="Bare: value only">
+      <p class="eva-example-desc">A tile with only a value and a unit, no key line or caption.</p>
+      <template>
+        <eva-stat-tile value="99.98" unit="%"></eva-stat-tile>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Key and value">
+      <p class="eva-example-desc"><code>label</code> adds the key line above the value.</p>
+      <template>
+        <eva-stat-tile label="REPLICAS" value="4/4"></eva-stat-tile>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Alert, fully labelled">
+      <p class="eva-example-desc">The alert tone colours the value, with a Japanese key, a unit and a caption for the limit.</p>
+      <template>
+        <eva-stat-tile label="ERROR RATE" label-jp="異常率" value="2.4" unit="%" caption="LIMIT 1.0 %" tone="alert"></eva-stat-tile>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Aligned row">
+      <p class="eva-example-desc">A tile without a caption is shorter than its neighbours. <code>caption=""</code> on the last tile keeps the caption's height with no text, so the row stays aligned whichever way it is laid out.</p>
+      <template>
+        <div class="eva-wrap-row" style="gap: 28px 40px; align-items: flex-end">
+          <eva-stat-tile label="INGEST" value="1,284" unit="jobs" caption="KESTREL-04"></eva-stat-tile>
+          <eva-stat-tile label="EXPORT" value="312" unit="jobs" caption="KESTREL-07"></eva-stat-tile>
+          <eva-stat-tile label="IDLE" value="0" unit="jobs" caption=""></eva-stat-tile>
+        </div>
+      </template>
+    </eva-site-example>
+
+    <eva-site-example heading="Live value">
+      <p class="eva-example-desc">The tile is a display: script sets <code>value</code> and <code>tone</code> as the number moves. Here the slider stands in for a data feed with a budget of 400 ms.</p>
+      <template>
+        <div class="eva-stack-md eva-center" style="width: 100%; max-width: 360px">
+          <eva-stat-tile id="st-live" label="P99 LATENCY" value="482" unit="ms" caption="BUDGET 400 ms" tone="warn"></eva-stat-tile>
+          <input type="range" class="eva-slider" id="st-live-value" aria-label="P99 latency" min="100" max="900" value="482">
+        </div>
+
+        <script type="module">
+          const tile = document.getElementById("st-live");
+          document.getElementById("st-live-value").addEventListener("input", (event) => {
+            const ms = event.target.valueAsNumber;
+            tile.value = String(ms);
+            tile.tone = ms > 600 ? "alert" : ms > 400 ? "warn" : "ok";
+          });
+        </script>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Each attribute has a property of the same name in camelCase. Where the two differ, the property is shown under the attribute. Setting a property to <code>null</code> removes the piece.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>label</td><td>string | null</td><td>null</td><td>Key line. Omit to drop it.</td></tr>
+          <tr><td>label-jp<small>labelJp</small></td><td>string | null</td><td>null</td><td>Secondary key text after the label, smaller and muted.</td></tr>
+          <tr><td>value</td><td>string | null</td><td>null</td><td>The value, already formatted. Set in the display face with tabular figures.</td></tr>
+          <tr><td>unit</td><td>string | null</td><td>null</td><td>Unit after the value.</td></tr>
+          <tr><td>caption</td><td>string | null</td><td>null</td><td>Small line under the value. Omit to drop it; <code>caption=""</code> keeps its height with no text, so a row of tiles stays aligned.</td></tr>
+          <tr><td>tone</td><td>"default" | "ok" | "warn" | "alert"</td><td>"default"</td><td>Colours the value. Mirrored in <code>data-tone</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Any other attribute (<code>id</code>, <code>class</code>, <code>style</code>, ARIA) stays on the host as written.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A tile only displays; whatever drives it knows the value already.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>The tile is plain text in reading order: key, value, unit, caption. It has no role and is not a live region.</li>
+      <li>To have a change announced, wrap the tile in an element with <code>role="status"</code>, or pair it with a <a href="status-plate.html">Status Plate</a>, which announces itself.</li>
+      <li>The tone is colour only, and Mono draws it in greys. Put the limit or the state in the caption when it matters.</li>
+    </ul>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Module</h2>
+    <p><code>js/components/stat-tile.js</code> registers <code>&lt;eva-stat-tile&gt;</code> and exports one name. The tile is also what the <a href="../blocks/sync-block.html">Sync Block</a> builds its readouts from.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EvaStatTile</td><td>class</td><td>The element class, for <code>instanceof</code> checks or subclassing.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

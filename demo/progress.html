@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/progress.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Progress</h1><span data-demo-themes></span></header>
+    <section style="max-width: 420px">
+      <eva-progress label="UPLOAD KESTREL-04" value="62" show-value tone="amber" box></eva-progress>
+      <eva-progress label="SYNC" value="30" show-value></eva-progress>
+      <eva-progress label="PRESSURE" value="88" show-value tone="red" size="lg"></eva-progress>
+      <eva-progress label="STANDBY" tone="grey" size="sm" indeterminate></eva-progress>
+      <eva-progress aria-label="Unlabelled" value="45"></eva-progress>
+    </section>
+  </main>
+</div>
+</body>
+</html>

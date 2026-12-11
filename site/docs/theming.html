@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theming · eva-ui</title>
+<meta name="description" content="Six themes, the tokens behind them, the cascade layer, canvas skins and the post-processing pass.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Six themes, the tokens behind them, how to override anything, and the post-processing pass.</p>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">The six themes</h2>
+    <p>A theme is one attribute, <code>data-theme</code>, on the <code>.eva-shell</code>. Four themes share the original drawing and differ only in palette. Modern and Mono also restyle type, cards and controls through the rules in <code>css/themes.css</code>.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-shell" data-theme="modern">...</div>
+      </script>
+    </eva-site-code>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Original</h3>
+      <p><code>original</code>, the default; the attribute may be absent. The 1995 broadcast look: amber live values, vermilion alarms and cel-mint for nominal, on a near-black ground. Type is Barlow Condensed, with Shippori Mincho for kanji, Newsreader for serif, League Gothic for display and Share Tech Mono for readouts. Active parts carry a halation glow.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Red</h3>
+      <p><code>red</code>. The emergency palette: the accent moves from amber to alarm red, with a lifted dark-red ink on fills and a stronger glow.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Episode B&amp;W</h3>
+      <p><code>episode-bw</code>. The episode title card: warm white on black, heavier borders, a faint white glow.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Sound Only</h3>
+      <p><code>sound-only</code>. The monolith: cool off-white rules on obsidian, thinner borders, and a red glow as the only colour.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Modern</h3>
+      <p><code>modern</code>. Geist and Geist Mono on near-black zinc, with square solid cards and uppercase tracked labels. Data keeps its colour: live values in yellow-gold, alarms in red, a muted blue for a second series.</p>
+    </div>
+    <div class="eva-doc-sub">
+      <h3 class="eva-doc-h3">Mono</h3>
+      <p><code>mono</code>. Modern with the chroma removed. Zero-hue greys and no glow. Alarms read as white rather than red, so state must also be carried by shape and text.</p>
+    </div>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Switching at runtime</h2>
+    <p>Change the attribute and everything follows: no element is rebuilt. <code>js/core/theme.js</code> (re-exported by <code>js/eva.js</code>) has the list of names and two helpers for code that needs to know.</p>
+    <eva-site-example height="200">
+      <template>
+        <div class="eva-stack-md eva-center">
+          <div class="eva-seg" role="radiogroup" aria-label="Theme of this page" id="theme-demo"></div>
+          <div class="eva-inline-meta">themeOf(el): <strong id="theme-demo-out"></strong></div>
+        </div>
+
+        <script type="module">
+          import { EVA_THEMES, themeOf, onThemeChange } from "../../js/eva.js";
+
+          const seg = document.getElementById("theme-demo");
+          const out = document.getElementById("theme-demo-out");
+          const shell = seg.closest(".eva-shell");
+
+          for (const name of EVA_THEMES) {
+            const label = document.createElement("label");
+            label.className = "eva-seg-item";
+            label.innerHTML = `<input type="radio" name="theme-demo" value="${name}">${name.toUpperCase()}`;
+            seg.append(label);
+          }
+          seg.addEventListener("change", (event) => {
+            shell.setAttribute("data-theme", event.target.value);
+          });
+
+          const show = (theme) => {
+            out.textContent = theme;
+            seg.querySelector(`input[value="${theme}"]`).checked = true;
+          };
+          show(themeOf(seg));
+          onThemeChange(seg, show);
+        </script>
+      </template>
+    </eva-site-example>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Export</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EVA_THEMES</td><td>string[]</td><td>The six names, in order.</td></tr>
+          <tr><td>themeOf(el)</td><td>string</td><td>The theme of the element's shell. <code>original</code> when the attribute is absent.</td></tr>
+          <tr><td>skinOf(el)</td><td>"original" | "modern" | "mono"</td><td>The drawing family, for canvas code: the four original-family themes share one skin. From <code>js/core/theme.js</code>.</td></tr>
+          <tr><td>onThemeChange(el, fn)</td><td>() =&gt; void</td><td>Calls <code>fn(theme)</code> when the shell's theme changes. Returns a function that stops it.</td></tr>
+          <tr><td>cssVar(el, name, fallback?)</td><td>string</td><td>A custom property as the element sees it, trimmed. From <code>js/core/theme.js</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prefer CSS over script where you can: a rule scoped to <code>.eva-shell[data-theme="mono"]</code> needs no listener. Use the helpers only for what CSS cannot reach, such as canvas drawing.</p>
+    <p>eva-ui does not remember the choice for you. This site keeps it in <code>localStorage</code> and applies it from a small blocking script in the page head, before first paint, so a reload does not flash the default theme. Adding <code>?theme=modern</code> to any URL of this site sets it too.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Tokens</h2>
+    <p>Every colour a component draws comes from a custom property on <code>.eva-shell</code>. These are all of them, with the Original values, from <code>css/base.css</code>:</p>
+    <eva-site-code label="css/base.css">
+      <script type="text/plain">
+        .eva-shell {
+          --eva-bg: #060405;                           /* page ground */
+          --eva-surface: #0b0607;                      /* panels, controls */
+          --eva-surface-2: #12090a;                    /* head strips, selected rows */
+          --eva-accent: #f08724;                       /* amber: live values, frames */
+          --eva-accent-ink: #060405;                   /* text on an accent fill */
+          --eva-border: rgba(240, 135, 36, 0.5);
+          --eva-border-soft: rgba(240, 135, 36, 0.24);
+          --eva-ink: #f4e8dc;                          /* text */
+          --eva-muted: rgba(244, 232, 220, 0.62);      /* secondary text */
+          --eva-mint: #5ee39b;                         /* nominal */
+          --eva-alert: #e31c18;                        /* vermilion: alarm */
+          --eva-alert-lift: #4a0700;                   /* text on an alert fill */
+          --eva-blue: #4c96ff;                         /* second data series */
+          --eva-glow: 0 0 12px rgba(240, 135, 36, 0.42);        /* halation, a box-shadow value */
+          --eva-alert-glow: 0 0 14px rgba(227, 28, 24, 0.55);
+
+          --eva-ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* motion: see Motion and Sound */
+          --eva-beat: 500ms;
+        }
+      </script>
+    </eva-site-code>
+    <p>Red, Episode B&amp;W and Sound Only redefine the surface, accent, border, ink, muted and glow tokens and leave the rest alone. The nine <code>--eva-font-*</code> variables in <code>css/fonts.css</code> are tokens too; they are listed under <a href="installation.html#fonts">Installation → Fonts</a>.</p>
+    <p>Modern and Mono redefine the same <code>--eva-*</code> names, computed from a smaller <code>--fx-*</code> set, and remap the font variables to Geist. Mono then overrides the <code>--fx-*</code> values with greys. The main Modern values:</p>
+    <eva-site-code label="css/themes.css">
+      <script type="text/plain">
+        .eva-shell:is([data-theme="modern"], [data-theme="mono"]) {
+          --fx-ink: #09090b;          /* page */
+          --fx-white: #fafafa;        /* foreground */
+          --fx-grey: #9f9fa9;         /* muted text */
+          --fx-yellow: #d5b465;       /* live data */
+          --fx-red: #e0361c;          /* alarm */
+          --fx-blue: #5a69c4;         /* second series */
+          --fx-card: #18181b;
+          --fx-card-2: #27272a;       /* a card inside a card */
+          --fx-line: rgba(255, 255, 255, 0.1);
+          --fx-line-2: rgba(255, 255, 255, 0.15);
+          --fx-radius: 0px;
+          --fx-radius-card: 0px;
+        }
+      </script>
+    </eva-site-code>
+    <p>Halation is the CSS glow, <code>--eva-glow</code> and <code>--eva-alert-glow</code>. Put <code>data-halation="off"</code> on the shell to set both to <code>none</code> in any theme. Modern and Mono have no glow of their own.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Overriding</h2>
+    <p><code>css/eva.css</code> imports every stylesheet into one cascade layer named <code>eva</code>. Layered rules lose to unlayered ones regardless of specificity, so anything you write in your own stylesheet wins without <code>!important</code> and without matching the kit's selectors.</p>
+    <eva-site-code label="your.css">
+      <script type="text/plain">
+        /* beats every eva-ui rule for .eva-btn, including the Modern and Mono ones */
+        .eva-btn {
+          letter-spacing: 0.12em;
+        }
+
+        /* retune a token for one region */
+        .checkout .eva-shell {
+          --eva-accent: #7fd1ff;
+          --eva-border: rgba(127, 209, 255, 0.5);
+        }
+      </script>
+    </eva-site-code>
+    <p>If your own CSS is layered, declare the order once so yours comes later: <code>@layer eva, app;</code>. A stylesheet you link directly from the kit, such as <code>components/flow.css</code>, already wraps its rules in the <code>eva</code> layer.</p>
+    <p>Custom elements render into the light DOM, so their parts are ordinary elements with ordinary classes. Inspect one, and style what you find.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Canvas skins</h2>
+    <p><a href="../components/hex-field.html">Hex Field</a> and <a href="../components/waveform.html">Waveform</a> draw on a canvas, which CSS cannot colour. They take their colours and stroke weights from two tables in <code>js/lib/skins.js</code>, <code>FIELD_SKIN</code> and <code>HARMONICS_SKIN</code>, keyed by drawing family. Every value in those tables can be overridden with a custom property on the element or any ancestor.</p>
+    <eva-site-code label="css">
+      <script type="text/plain">
+        eva-hex-field {
+          --hf-wire-1: #7fd1ff;                  /* wireframe gradient, top */
+          --hf-wire-4: #2a6f95;                  /* ... bottom */
+          --hf-operation-1: rgba(127, 209, 255, 0.95);
+          --hf-bloom-operation: 127, 209, 255;   /* "r, g, b" */
+          --hf-grille-y: 0;                      /* no scanlines */
+        }
+        eva-waveform {
+          --wf-bg: transparent;
+          --wf-main-1: #7fd1ff;
+          --wf-rail-height: 2;
+        }
+      </script>
+    </eva-site-code>
+    <p>The hex field reads its properties when it mounts and when the theme changes; the waveform re-reads about once a second while it animates. The full lists (<code>--hf-*</code> and <code>--wf-*</code>) are at the top of <code>js/lib/skins.js</code> and on the two component pages.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Post-processing</h2>
+    <p>Modern and Mono can add a WebGPU layer over the page: film grain, a light vignette and bloom from marked instruments, so the page reads as a photograph of a screen. It is the opt-in <code>&lt;eva-post-layer&gt;</code> element; <a href="installation.html#opt-ins">Installation</a> shows how to load it, and the FX button in the top bar turns it on for this site. It is never drawn in the Original family, which uses CSS halation instead. Without WebGPU, or if the GPU device is lost, the layer is skipped and the page is unchanged. Press <code>P</code> to toggle it, or load a page with <code>?post=0</code> to start with it off.</p>
+    <p>Pieces opt in to the glow with data attributes:</p>
+    <ul>
+      <li><code>data-bloom</code>: this element glows. A canvas is copied as drawn, an SVG has its shapes redrawn, and any other element contributes its background and border box. <code>data-bloom="text"</code> adds its text, and <code>"box text"</code> adds both.</li>
+      <li><code>data-bloom-skip</code>: keeps a part of a marked SVG out, such as a light plate whose dark text a glow would wash out.</li>
+      <li><code>data-bloom-occlude</code>: an opaque bar that hides the glow behind it, like a sticky top bar.</li>
+      <li><code>data-bloom-cover</code>: a full-viewport overlay such as the Emergency wall. While one is open, only what is inside it glows.</li>
+    </ul>
+    <p>The library's own instruments are already marked. The element reflects what it is doing in <code>data-state</code> (<code>inactive</code>, <code>off</code>, <code>starting</code>, <code>running</code>, <code>unavailable</code> or <code>lost</code>) and dispatches <code>eva-state</code> when that changes.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Adding a theme</h2>
+    <p>A theme only restyles, so a new one in the Original family is a block of tokens. Scope it to a new <code>data-theme</code> value and override the <code>--eva-*</code> names. Written outside a layer, it needs nothing else to take effect.</p>
+    <eva-site-code label="night.css">
+      <script type="text/plain">
+        .eva-shell[data-theme="night"] {
+          --eva-bg: #05070a;
+          --eva-surface: #0a0e14;
+          --eva-surface-2: #10161f;
+          --eva-accent: #7fd1ff;
+          --eva-accent-ink: #05070a;
+          --eva-border: rgba(127, 209, 255, 0.5);
+          --eva-border-soft: rgba(127, 209, 255, 0.24);
+          --eva-ink: #e6eef5;
+          --eva-muted: rgba(230, 238, 245, 0.62);
+          --eva-glow: 0 0 12px rgba(127, 209, 255, 0.4);
+        }
+        body.eva-page:has(.eva-shell[data-theme="night"]) {
+          background-color: #05070a;
+        }
+      </script>
+    </eva-site-code>
+    <p>An unknown theme name draws the canvases with the original skin; set the <code>--hf-*</code> and <code>--wf-*</code> properties in the same block if they should follow. Check the alarm colour on every piece that uses <code>--eva-alert</code>, and set the glow tokens to <code>none</code> if the theme should be flat. <code>themeOf()</code> returns your name as it is; <code>EVA_THEMES</code> lists only the built-in six.</p>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

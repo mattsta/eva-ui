@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Map · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/system-map.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>System Map</h1><span data-demo-themes></span></header>
+
+    <section>
+      <h2>Sample systems: fail them node by node</h2>
+      <div class="eva-sysmap-demo">
+        <div class="demo-row" style="justify-content: space-between; align-items: center">
+          <div class="eva-seg" role="radiogroup" aria-label="Sample system" id="sample">
+            <button class="eva-seg-item" role="radio" type="button" value="triad">TRIAD</button>
+            <button class="eva-seg-item" role="radio" type="button" value="cluster">CLUSTER</button>
+            <button class="eva-seg-item" role="radio" type="button" value="fleet">FLEET</button>
+          </div>
+          <div class="demo-row" style="gap: 10px; align-items: center">
+            <span class="eva-sysmap-demo-meta" id="failed-meta">FAILED <strong id="failed-count">00</strong></span>
+            <button class="eva-btn" data-variant="emergency" type="button" id="fail-next"></button>
+          </div>
+        </div>
+        <eva-system-map id="main"></eva-system-map>
+        <div class="eva-sysmap-demo-meta">SELECTED <strong id="main-selected">NONE</strong></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Usage: nodes, links and groups as JSON, layout auto</h2>
+      <eva-system-map id="usage" center="gw">
+        <script type="application/json">
+        {
+          "nodes": [
+            { "id": "gw", "label": "GATEWAY" },
+            { "id": "db", "label": "DB", "code": "1", "group": "data", "hub": true, "value": "PRIMARY" },
+            { "id": "db2", "label": "DB", "code": "2", "group": "data", "value": "REPLICA" },
+            { "id": "api", "label": "API", "code": "1", "group": "app", "status": "warn", "value": "P99 480MS" },
+            { "id": "api2", "label": "API", "code": "2", "group": "app", "status": "fail" }
+          ],
+          "links": [
+            { "from": "gw", "to": "db", "weight": 3 },
+            { "from": "gw", "to": "api", "weight": 3 },
+            { "from": "db", "to": "db2", "label": "REPL" },
+            { "from": "api", "to": "api2" }
+          ],
+          "groups": [{ "id": "data", "label": "DATA" }, { "id": "app", "label": "APP" }],
+          "plate": { "code": "SYS-01", "lines": ["ENV : PROD"], "title": "系統図" }
+        }
+        </script>
+      </eva-system-map>
+    </section>
+
+    <section>
+      <h2>Triad, berserk: the third chamber rejects</h2>
+      <eva-system-map id="berserk"></eva-system-map>
+    </section>
+
+    <section>
+      <h2>Kubernetes: a worker node down</h2>
+      <eva-system-map id="k8s"></eva-system-map>
+    </section>
+
+    <section>
+      <h2>Fleet: vehicles by region, a relay lost</h2>
+      <eva-system-map id="fleet"></eva-system-map>
+    </section>
+
+    <section>
+      <h2>Failure cascade: SystemMapCascade</h2>
+      <div class="eva-sysmap-demo">
+        <div class="demo-row" style="gap: 10px; align-items: center">
+          <button class="eva-btn" data-variant="emergency" type="button" id="cascade-start">START CASCADE</button>
+          <button class="eva-btn" type="button" id="cascade-stop">STOP</button>
+          <button class="eva-btn" type="button" id="cascade-reset">RESET</button>
+          <span class="eva-sysmap-demo-meta" id="cascade-meta">STATE <strong id="cascade-state">READY</strong></span>
+        </div>
+        <eva-system-map id="cascade"></eva-system-map>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ring: every node on one ring</h2>
+      <eva-system-map id="ring" layout="ring" center="bus" default-selected="s3"></eva-system-map>
+    </section>
+
+    <section style="max-width: 560px">
+      <h2>Compact, for a dashboard card</h2>
+      <eva-system-map id="compact" compact></eva-system-map>
+    </section>
+  </main>
+</div>
+<script type="module">
+import {
+  SystemMapCascade,
+  systemMapFail,
+  systemMapTriad,
+  systemMapKubernetes,
+  systemMapFleet,
+} from "../js/components/system-map.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+
+/* ---- sample systems ----------------------------------------------------- */
+const SAMPLES = {
+  triad: { build: (failed) => systemMapTriad("contact", failed), order: ["medulla", "cortex", "thalamus"] },
+  cluster: { build: (failed) => systemMapKubernetes(failed), order: ["node-c", "node-a", "node-b", "node-d"] },
+  fleet: {
+    build: (failed) => systemMapFleet(failed),
+    order: ["relay-east", "relay-north", "relay-south", "relay-west"],
+  },
+};
+const main = $("main");
+let sample = SAMPLES[params.get("sample")] ? params.get("sample") : "triad";
+let failed = [];
+
+function drawMain() {
+  const { build, order } = SAMPLES[sample];
+  const data = build(failed);
+  main.data = data;
+  for (const b of $("sample").children) {
+    const on = b.value === sample;
+    b.setAttribute("aria-checked", String(on));
+    b.toggleAttribute("data-checked", on);
+    b.tabIndex = on ? 0 : -1;
+  }
+  const next = data.nodes.find((n) => n.id === order[failed.length]);
+  $("failed-count").textContent = String(failed.length).padStart(2, "0");
+  $("failed-meta").toggleAttribute("data-hot", failed.length > 0);
+  $("fail-next").textContent = next ? `FAIL ${next.code ? `${next.label}·${next.code}` : next.label}` : "RESTORE ALL";
+}
+$("sample").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  sample = b.value;
+  failed = [];
+  main.selected = null;
+  drawMain();
+});
+$("fail-next").addEventListener("click", () => {
+  const { order } = SAMPLES[sample];
+  failed = failed.length < order.length ? [...failed, order[failed.length]] : [];
+  drawMain();
+});
+main.addEventListener("eva-select", (e) => {
+  $("main-selected").textContent = e.detail.node ? e.detail.node.id.toUpperCase() : "NONE";
+});
+drawMain();
+
+/* ---- examples ----------------------------------------------------------- */
+$("berserk").data = systemMapTriad("berserk");
+$("k8s").data = systemMapKubernetes();
+$("fleet").data = systemMapFleet(["relay-east"]);
+$("compact").data = systemMapTriad("critical");
+
+$("ring").data = systemMapFail(
+  {
+    nodes: [
+      { id: "bus", label: "DATA BUS" },
+      ...["SENSOR", "SENSOR", "PUMP", "PUMP", "VALVE", "VALVE", "RELAY"].map((label, i) => ({
+        id: `s${i + 1}`,
+        label,
+        code: String(i + 1),
+        kind: label.toLowerCase(),
+        status: i === 1 ? "warn" : i === 4 ? "idle" : "ok",
+        verdict: i === 2 ? "pending" : undefined,
+        value: `${40 + i * 7}%`,
+        meta: [`PORT : ${i + 1}`],
+      })),
+    ],
+    links: Array.from({ length: 7 }, (_, i) => ({ from: `s${i + 1}`, to: "bus", status: i === 5 ? "offline" : undefined })),
+    plate: { code: "BUS-7", lines: ["RING : 7 DROPS", "RATE : 1 MBIT"], title: "環状" },
+  },
+  ["s7"],
+);
+
+/* ---- cascade ------------------------------------------------------------ */
+const cascade = new SystemMapCascade(systemMapFleet(), { duration: 2500, stage: 300 });
+cascade.attach($("cascade"));
+cascade.addEventListener("change", () => {
+  $("cascade-state").textContent = cascade.done ? "ALL DOWN" : cascade.running ? "SPREADING" : cascade.elapsed === null ? "READY" : "HELD";
+  $("cascade-meta").toggleAttribute("data-hot", cascade.elapsed !== null);
+});
+$("cascade-start").addEventListener("click", () => cascade.start());
+$("cascade-stop").addEventListener("click", () => cascade.stop());
+$("cascade-reset").addEventListener("click", () => cascade.reset());
+// ?cascade=1 starts it on load; ?cascade=hold stops it mid-way
+if (params.has("cascade")) {
+  cascade.start();
+  if (params.get("cascade") === "hold") setTimeout(() => cascade.stop(), 1300);
+}
+
+// for screenshots: ?press=cortex clicks that slab of the first map, then presses Enter on the centre plate twice
+if (params.has("press")) {
+  await new Promise((r) => setTimeout(r, 200));
+  const slab = [...main.querySelectorAll(".eva-sm-slab")].find((g) => g.getAttribute("aria-label").toLowerCase().startsWith(params.get("press")));
+  slab?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  const usage = $("usage");
+  const core = usage.querySelector(".eva-sm-core");
+  core.focus();
+  core.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await new Promise((r) => setTimeout(r, 50));
+  usage.dataset.focusKept = String(document.activeElement === core && core.isConnected);
+  $("fail-next").click();
+}
+</script>
+</body>
+</html>

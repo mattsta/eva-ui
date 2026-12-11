@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table · eva-ui</title>
+<meta name="description" content="Table: classes for a native table with a hairline grid and tabular monospace numbers.">
+<link rel="icon" href="../favicon.svg">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../../css/fonts-google.css">
+<link rel="stylesheet" href="../../css/eva.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../../js/eva.js"></script>
+<script type="module" src="../site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="doc">
+
+  <p class="eva-doc-desc">Tabular telemetry data. Two classes on a native <code>&lt;table&gt;</code> and its wrapper give a hairline grid, a ruled header and monospace cells. No script.</p>
+
+  <eva-site-example>
+    <template>
+      <div class="eva-table-wrap">
+        <table class="eva-table">
+          <thead>
+            <tr><th>CODE</th><th>SECTOR</th><th>TEMP</th><th>INT</th><th>STATUS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="eva-td-mono">K4-01</td><td>CRANIAL / A10 LINK</td><td class="eva-td-mono">46.2°C</td><td class="eva-td-mono">86%</td><td><span class="eva-badge" data-variant="mint">NOMINAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-03</td><td>PORT RESTRAINT PYLON</td><td class="eva-td-mono">118.4°C</td><td class="eva-td-mono">34%</td><td><span class="eva-badge" data-variant="emergency">CRITICAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-05</td><td>STERNAL BIO-CORE</td><td class="eva-td-mono">139.6°C</td><td class="eva-td-mono">41%</td><td><span class="eva-badge" data-variant="emergency">CRITICAL</span></td></tr>
+            <tr><td class="eva-td-mono">K4-06</td><td>THORACIC LCL DUCT</td><td class="eva-td-mono">74.1°C</td><td class="eva-td-mono">68%</td><td><span class="eva-badge" data-variant="amber">ALERT</span></td></tr>
+            <tr><td class="eva-td-mono">K4-08</td><td>PELVIC GIMBAL SERVO</td><td class="eva-td-mono">42.0°C</td><td class="eva-td-mono">90%</td><td><span class="eva-badge" data-variant="mint">NOMINAL</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </eva-site-example>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Installation</h2>
+    <eva-site-install css="primitives/forms.css"></eva-site-install>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Usage</h2>
+    <p>Write an ordinary table inside an <code>.eva-shell</code>, add <code>eva-table</code> to it and wrap it in a <code>.eva-table-wrap</code>. The wrapper draws the outer border and scrolls sideways when the table is wider than its container. Add <code>eva-td-mono</code> to cells that hold numbers so their digits line up down the column.</p>
+    <eva-site-code label="html">
+      <script type="text/plain">
+        <div class="eva-table-wrap">
+          <table class="eva-table">
+            <thead>
+              <tr><th>CODE</th><th>SECTOR</th><th>TEMP</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="eva-td-mono">K4-01</td>
+                <td>CRANIAL / A10 LINK</td>
+                <td class="eva-td-mono">46.2°C</td>
+              </tr>
+              <tr>
+                <td class="eva-td-mono">K4-03</td>
+                <td>PORT RESTRAINT PYLON</td>
+                <td class="eva-td-mono">118.4°C</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </script>
+    </eva-site-code>
+  </section>
+
+  <section class="eva-doc-section eva-examples">
+    <h2 class="eva-doc-h2">Examples</h2>
+
+    <eva-site-example heading="With a caption">
+      <p class="eva-example-desc">A <code>&lt;caption&gt;</code> is set in the header face above the grid, and names the table for assistive technology.</p>
+      <template>
+        <div class="eva-table-wrap" style="max-width: 480px">
+          <table class="eva-table">
+            <caption>TRIAD VOTE · MOTION 0417</caption>
+            <thead>
+              <tr><th scope="col">NODE</th><th scope="col">LATENCY</th><th scope="col">VERDICT</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>THALAMUS·1</td><td class="eva-td-mono">12 ms</td><td>APPROVED</td></tr>
+              <tr><td>CORTEX·2</td><td class="eva-td-mono">9 ms</td><td>APPROVED</td></tr>
+              <tr><td>MEDULLA·3</td><td class="eva-td-mono">104 ms</td><td>REJECTED</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+    </eva-site-example>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">API Reference</h2>
+    <p>Table is a set of classes on native table markup. There are no attributes of its own.</p>
+    <div class="eva-table-wrap">
+      <table class="eva-table eva-props-table">
+        <thead>
+          <tr><th>Class</th><th>On</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>eva-table-wrap</td><td>div</td><td>The outer border. Full width, and scrolls horizontally when the table overflows.</td></tr>
+          <tr><td>eva-table</td><td>table</td><td>Hairline grid with tabular monospace numbers: a ruled header row in the telop face, hairlines between rows, none after the last.</td></tr>
+          <tr><td>eva-td-mono</td><td>td</td><td>Locks numeric cells to tabular figures.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Anything can sit in a cell: the status column above holds <a href="badge.html">badges</a>.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Events</h2>
+    <p>None. A table only displays.</p>
+  </section>
+
+  <section class="eva-doc-section">
+    <h2 class="eva-doc-h2">Accessibility</h2>
+    <ul>
+      <li>It is a native table, so rows, columns and headers are announced as such. Keep the header row in <code>&lt;thead&gt;</code> with <code>&lt;th&gt;</code> cells.</li>
+      <li>Add <code>scope="col"</code> or <code>scope="row"</code> when a table has both header rows and header columns.</li>
+      <li>Name the table with a <code>&lt;caption&gt;</code>, or <code>aria-label</code> on the <code>&lt;table&gt;</code>.</li>
+      <li>When the wrapper can scroll, give it <code>tabindex="0"</code>, <code>role="region"</code> and an <code>aria-label</code> so keyboard users can scroll it.</li>
+    </ul>
+  </section>
+
+</eva-site-page>
+</div>
+</body>
+</html>

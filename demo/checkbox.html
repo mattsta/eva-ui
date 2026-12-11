@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkbox · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+<script type="module">
+const stages = document.getElementById("stages");
+const verified = document.getElementById("verified");
+stages.addEventListener("change", () => {
+  const boxes = stages.querySelectorAll("input");
+  verified.textContent = `${stages.querySelectorAll("input:checked").length} / ${boxes.length}`;
+});
+document.getElementById("partial").indeterminate = true;
+</script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Checkbox</h1><span data-demo-themes></span></header>
+
+    <section style="max-width: 440px">
+      <h2>Checkbox group</h2>
+      <div class="eva-check-group" role="group" aria-label="Launch sequence pre-flight checks" id="stages">
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="lcl" checked>
+          <span class="eva-check-label">LCL Pressurization (99.998%)</span><span class="eva-check-jp">LCL注水</span>
+        </label>
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="a10" checked>
+          <span class="eva-check-label">A10 Nerve Synapse Bridge</span><span class="eva-check-jp">神経接続</span>
+        </label>
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="umbilical">
+          <span class="eva-check-label">External Umbilical Cable Lock</span><span class="eva-check-jp">外部電源</span>
+        </label>
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="bolts">
+          <span class="eva-check-label">Release Shoulder Restraint Bolts</span><span class="eva-check-jp">拘束具</span>
+        </label>
+      </div>
+      <div class="eva-inline-meta">VERIFIED STAGES: <strong id="verified">2 / 4</strong></div>
+    </section>
+    <section style="max-width: 440px">
+      <h2>Disabled and indeterminate</h2>
+      <div class="eva-check-group" role="group" aria-label="Sealed checks">
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="sealed-on" checked disabled>
+          <span class="eva-check-label">Entry Plug Inserted</span><span class="eva-check-jp">挿入</span>
+        </label>
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="sealed-off" disabled>
+          <span class="eva-check-label">Auxiliary Power Coupling</span><span class="eva-check-jp">補助電源</span>
+        </label>
+        <label class="eva-check-row">
+          <input type="checkbox" class="eva-check-box" name="stage" value="partial" id="partial">
+          <span class="eva-check-label">Restraint Bolts (partial)</span><span class="eva-check-jp">一部解除</span>
+        </label>
+      </div>
+    </section>
+    <section>
+      <h2>Without a row</h2>
+      <div class="eva-wrap-row" style="justify-content: flex-start">
+        <input type="checkbox" class="eva-check-box" aria-label="Unchecked">
+        <input type="checkbox" class="eva-check-box" aria-label="Checked" checked>
+        <input type="checkbox" class="eva-check-box" aria-label="Disabled" checked disabled>
+        <label class="eva-check-label" style="display: inline-flex; align-items: center; gap: 8px"><input type="checkbox" class="eva-check-box" checked> Inline label</label>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

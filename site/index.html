@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eva-ui · Overview</title>
+<meta name="description" content="eva-ui: 41 framework-free components for alarms, telemetry and control rooms, in six themes. Plain CSS and plain ES modules.">
+<link rel="icon" href="favicon.svg">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="overview.css">
+<script type="module" src="../js/eva.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+<eva-site-page layout="wide">
+
+  <div class="eva-overview">
+    <section class="eva-home-hero">
+      <h1 class="eva-home-title">
+        <span class="eva-hero-jp" lang="ja">新世紀部品体系</span>
+        <span class="eva-hero-en">EVANGELION UI</span>
+      </h1>
+      <p class="eva-home-lede">41 accessible components for alarms, telemetry and control rooms, in six themes. Plain CSS and ES modules, no build step. MIT licensed.</p>
+      <div class="eva-home-actions">
+        <a class="eva-btn" data-variant="primary" href="components/index.html">COMPONENTS <span class="eva-home-arrow">→</span></a>
+        <a class="eva-btn" data-variant="secondary" href="docs/installation.html">INSTALL</a>
+      </div>
+    </section>
+
+    <section class="eva-dash" aria-label="Live dashboard built from eva-ui components">
+      <div class="eva-dash-bar">
+        <div class="eva-dash-bar-left">
+          <span class="eva-dash-jp" lang="ja">統合戦術盤</span>
+          <span class="eva-dash-unit">UNIT KESTREL-04 · ACTIVE</span>
+        </div>
+        <div class="eva-dash-bar-right">
+          <div class="eva-seg" role="radiogroup" aria-label="Combat alert level" id="dash-level">
+            <label class="eva-seg-item" data-tone="mint"><input type="radio" name="dash-level" value="standby">STANDBY</label>
+            <label class="eva-seg-item"><input type="radio" name="dash-level" value="contact">PATTERN BLUE</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="dash-level" value="critical" checked>CRITICAL</label>
+            <label class="eva-seg-item" data-tone="alert"><input type="radio" name="dash-level" value="berserk">BERSERK 400%</label>
+          </div>
+          <button class="eva-btn eva-dash-emg" data-variant="emergency" type="button" data-eva-emergency="#dash-emergency">EMERGENCY</button>
+        </div>
+      </div>
+
+      <eva-countdown class="eva-dash-cd" data-span="6" id="dash-countdown" duration="300" remaining="294.08" charge-max="600"
+        tempo="racing" power="internal" running></eva-countdown>
+
+      <div class="eva-kpi-grid" data-span="6">
+        <div class="eva-kpi-card">
+          <div class="eva-kpi-top"><span>SYNCHRO RATIO</span><span class="eva-kpi-jp" lang="ja">同調率</span></div>
+          <div class="eva-kpi-val" id="dash-kpi-sync" data-tone="mint">73.4%</div>
+          <div class="eva-kpi-sub" id="dash-kpi-sync-sub">A10 TRIM +12</div>
+        </div>
+        <div class="eva-kpi-card">
+          <div class="eva-kpi-top"><span>A.T. NEUTRALIZATION</span><span class="eva-kpi-jp" lang="ja">中和率</span></div>
+          <div class="eva-kpi-val" id="dash-kpi-field" data-tone="amber">63%</div>
+          <div class="eva-kpi-sub" id="dash-kpi-field-sub">COUNTER 74 KU</div>
+        </div>
+        <div class="eva-kpi-card">
+          <div class="eva-kpi-top"><span>HOSTILE TARGET</span><span class="eva-badge" id="dash-kpi-target-badge" data-variant="blue">PATTERN: BLUE</span></div>
+          <div class="eva-kpi-val" id="dash-kpi-target">364M</div>
+          <div class="eva-kpi-sub">ENTITY-IX // SERAPHIM-TYPE</div>
+        </div>
+        <div class="eva-kpi-card">
+          <div class="eva-kpi-top"><span>PLUG DEPTH</span><span class="eva-kpi-jp" lang="ja">深度</span></div>
+          <div class="eva-kpi-val" id="dash-kpi-depth" data-tone="blue">-17.6</div>
+          <div class="eva-kpi-sub" id="dash-kpi-depth-sub">TOXICITY 67% · LCL 99.98%</div>
+        </div>
+      </div>
+
+      <div class="eva-dash-card" data-span="6">
+        <div class="eva-dash-card-head">
+          <span class="eva-dash-card-title">SYNAPSE CONNECTORS // <span lang="ja">神経接続</span> · <span id="dash-cb-count">62/95</span></span>
+          <a class="eva-crumb-btn" href="components/connectors.html">DOCS ↗</a>
+        </div>
+        <div class="eva-dash-card-body eva-dash-cb-body">
+          <eva-connectors id="dash-connectors"></eva-connectors>
+        </div>
+      </div>
+
+      <div class="eva-dash-card" data-span="6">
+        <div class="eva-dash-card-head">
+          <span class="eva-dash-card-title">A.T. FIELD MONITOR // <span lang="ja">絶対領域</span></span>
+          <a class="eva-crumb-btn" href="components/hex-field.html">DOCS ↗</a>
+        </div>
+        <div class="eva-dash-atf-wrap">
+          <eva-hex-field id="dash-field" mode="operation" intensity="63" spread-duration="6" spread-curve="exponential" nameplate="差し迫った脅威" eyebrow="KESTREL-04"
+            heading="FIELD IN OPERATION" subtitle="FIELD STRENGTH AT ABSOLUTE LIMIT"></eva-hex-field>
+        </div>
+      </div>
+
+      <eva-sync-block class="eva-dash-sync" id="dash-sync" source="KESTREL-04 · PHASE MONITOR" show-scope="false"></eva-sync-block>
+
+      <div class="eva-dash-chart" data-span="6">
+        <eva-bar-chart id="dash-output" heading="Core output" heading-jp="出力観測" description="Shift 3 · core draw by hour"
+          x-key="hour" spike="false" spike-scale="1.7" warn="150" alert="190" highlight="[10,13]"
+          series='[{"key":"core","label":"CORE","tone":"mint"}]' tags='["SECTOR 9","KESTREL-04"]'
+          status='[{"label":"SOURCE","value":"INTERNAL","tone":"amber"},{"label":"HEAT","value":"CRITICAL","tone":"red"}]'></eva-bar-chart>
+      </div>
+      <div class="eva-dash-chart" data-span="6">
+        <eva-area-chart id="dash-power" heading="Power draw" heading-jp="電力消費"
+          description="Internal battery against the umbilical, last 30 days" x-key="day" stacked axes legend height="240"
+          series='[{"key":"external","label":"EXTERNAL","tone":"blue"},{"key":"internal","label":"INTERNAL","tone":"amber"}]'></eva-area-chart>
+      </div>
+
+      <div class="eva-dash-card eva-dash-harmonics-card" data-span="6">
+        <div class="eva-dash-card-head">
+          <div><span class="eva-dash-card-title">PHASE HARMONICS // <span lang="ja">同調波形</span></span></div>
+          <a class="eva-crumb-btn" href="components/waveform.html">DOCS ↗</a>
+        </div>
+        <div class="eva-dash-harmonics">
+          <eva-waveform id="dash-wave" phase="12" aria-label="Live dual-phase waveform"></eva-waveform>
+        </div>
+      </div>
+
+      <div class="eva-stack-md eva-dash-stack" data-span="6">
+        <div class="eva-dash-card">
+          <div class="eva-dash-card-head">
+            <span class="eva-dash-card-title">LIFE &amp; SHIELD METERS // <span lang="ja">計器棒</span></span>
+            <a class="eva-crumb-btn" href="components/meter.html">DOCS ↗</a>
+          </div>
+          <div class="eva-dash-card-body eva-stack-md">
+            <eva-level-bars id="dash-life" aria-label="Sector integrity" segments="7" threshold="55"></eva-level-bars>
+            <eva-progress id="dash-neutral" label="FIELD NEUTRALIZATION" value="63" show-value tone="mint"></eva-progress>
+            <eva-meter id="dash-contam" label="CONTAMINATION" value="67" show-value tone="red"></eva-meter>
+          </div>
+        </div>
+        <div class="eva-dash-card">
+          <div class="eva-dash-card-head">
+            <span class="eva-dash-card-title">TRIAD CONSENSUS // <span lang="ja">三層決議</span></span>
+          </div>
+          <div class="eva-dash-sysmap">
+            <eva-system-map id="dash-triad" layout="triad" compact label="Triad consensus"></eva-system-map>
+          </div>
+        </div>
+      </div>
+
+      <div class="eva-dash-card" data-span="6">
+        <div class="eva-dash-card-head">
+          <span class="eva-dash-card-title">SECTOR TELEMETRY // <span lang="ja">機体各部監視</span></span>
+          <a class="eva-crumb-btn" href="components/table.html">DOCS ↗</a>
+        </div>
+        <div class="eva-table-wrap" style="border: 0">
+          <table class="eva-table">
+            <thead>
+              <tr><th>CODE</th><th>SECTOR</th><th>TEMP</th><th>INT</th><th>STATUS</th></tr>
+            </thead>
+            <tbody id="dash-sectors"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="eva-dash-card" data-span="6">
+        <div class="eva-dash-card-head">
+          <span class="eva-dash-card-title">COMBAT CHECKLIST // <span lang="ja">確認項目</span></span>
+          <a class="eva-crumb-btn" href="components/checkbox.html">DOCS ↗</a>
+        </div>
+        <div class="eva-dash-card-body">
+          <div class="eva-check-group" role="group" aria-label="Combat readiness checklist" id="dash-checks">
+            <label class="eva-check-row">
+              <input type="checkbox" class="eva-check-box" checked>
+              <span class="eva-check-label">LCL Entry Plug Pressurized</span><span class="eva-check-jp" lang="ja">LCL注水</span>
+            </label>
+            <label class="eva-check-row">
+              <input type="checkbox" class="eva-check-box" checked>
+              <span class="eva-check-label">A10 Synapse Bridge Online</span><span class="eva-check-jp" lang="ja">神経接続</span>
+            </label>
+            <label class="eva-check-row">
+              <input type="checkbox" class="eva-check-box" checked>
+              <span class="eva-check-label">GeoFront Armor Plates Raised</span><span class="eva-check-jp" lang="ja">隔壁封鎖</span>
+            </label>
+            <label class="eva-check-row">
+              <input type="checkbox" class="eva-check-box" id="dash-check-bolts">
+              <span class="eva-check-label">Release Restraint Bolts</span><span class="eva-check-jp" lang="ja">制限解除</span>
+            </label>
+          </div>
+          <div class="eva-inline-meta eva-dash-meta">
+            <span>CHECKS ARMED: <strong id="dash-checks-count">3/4</strong></span>
+            <span>PYLONS: <strong id="dash-pylons">LOCKED</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <eva-emergency id="dash-emergency" code="K4-ALM-0712 · SECTOR 9">Containment pressure lost in the lower cage. KESTREL-04 restraint bolts are holding on reserve power.</eva-emergency>
+
+  </div>
+
+</eva-site-page>
+</div>
+<script type="module">
+  // The dashboard's wiring: one alert level drives every panel.
+  import { CONNECTORS_TOTAL, connectorsAutoplay, connectorsPreset } from "../js/components/connectors.js";
+  import { syncPreset } from "../js/lib/sync-model.js";
+  import { systemMapTriad } from "../js/lib/system-map.js";
+  import { BAR_SHIFT, areaDays } from "../js/lib/charts.js";
+
+  const $ = (id) => document.getElementById(id);
+
+  // what each alert level reads; the instruments take their presets by the same name
+  const LEVELS = {
+    standby: {
+      sync: 85.1, trim: 4, field: 33, fieldSub: "COUNTER 38 KU", target: 1420, badge: ["NO CONTACT", null],
+      depth: 14.8, toxicity: 20, tempo: "slow", power: "external", phase: 4, cranial: 48.0,
+      status: [["SOURCE", "UMBILICAL", "mint"], ["HEAT", "NOMINAL", "amber"]],
+    },
+    contact: {
+      sync: 81.5, trim: 9, field: 52, fieldSub: "COUNTER 61 KU", target: 690, badge: ["PATTERN: BLUE", "blue"],
+      depth: -3.2, toxicity: 41, tempo: "normal", power: "external", phase: 9, cranial: 52.2,
+      status: [["SOURCE", "UMBILICAL", "amber"], ["HEAT", "RISING", "amber"]],
+    },
+    critical: {
+      sync: 73.4, trim: 12, field: 63, fieldSub: "COUNTER 74 KU", target: 364, badge: ["PATTERN: BLUE", "blue"],
+      depth: -17.6, toxicity: 67, tempo: "racing", power: "internal", phase: 12, cranial: 57.4,
+      status: [["SOURCE", "INTERNAL", "amber"], ["HEAT", "CRITICAL", "red"]],
+    },
+    berserk: {
+      sync: 400, trim: 31, field: 100, fieldSub: "SHIELD BREACHED", target: 118, badge: ["PATTERN: BLUE", "emergency"],
+      depth: -52.4, toxicity: 93, tempo: "danger", power: "internal", phase: 31, cranial: 62.6,
+      status: [["SOURCE", "SURGE", "red"], ["LIMITER", "RELEASED", "red"]],
+    },
+  };
+
+  // sector telemetry: the table and the integrity columns read the same rows
+  const sectors = (level) => {
+    const berserk = level === "berserk";
+    return [
+      { code: "K4-01", key: "CRAN", name: "CRANIAL / A10 LINK", temp: LEVELS[level].cranial, int: berserk ? 68 : 90 },
+      { code: "K4-03", key: "PYL-L", name: "PORT RESTRAINT PYLON", temp: 111.3, int: berserk ? 35 : 49 },
+      { code: "K4-05", key: "CORE", name: "STERNAL BIO-CORE", temp: 126.7, int: 55 },
+      { code: "K4-06", key: "THOR", name: "THORACIC LCL DUCT", temp: 67.7, int: 75 },
+      { code: "K4-08", key: "PELV", name: "PELVIC GIMBAL SERVO", temp: 41.8, int: 91 },
+    ];
+  };
+  const statusOf = (s) => (s.int < 50 ? ["CRITICAL", "emergency"] : s.int < 70 ? ["ALERT", "amber"] : ["NOMINAL", "mint"]);
+
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  const wall = $("dash-connectors");
+  const auto = connectorsAutoplay(wall, connectorsPreset("critical"), {
+    onValue: (ids) => ($("dash-cb-count").textContent = `${ids.length}/${CONNECTORS_TOTAL}`),
+  });
+  // a click on the wall is the user's: the loop carries on from the preset at the next step
+
+  $("dash-output").data = BAR_SHIFT;
+  $("dash-power").data = areaDays(30);
+
+  function apply(level) {
+    const L = LEVELS[level];
+    const berserk = level === "berserk";
+
+    // KPI tiles
+    Object.assign($("dash-kpi-sync"), { textContent: `${L.sync.toFixed(1)}%` }).dataset.tone = berserk ? "alert" : "mint";
+    $("dash-kpi-sync-sub").textContent = `A10 TRIM +${L.trim}`;
+    Object.assign($("dash-kpi-field"), { textContent: `${L.field}%` }).dataset.tone = berserk ? "mint" : "amber";
+    $("dash-kpi-field-sub").textContent = L.fieldSub;
+    $("dash-kpi-target").textContent = `${L.target}M`;
+    const badge = $("dash-kpi-target-badge");
+    badge.textContent = L.badge[0];
+    if (L.badge[1]) badge.dataset.variant = L.badge[1];
+    else delete badge.dataset.variant;
+    Object.assign($("dash-kpi-depth"), { textContent: `${L.depth > 0 ? "+" : ""}${L.depth.toFixed(1)}` }).dataset.tone = berserk ? "alert" : "blue";
+    $("dash-kpi-depth-sub").textContent = `TOXICITY ${L.toxicity}% · LCL 99.98%`;
+
+    // countdown: the level sets the drain and the supply; the panel's own controls still work
+    // berserk is past the activation limit: the clock is spent until the level drops
+    const clock = $("dash-countdown");
+    Object.assign(clock, { tempo: L.tempo, power: L.power });
+    if (berserk) clock.remaining = 0;
+    else if (clock.remaining === 0) clock.remaining = 294.08;
+    if (!berserk) clock.start();
+
+    // instruments
+    auto.target = connectorsPreset(level);
+    Object.assign($("dash-sync"), syncPreset(level));
+    $("dash-triad").data = systemMapTriad(level);
+    $("dash-wave").phase = L.phase;
+    Object.assign(
+      $("dash-field"),
+      berserk
+        ? {
+            mode: "spread",
+            intensity: L.field,
+            heading: "",
+            eyebrow: "",
+            subtitle: "",
+            tags: [
+              { code: "SECTOR K4-17", label: "OUTER HULL PLATING" },
+              { code: "SECTOR K4-18", label: "PRIMARY COOLANT LOOP" },
+            ],
+            alarm: { line: "CONTAMINATED AREA", word: "ALERT" },
+          }
+        : {
+            mode: "operation",
+            intensity: L.field,
+            eyebrow: "KESTREL-04",
+            heading: "FIELD IN OPERATION",
+            subtitle: "FIELD STRENGTH AT ABSOLUTE LIMIT",
+            tags: null,
+            alarm: null,
+          },
+    );
+
+    // charts and meters
+    const output = $("dash-output");
+    output.status = L.status.map(([label, value, tone]) => ({ label, value, tone }));
+    output.highlight = level === "standby" ? [] : [10, 13];
+    output.spike = berserk;
+    $("dash-neutral").value = L.field;
+    $("dash-contam").value = L.toxicity;
+
+    const rows = sectors(level);
+    $("dash-life").columns = rows.map((s) => ({ key: s.key, label: s.key, value: s.int }));
+    $("dash-sectors").replaceChildren(
+      ...rows.map((s) => {
+        const [word, variant] = statusOf(s);
+        const badgeEl = el("span", { className: "eva-badge", textContent: word });
+        badgeEl.dataset.variant = variant;
+        return el(
+          "tr",
+          {},
+          el("td", { className: "eva-td-mono", textContent: s.code }),
+          el("td", { textContent: s.name }),
+          el("td", { className: "eva-td-mono", textContent: `${s.temp.toFixed(1)}°C` }),
+          el("td", { className: "eva-td-mono", textContent: `${s.int}%` }),
+          el("td", {}, badgeEl),
+        );
+      }),
+    );
+  }
+
+  await Promise.all(
+    ["eva-connectors", "eva-sync-block", "eva-system-map", "eva-waveform", "eva-hex-field", "eva-bar-chart", "eva-level-bars", "eva-countdown"].map(
+      (tag) => customElements.whenDefined(tag),
+    ),
+  );
+
+  const levels = $("dash-level");
+  levels.addEventListener("change", (event) => apply(event.target.value));
+  apply(levels.querySelector("input:checked").value);
+
+  // checklist: count what is armed; the last box releases the pylons
+  const checks = $("dash-checks");
+  const count = () => {
+    const boxes = [...checks.querySelectorAll("input")];
+    $("dash-checks-count").textContent = `${boxes.filter((b) => b.checked).length}/${boxes.length}`;
+    const released = $("dash-check-bolts").checked;
+    const pylons = $("dash-pylons");
+    pylons.textContent = released ? "RELEASED" : "LOCKED";
+    pylons.classList.toggle("eva-txt-alert", released);
+  };
+  checks.addEventListener("change", count);
+  count();
+</script>
+</body>
+</html>

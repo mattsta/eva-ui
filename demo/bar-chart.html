@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar Chart · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/bar-chart.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Bar Chart</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="eva-ac-gallery">
+        <div class="eva-ctrl-row eva-ac-wide">
+          <button class="eva-btn" data-variant="emergency" type="button" id="spike">SPIKE</button>
+          <button class="eva-btn" data-variant="secondary" type="button" id="reset">RESET</button>
+        </div>
+        <eva-bar-chart id="energy" class="eva-ac-wide" heading="Energy output" heading-jp="出力観測"
+          description="Shift 3 · core draw by hour" x-key="hour" spike="false" warn="150" alert="190"
+          series='[{"key":"core","label":"CORE","tone":"mint"}]' highlight="[3,10]" height="300"
+          tags='["SECTOR 9","KESTREL-04","CAGE 2"]' data-shift></eva-bar-chart>
+        <eva-bar-chart id="source" heading="Draw by source" heading-jp="電源" description="Stacked: core and auxiliary" x-key="hour"
+          series='[{"key":"core","label":"CORE","tone":"mint"},{"key":"aux","label":"AUX","tone":"blue"}]' axes legend
+          footer="Core peaked at 13:00" footer-note="Hourly, unit KESTREL-04"></eva-bar-chart>
+        <eva-bar-chart id="relay" heading="Relay load" heading-jp="負荷" description="One hour flagged" x-key="hour"
+          series='[{"key":"core","label":"LOAD","tone":"amber"}]' highlight="[4]"
+          status='[{"label":"RELAY","value":"HOLDING","tone":"mint"}]'></eva-bar-chart>
+      </div>
+    </section>
+    <section>
+      <h2>Highlighted columns</h2>
+      <eva-bar-chart heading="CORE OUTPUT" x-key="hour" series='[{"key":"core","label":"CORE","tone":"mint"}]' highlight="[3,10]"
+        status='[{"label":"RADIATION","value":"NEGATIVE"}]' data-shift></eva-bar-chart>
+    </section>
+    <section>
+      <h2>Warn and alert thresholds</h2>
+      <eva-bar-chart heading="SHIFT OUTPUT" x-key="hour" series='[{"key":"core","label":"CORE","tone":"mint"},{"key":"aux","label":"AUX","tone":"blue"}]'
+        warn="100" alert="130" axes legend data-shift></eva-bar-chart>
+    </section>
+    <section>
+      <h2>Range toggle and tags</h2>
+      <eva-bar-chart x-key="hour" series='[{"key":"core","label":"CORE","tone":"mint"}]' height="180"
+        ranges='[{"label":"14 H","points":14},{"label":"6 H","points":6}]'
+        tags='["UNIT KESTREL-04","SHIFT B"]' data-shift></eva-bar-chart>
+    </section>
+  </main>
+</div>
+<script type="module">
+import { BAR_SHIFT } from "../js/lib/charts.js";
+
+for (const chart of document.querySelectorAll("[data-shift]")) chart.data = BAR_SHIFT;
+document.querySelector("#source").data = BAR_SHIFT.slice(-8);
+document.querySelector("#relay").data = BAR_SHIFT.slice(0, 8);
+
+// the spike: the columns surge and the status lines turn red until reset
+const energy = document.querySelector("#energy");
+const CALM = [
+  { label: "SOURCE", value: "ANALYZING" },
+  { label: "RADIATION", value: "NEGATIVE" },
+  { label: "HEAT", value: "NEGATIVE" },
+];
+const SURGE = [
+  { label: "SOURCE", value: "SURGE", tone: "red" },
+  { label: "RADIATION", value: "RISING", tone: "red" },
+  { label: "HEAT", value: "CRITICAL", tone: "red" },
+];
+const setSpike = (on) => {
+  energy.spike = on;
+  energy.status = on ? SURGE : CALM;
+};
+setSpike(new URLSearchParams(location.search).has("spike"));
+document.querySelector("#spike").addEventListener("click", () => setSpike(true));
+document.querySelector("#reset").addEventListener("click", () => setSpike(false));
+// For static screenshots: ?hover=<chart index>:<0..1 across the plot> moves a
+// synthetic pointer over that chart; ?plot=<px> sizes every plot to that width.
+const params = new URLSearchParams(location.search);
+const charts = [...document.querySelectorAll("eva-bar-chart")];
+const frames = (n) => new Promise((done) => { const step = () => (n-- > 0 ? requestAnimationFrame(step) : done()); step(); });
+await frames(2);
+if (params.has("plot")) {
+  for (const chart of charts) {
+    const plot = chart.querySelector(".eva-ac-plot");
+    chart.style.width = `${chart.getBoundingClientRect().width - plot.getBoundingClientRect().width + Number(params.get("plot"))}px`;
+    chart.style.boxSizing = "border-box";
+  }
+  await frames(2);
+}
+for (const spec of params.getAll("hover")) {
+  const [index, at] = spec.split(":").map(Number);
+  const svg = charts[index]?.querySelector("svg");
+  if (!svg) continue;
+  const r = svg.getBoundingClientRect();
+  svg.dispatchEvent(new PointerEvent("pointermove", { clientX: r.left + r.width * at, clientY: r.top + r.height / 2, bubbles: true }));
+}
+</script>
+</body>
+</html>

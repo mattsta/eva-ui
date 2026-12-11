@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Plate · eva-ui</title>
+<link rel="stylesheet" href="../css/fonts-google.css">
+<link rel="stylesheet" href="../css/eva.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="../js/components/status-plate.js"></script>
+<script type="module" src="demo.js"></script>
+</head>
+<body class="eva-page">
+<div class="eva-shell">
+  <main class="demo">
+    <header class="demo-row"><h1>Status Plate</h1><span data-demo-themes></span></header>
+    <section>
+      <div class="demo-row">
+        <eva-status-plate live="false"></eva-status-plate>
+        <eva-status-plate tone="ok" live="false"></eva-status-plate>
+        <eva-status-plate tone="warn" live="false"></eva-status-plate>
+        <eva-status-plate tone="alert" live="false"></eva-status-plate>
+        <eva-status-plate tone="ok" label="IN STEP"></eva-status-plate>
+      </div>
+    </section>
+    <section>
+      <h2>Bare: tone only</h2>
+      <div class="demo-row"><eva-status-plate tone="ok" live="false"></eva-status-plate></div>
+    </section>
+    <section>
+      <h2>With secondary text</h2>
+      <div class="demo-row"><eva-status-plate tone="alert" label="REPLICA BEHIND" label-jp="遅延" live="false"></eva-status-plate></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
