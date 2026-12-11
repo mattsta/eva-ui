@@ -3,6 +3,8 @@
 A framework-free UI kit: plain CSS and plain JavaScript modules. No build step.
 Ported from [EVA-UI](https://www.ff.bio/ui/evangelion) (MIT).
 
+**Live site and docs: https://mattsta.github.io/eva-ui/**
+
 ```html
 <link rel="stylesheet" href="css/eva.css">
 <script type="module" src="js/eva.js"></script>
