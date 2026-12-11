@@ -11,10 +11,17 @@
     "./css/*": "./css/*",
     "./js/*": "./js/*"
   },
-  "files": ["css", "js", "docs", "LICENSE", "README.md"],
+  "files": [
+    "css",
+    "js",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "test": "node --test test/",
     "serve": "python3 -m http.server 4173",
-    "api": "node tools/api-reference.mjs"
+    "api": "node tools/api-reference.mjs && npx prettier --write docs/API.md",
+    "format": "npx prettier --write \"**/*.md\""
   }
 }

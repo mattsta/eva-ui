@@ -40,30 +40,28 @@ For a page one directory down (`site/components/x.html`, `site/docs/x.html`,
 ```html
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Button · eva-ui</title>
-<meta name="description" content="One sentence about the page.">
-<link rel="icon" href="../favicon.svg">
-<script src="../theme.js"></script>
-<link rel="stylesheet" href="../../css/fonts-google.css">
-<link rel="stylesheet" href="../../css/eva.css">
-<link rel="stylesheet" href="../site.css">
-<script type="module" src="../../js/eva.js"></script>
-<script type="module" src="../site.js"></script>
-</head>
-<body class="eva-page">
-<div class="eva-shell">
-<eva-site-page layout="doc">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Button · eva-ui</title>
+    <meta name="description" content="One sentence about the page." />
+    <link rel="icon" href="../favicon.svg" />
+    <script src="../theme.js"></script>
+    <link rel="stylesheet" href="../../css/fonts-google.css" />
+    <link rel="stylesheet" href="../../css/eva.css" />
+    <link rel="stylesheet" href="../site.css" />
+    <script type="module" src="../../js/eva.js"></script>
+    <script type="module" src="../site.js"></script>
+  </head>
+  <body class="eva-page">
+    <div class="eva-shell">
+      <eva-site-page layout="doc">
+        <p class="eva-doc-desc">One or two sentences under the title.</p>
 
-  <p class="eva-doc-desc">One or two sentences under the title.</p>
-
-  ... content ...
-
-</eva-site-page>
-</div>
-</body>
+        ... content ...
+      </eva-site-page>
+    </div>
+  </body>
 </html>
 ```
 
@@ -113,8 +111,13 @@ Methods: `setTheme(name)`, `openSearch()`, `toggleNav(force?)`,
 ```html
 <section class="eva-doc-section">
   <h2 class="eva-doc-h2">Usage</h2>
-  <p>Prose. <code>inline code</code> and <a href="card.html">links</a> are styled.</p>
-  <ul><li>Lists too.</li></ul>
+  <p>
+    Prose. <code>inline code</code> and <a href="card.html">links</a> are
+    styled.
+  </p>
+  <ul>
+    <li>Lists too.</li>
+  </ul>
 
   <div class="eva-doc-sub">
     <h3 class="eva-doc-h3">A sub-heading</h3>
@@ -143,11 +146,18 @@ once, in a `<template>`; it is rendered live and its source is shown.
   <p class="eva-example-desc"><code>formatValue</code> rewrites the readout.</p>
   <template>
     <div style="width: 100%; max-width: 360px">
-      <eva-progress id="pg-files" label="FILES" value="3" max="12" show-value></eva-progress>
+      <eva-progress
+        id="pg-files"
+        label="FILES"
+        value="3"
+        max="12"
+        show-value
+      ></eva-progress>
     </div>
 
     <script type="module">
-      document.getElementById("pg-files").formatValue = (value, { max }) => `${value} OF ${max}`;
+      document.getElementById("pg-files").formatValue = (value, { max }) =>
+        `${value} OF ${max}`
     </script>
   </template>
 </eva-site-example>
@@ -207,7 +217,10 @@ entry points) and THIS COMPONENT (only the files it needs).
 ```html
 <section class="eva-doc-section">
   <h2 class="eva-doc-h2">Installation</h2>
-  <eva-site-install css="components/meter.css" js="components/progress.js"></eva-site-install>
+  <eva-site-install
+    css="components/meter.css"
+    js="components/progress.js"
+  ></eva-site-install>
 </section>
 ```
 
@@ -246,12 +259,32 @@ the type, the third as the default.
 <div class="eva-table-wrap">
   <table class="eva-table eva-props-table">
     <thead>
-      <tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr>
+      <tr>
+        <th>Attribute</th>
+        <th>Type</th>
+        <th>Default</th>
+        <th>Description</th>
+      </tr>
     </thead>
     <tbody>
-      <tr><td>value</td><td>number | null</td><td>null</td><td>How far the task has come.</td></tr>
-      <tr><td>show-value<small>showValue</small></td><td>boolean</td><td>false</td><td>…</td></tr>
-      <tr><td><small>formatValue</small></td><td>(value) =&gt; string</td><td>—</td><td>Property only. …</td></tr>
+      <tr>
+        <td>value</td>
+        <td>number | null</td>
+        <td>null</td>
+        <td>How far the task has come.</td>
+      </tr>
+      <tr>
+        <td>show-value<small>showValue</small></td>
+        <td>boolean</td>
+        <td>false</td>
+        <td>…</td>
+      </tr>
+      <tr>
+        <td><small>formatValue</small></td>
+        <td>(value) =&gt; string</td>
+        <td>—</td>
+        <td>Property only. …</td>
+      </tr>
     </tbody>
   </table>
 </div>

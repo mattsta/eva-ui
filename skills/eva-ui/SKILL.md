@@ -64,18 +64,18 @@ Never guess an attribute, class or event name. Look it up in the files above.
 ```html
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="PATH/css/fonts-google.css">
-  <link rel="stylesheet" href="PATH/css/eva.css">
-  <script type="module" src="PATH/js/eva.js"></script>
-</head>
-<body class="eva-page">
-  <div class="eva-shell" data-theme="modern">
-    <!-- content -->
-  </div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="PATH/css/fonts-google.css" />
+    <link rel="stylesheet" href="PATH/css/eva.css" />
+    <script type="module" src="PATH/js/eva.js"></script>
+  </head>
+  <body class="eva-page">
+    <div class="eva-shell" data-theme="modern">
+      <!-- content -->
+    </div>
+  </body>
 </html>
 ```
 
@@ -103,13 +103,14 @@ Leave `eva-page` off `<body>` when embedding a shell inside an existing page.
 ## Live data pattern
 
 ```js
-const rows = [];
-function onReading(r) {                 // from fetch, WebSocket or SSE
-  rows.push({ t: r.time, p99: r.p99 });
-  if (rows.length > 60) rows.shift();   // cap the series
-  chart.data = [...rows];               // new array, or the chart will not redraw
-  tile.value = String(Math.round(r.p99));
-  tile.tone = r.p99 > 400 ? "alert" : "ok";
+const rows = []
+function onReading(r) {
+  // from fetch, WebSocket or SSE
+  rows.push({ t: r.time, p99: r.p99 })
+  if (rows.length > 60) rows.shift() // cap the series
+  chart.data = [...rows] // new array, or the chart will not redraw
+  tile.value = String(Math.round(r.p99))
+  tile.tone = r.p99 > 400 ? "alert" : "ok"
 }
 ```
 
@@ -139,4 +140,4 @@ Do not report a page as working until you have loaded it.
 ## Changing eva-ui itself
 
 Read `CONVENTIONS.md` first. Run `node --test test/` after any change to
-`js/`, and `node tools/api-reference.mjs` after changing a component's props.
+`js/`, and `npm run api` after changing a component's props.

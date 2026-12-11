@@ -11,19 +11,25 @@ open `/`). A working starter page is in
 ```html
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="/eva-ui/css/fonts-google.css">   <!-- optional, see Fonts -->
-  <link rel="stylesheet" href="/eva-ui/css/eva.css">
-  <script type="module" src="/eva-ui/js/eva.js"></script>
-</head>
-<body class="eva-page">
-  <div class="eva-shell" data-theme="modern">
-    <button class="eva-btn">ENGAGE</button>
-    <eva-progress label="UPLOAD" value="62" show-value tone="amber"></eva-progress>
-  </div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/eva-ui/css/fonts-google.css" />
+    <!-- optional, see Fonts -->
+    <link rel="stylesheet" href="/eva-ui/css/eva.css" />
+    <script type="module" src="/eva-ui/js/eva.js"></script>
+  </head>
+  <body class="eva-page">
+    <div class="eva-shell" data-theme="modern">
+      <button class="eva-btn">ENGAGE</button>
+      <eva-progress
+        label="UPLOAD"
+        value="62"
+        show-value
+        tone="amber"
+      ></eva-progress>
+    </div>
+  </body>
 </html>
 ```
 
@@ -44,7 +50,7 @@ sound-only | modern | mono"`. Omitting it means `original`. Change it at any
 time; components restyle and canvases redraw.
 
 ```js
-document.querySelector(".eva-shell").dataset.theme = "mono";
+document.querySelector(".eva-shell").dataset.theme = "mono"
 ```
 
 Several shells with different themes can sit on one page.
@@ -55,8 +61,12 @@ Colours come from custom properties on the shell (`--eva-accent`, `--eva-bg`,
 `eva`, so any rule you write outside a layer wins without specificity tricks:
 
 ```css
-.eva-shell { --eva-accent: #3fb6ff; }   /* re-colour everything that uses the accent */
-.eva-btn { border-radius: 4px; }        /* override a component rule */
+.eva-shell {
+  --eva-accent: #3fb6ff;
+} /* re-colour everything that uses the accent */
+.eva-btn {
+  border-radius: 4px;
+} /* override a component rule */
 ```
 
 ## 3. Three kinds of component
@@ -78,8 +88,8 @@ Markup for the first two kinds is on each component's page in `site/`.
 ```
 
 ```js
-meter.value = 71;            // same as setAttribute("value", "71")
-meter.showValue = false;
+meter.value = 71 // same as setAttribute("value", "71")
+meter.showValue = false
 ```
 
 A boolean that is on by default is switched off with `attr="false"` (or
@@ -90,17 +100,22 @@ data comes from:
 
 ```html
 <!-- 1. JSON attribute: fine for small, static data -->
-<eva-line-chart x-key="t" series='[{"key":"p99","label":"P99","tone":"amber"}]'></eva-line-chart>
+<eva-line-chart
+  x-key="t"
+  series='[{"key":"p99","label":"P99","tone":"amber"}]'
+></eva-line-chart>
 
 <!-- 2. Child script: best for server-rendered pages; data-prop names the property -->
 <eva-system-map center="gw">
-  <script type="application/json" data-prop="data">{ "nodes": [...], "links": [...] }</script>
+  <script type="application/json" data-prop="data">
+    { "nodes": [...], "links": [...] }
+  </script>
 </eva-system-map>
 ```
 
 ```js
 // 3. Property: best for live data
-chart.data = rows;
+chart.data = rows
 ```
 
 Assign a **new** array or object to redraw. Mutating the old one in place
@@ -112,7 +127,7 @@ Assign a **new** array or object to redraw. Mutating the old one in place
 `event.detail`:
 
 ```js
-map.addEventListener("eva-select", (e) => console.log(e.detail.id));
+map.addEventListener("eva-select", (e) => console.log(e.detail.id))
 ```
 
 Each component's attributes are in [API.md](API.md). Its methods, events and
@@ -127,19 +142,31 @@ with your own CSS grid or flexbox.
 A typical dashboard, as in `examples/dashboard.html`:
 
 ```html
-<eva-stat-tile id="p99" label="P99 LATENCY" unit="ms" caption="BUDGET 400 ms"></eva-stat-tile>
-<eva-line-chart id="latency" heading="Latency" x-key="t" limit="400" legend
-  series='[{"key":"p99","label":"P99","tone":"amber"},{"key":"p50","label":"P50","tone":"mint"}]'></eva-line-chart>
+<eva-stat-tile
+  id="p99"
+  label="P99 LATENCY"
+  unit="ms"
+  caption="BUDGET 400 ms"
+></eva-stat-tile>
+<eva-line-chart
+  id="latency"
+  heading="Latency"
+  x-key="t"
+  limit="400"
+  legend
+  series='[{"key":"p99","label":"P99","tone":"amber"},{"key":"p50","label":"P50","tone":"mint"}]'
+></eva-line-chart>
 ```
 
 ```js
-const rows = [];
-function onReading(r) {                       // call from fetch, WebSocket or SSE
-  rows.push({ t: r.time, p50: r.p50, p99: r.p99 });
-  if (rows.length > 60) rows.shift();
-  latency.data = [...rows];                   // new array
-  p99.value = String(Math.round(r.p99));
-  p99.tone = r.p99 > 400 ? "alert" : "ok";
+const rows = []
+function onReading(r) {
+  // call from fetch, WebSocket or SSE
+  rows.push({ t: r.time, p50: r.p50, p99: r.p99 })
+  if (rows.length > 60) rows.shift()
+  latency.data = [...rows] // new array
+  p99.value = String(Math.round(r.p99))
+  p99.tone = r.p99 > 400 ? "alert" : "ok"
 }
 ```
 
@@ -235,7 +262,9 @@ README's Fonts section lists each face, where to download it, and other CDNs. To
 face, override its variable:
 
 ```css
-.eva-shell { --eva-font-telop: "Your Condensed Face", sans-serif; }
+.eva-shell {
+  --eva-font-telop: "Your Condensed Face", sans-serif;
+}
 ```
 
 ## 9. Deploying
